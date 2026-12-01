@@ -1,4 +1,4 @@
-##! One site probed through hundreds of rotating proxy addresses (behaviors hunt 04)
+##! One site probed through hundreds of rotating proxy addresses (general hunt 01)
 ##!
 ##! Agent operators send their tools through residential proxy services (IPRoyal, 711proxy and 1024proxy in Gambit's
 ##! case). Cyber Security Cloud saw one agent rotate through 326 addresses in about 40 minutes for more than 1,200
@@ -18,7 +18,7 @@ module AgenticBehaviors;
 
 export {
     redef enum Notice::Type += {
-        ## Many outside addresses, few requests each, sent payloads or refused login and admin requests to one host.
+        ## Many outside addresses, few requests each, sent payloads or refused login and admin requests to one host. ATT&CK: T1090.002, T1595.002.
         Rotating_Proxy_Probing,
     };
 

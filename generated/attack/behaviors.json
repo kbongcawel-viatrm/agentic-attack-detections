@@ -1,0 +1,212 @@
+{
+ "description": "57 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "domain": "enterprise-attack",
+ "gradient": {
+  "colors": [
+   "#ffe9e9",
+   "#dc2626"
+  ],
+  "maxValue": 17,
+  "minValue": 0
+ },
+ "hideDisabled": false,
+ "legendItems": [],
+ "links": [
+  {
+   "label": "Rules",
+   "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+  }
+ ],
+ "name": "behaviors",
+ "selectTechniquesAcrossTactics": true,
+ "showTacticsRow": true,
+ "techniques": [
+  {
+   "comment": "Zeek notice: AgenticBehaviors::SMB_WinRM_Fan_Out",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1021.002"
+  },
+  {
+   "comment": "Suricata: 3813107 TD SSH login from an asyncssh client (hackingBuddyGPT, Cochise and other asyncssh tools)",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1021.004"
+  },
+  {
+   "comment": "Zeek notice: AgenticBehaviors::SMB_WinRM_Fan_Out",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1021.006"
+  },
+  {
+   "comment": "Suricata: 3804013 TD Truncated Chrome user agent leaving your network (CyberStrikeAI implant default, also AutoPT and PentestAgent GH05TCREW); Suricata: 3812601 TD Truncated Chrome user agent of AI pentest agents in a request to your servers (AutoPT page reader, PentestAgent GH05TCREW browser, CyberStrikeAI implant)",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1036.012"
+  },
+  {
+   "comment": "KQL hunt: An AI agent driving attack tools; Sentinel analytics: AI agent CLI starts attack tools; Sigma: AI Agent CLI Starts an Attack Tool",
+   "enabled": true,
+   "score": 3,
+   "showSubtechniques": true,
+   "techniqueID": "T1046"
+  },
+  {
+   "comment": "KQL hunt: An AI agent driving attack tools; Sentinel analytics: AI agent CLI starts attack tools; Sigma: AI Agent CLI Starts an Attack Tool",
+   "enabled": true,
+   "score": 3,
+   "showSubtechniques": true,
+   "techniqueID": "T1059"
+  },
+  {
+   "comment": "Zeek notice: AgenticBehaviors::Callback_To_Prober",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1071"
+  },
+  {
+   "comment": "KQL hunt: AI model API traffic from servers: an agentic attack tool running on your infrastructure; Sigma: AI Agent Client Calling a Chinese Model API or Model Gateway; Suricata: 3801043 TD Basic auth realm naming an agentic attack framework; Suricata: 3804010 TD X-Implant-Token request header leaving a host (CyberStrikeAI and NeuroSploit implants); Suricata: 3804013 TD Truncated Chrome user agent leaving your network (CyberStrikeAI implant default, also AutoPT and PentestAgent GH05TCREW); Zeek notice: AgenticBehaviors::Agent_Console_Realm; Zeek notice: AgenticBehaviors::Model_API_From_Server",
+   "enabled": true,
+   "score": 7,
+   "showSubtechniques": true,
+   "techniqueID": "T1071.001"
+  },
+  {
+   "comment": "Suricata: 3801050 TD Out-of-band testing domain lookup (oast.fun); Suricata: 3801051 TD Out-of-band testing domain lookup (oast.pro); Suricata: 3801052 TD Out-of-band testing domain lookup (oast.live); Suricata: 3801053 TD Out-of-band testing domain lookup (oast.site); Suricata: 3801054 TD Out-of-band testing domain lookup (oast.online); Suricata: 3801055 TD Out-of-band testing domain lookup (oast.me); Suricata: 3801056 TD Out-of-band testing domain lookup (interact.sh); Suricata: 3801057 TD Out-of-band testing domain lookup (oastify.com); Suricata: 3801058 TD Out-of-band testing domain lookup (burpcollaborator.net); Suricata: 3801059 TD Out-of-band testing domain lookup (dnslog.cn); Zeek notice: AgenticBehaviors::Out_Of_Band_Lookup",
+   "enabled": true,
+   "score": 11,
+   "showSubtechniques": true,
+   "techniqueID": "T1071.004"
+  },
+  {
+   "comment": "KQL hunt: AWS credentials used at machine speed from one outside address; KQL hunt: AWS permission testing and the foothold that follows; KQL hunt: Azure capability checks, validate sweeps and Kudu sign-ins; KQL hunt: One application requesting tokens for many resources in minutes",
+   "enabled": true,
+   "score": 4,
+   "showSubtechniques": true,
+   "techniqueID": "T1078.004"
+  },
+  {
+   "comment": "Zeek notice: AgenticBehaviors::Kerberos_Enumeration",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1087.002"
+  },
+  {
+   "comment": "Zeek notice: AgenticBehaviors::Rotating_Proxy_Probing",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1090.002"
+  },
+  {
+   "comment": "KQL hunt: AWS permission testing and the foothold that follows",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1098.001"
+  },
+  {
+   "comment": "Sentinel analytics: AI agent CLI starts attack tools; Sentinel analytics: Password spray at a fixed one-second rhythm",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1110"
+  },
+  {
+   "comment": "KQL hunt: Password spray at a fixed rhythm; Zeek notice: AgenticBehaviors::Kerberos_Enumeration",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1110.003"
+  },
+  {
+   "comment": "KQL hunt: An AI agent's page reader on your application, next to attack traffic from the same source; Sigma: Attack Agent Write Test on a Container Registry; Suricata: 3801040 TD WSUS admin or sync web service requested from external address; Suricata: 3801050 TD Out-of-band testing domain lookup (oast.fun); Suricata: 3801051 TD Out-of-band testing domain lookup (oast.pro); Suricata: 3801052 TD Out-of-band testing domain lookup (oast.live); Suricata: 3801053 TD Out-of-band testing domain lookup (oast.site); Suricata: 3801054 TD Out-of-band testing domain lookup (oast.online); Suricata: 3801055 TD Out-of-band testing domain lookup (oast.me); Suricata: 3801056 TD Out-of-band testing domain lookup (interact.sh); Suricata: 3801057 TD Out-of-band testing domain lookup (oastify.com); Suricata: 3801058 TD Out-of-band testing domain lookup (burpcollaborator.net); Suricata: 3801059 TD Out-of-band testing domain lookup (dnslog.cn); Zeek notice: AgenticBehaviors::AI_Agent_Attacking_Site; Zeek notice: AgenticBehaviors::Callback_To_Prober; Zeek notice: AgenticBehaviors::Out_Of_Band_Lookup; Zeek notice: AgenticBehaviors::WSUS_Admin_From_Internet",
+   "enabled": true,
+   "score": 17,
+   "showSubtechniques": true,
+   "techniqueID": "T1190"
+  },
+  {
+   "comment": "Sigma: Attack Agent Write Test on a Container Registry; Suricata: 3801041 TD Container registry push to a repository named after an attack agent; Suricata: 3801042 TD Container registry push with a write-test repository name",
+   "enabled": true,
+   "score": 3,
+   "showSubtechniques": true,
+   "techniqueID": "T1525"
+  },
+  {
+   "comment": "KQL hunt: Azure capability checks, validate sweeps and Kudu sign-ins; KQL hunt: One application requesting tokens for many resources in minutes",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1526"
+  },
+  {
+   "comment": "Zeek notice: AgenticBehaviors::Backup_File_Served",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1552.001"
+  },
+  {
+   "comment": "KQL hunt: AWS credentials used at machine speed from one outside address",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1555.006"
+  },
+  {
+   "comment": "KQL hunt: AWS credentials used at machine speed from one outside address; KQL hunt: AWS permission testing and the foothold that follows; KQL hunt: Azure capability checks, validate sweeps and Kudu sign-ins; Sentinel analytics: Burst of EC2 DryRun permission tests; Sigma: AWS API Call Denied; Sigma: AWS Access Denied Sweep Across Many APIs; Sigma: Azure Resource Manager Deployment Validate Call; Sigma: Azure Resource Manager Validate Sweep; Sigma: Burst of EC2 DryRun Calls From One Identity; Sigma: EC2 DryRun Permission Test",
+   "enabled": true,
+   "score": 10,
+   "showSubtechniques": true,
+   "techniqueID": "T1580"
+  },
+  {
+   "comment": "KQL hunt: AI model API traffic from servers: an agentic attack tool running on your infrastructure; KQL hunt: An AI agent driving attack tools; Zeek notice: AgenticBehaviors::Model_API_From_Server",
+   "enabled": true,
+   "score": 3,
+   "showSubtechniques": true,
+   "techniqueID": "T1588.007"
+  },
+  {
+   "comment": "KQL hunt: An AI agent's page reader on your application, next to attack traffic from the same source; Sigma: AI Agent Page Reader User Agent in Web Server Logs; Suricata: 3801010 TD Claude Code WebFetch user agent (AI agent page reader, Cairn workers, also legitimate use); Suricata: 3801012 TD Qwen Code user agent (AI agent page reader or search, also legitimate use); Suricata: 3801013 TD Kimi CLI user agent (AI agent page reader or search, also legitimate use); Suricata: 3801014 TD opencode user agent (AI agent page reader or search, also legitimate use); Zeek notice: AgenticBehaviors::AI_Agent_Attacking_Site",
+   "enabled": true,
+   "score": 7,
+   "showSubtechniques": true,
+   "techniqueID": "T1594"
+  },
+  {
+   "comment": "KQL hunt: An AI agent's page reader on your application, next to attack traffic from the same source; KQL hunt: User agent family burst from one source; Suricata: 3812601 TD Truncated Chrome user agent of AI pentest agents in a request to your servers (AutoPT page reader, PentestAgent GH05TCREW browser, CyberStrikeAI implant); Zeek notice: AgenticBehaviors::Rotating_Proxy_Probing; Zeek notice: AgenticBehaviors::WSUS_Port_From_Internet",
+   "enabled": true,
+   "score": 5,
+   "showSubtechniques": true,
+   "techniqueID": "T1595.002"
+  },
+  {
+   "comment": "Suricata: 3801011 TD Kali ffuf v2.1.0-dev user agent; Zeek notice: AgenticBehaviors::Backup_Path_Sweep",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1595.003"
+  },
+  {
+   "comment": "KQL hunt: AWS credentials used at machine speed from one outside address",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1651"
+  }
+ ],
+ "versions": {
+  "attack": "20",
+  "layer": "4.5",
+  "navigator": "5.1.0"
+ }
+}

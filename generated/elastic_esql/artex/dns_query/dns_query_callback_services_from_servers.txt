@@ -1,3 +1,0 @@
-# DNS Query to Request Collection or DNS Callback Services
-# Sigma id 68a5326b-3c56-5371-bfd7-2cd1bda49314, pipeline ecs
-from * metadata _id, _index, _version | where dns.question.name=="webhook.site" or ends_with(dns.question.name, ".webhook.site") or ends_with(dns.question.name, ".dnslog.cn") or ends_with(dns.question.name, ".interact.sh") or ends_with(dns.question.name, ".oast.fun") or ends_with(dns.question.name, ".requestcatcher.com") or ends_with(dns.question.name, ".pipedream.net")

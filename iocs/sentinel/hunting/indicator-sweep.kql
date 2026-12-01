@@ -1,0 +1,81 @@
+// Indicator sweep with the agentic watchlist
+// Agentic attack detections by ThreatDefence (all frameworks). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1071 (Application Layer Protocol), T1595 (Active Scanning)
+// One sweep for the reported addresses, user agents, domains and file hashes of every framework, at high and medium
+// confidence, without indicators past their review date. Upload feeds/sentinel-watchlist.csv as a Microsoft Sentinel
+// watchlist with the alias AGENTIC_IOCs and the search key "value". A match needs investigation: addresses are
+// reassigned, so check Reported and ReviewBy. A user agent indicator shorter than 8 characters, such as "cyber",
+// matches only when it is the whole user agent. Each framework folder has its own sweep, which also looks for that
+// framework's command-line strings, file names and paths.
+
+let IOC = _GetWatchlist('AGENTIC_IOCs')
+    | where confidence in ("high", "medium") and type in ("ipv4", "user_agent", "domain", "md5", "sha256")
+    | where isempty(review_by) or todatetime(review_by) > now()
+    | project value=tostring(SearchKey), type=tostring(type), Confidence=tostring(confidence), Framework=tostring(framework),
+        Actor=tostring(actor), Report=tostring(source), Reported=tostring(reported), ReviewBy=tostring(review_by);
+let IPs = toscalar(IOC | where type == "ipv4" | summarize make_list(value));  // single addresses and CIDR ranges
+let UAs = toscalar(IOC | where type == "user_agent" | summarize make_list(value));
+let LongUAs = toscalar(IOC | where type == "user_agent" and strlen(value) >= 8 | summarize make_list(value));
+let Domains = toscalar(IOC | where type == "domain" | summarize make_list(value));
+let Hashes = toscalar(IOC | where type in ("md5", "sha256") | summarize make_list(value));
+union isfuzzy=true
+    (SigninLogs | where TimeGenerated > ago(90d)
+        | where ipv4_is_in_any_range(IPAddress, IPs) or UserAgent in~ (UAs) or UserAgent has_any (LongUAs)
+        | extend Kind=iff(ipv4_is_in_any_range(IPAddress, IPs), "address", "user agent")
+        | project TimeGenerated, Source="SigninLogs", Kind, Observed=iff(Kind == "address", IPAddress, UserAgent),
+            Detail=UserPrincipalName),
+    (AADServicePrincipalSignInLogs | where TimeGenerated > ago(90d)
+        | where ipv4_is_in_any_range(IPAddress, IPs)
+        | project TimeGenerated, Source="AADServicePrincipalSignInLogs", Kind="address", Observed=IPAddress,
+            Detail=ServicePrincipalName),
+    (AWSCloudTrail | where TimeGenerated > ago(90d)
+        | where ipv4_is_in_any_range(SourceIpAddress, IPs) or UserAgent in~ (UAs) or UserAgent has_any (LongUAs)
+        | extend Kind=iff(ipv4_is_in_any_range(SourceIpAddress, IPs), "address", "user agent")
+        | project TimeGenerated, Source="AWSCloudTrail", Kind, Observed=iff(Kind == "address", SourceIpAddress, UserAgent),
+            Detail=UserIdentityArn),
+    (CommonSecurityLog | where TimeGenerated > ago(90d)
+        | where ipv4_is_in_any_range(SourceIP, IPs) or ipv4_is_in_any_range(DestinationIP, IPs)
+            or DestinationHostName has_any (Domains)
+            or RequestClientApplication in~ (UAs) or RequestClientApplication has_any (LongUAs)
+        | extend Kind=case(ipv4_is_in_any_range(SourceIP, IPs) or ipv4_is_in_any_range(DestinationIP, IPs), "address",
+            DestinationHostName has_any (Domains), "domain", "user agent")
+        | project TimeGenerated, Source="CommonSecurityLog", Kind,
+            Observed=case(ipv4_is_in_any_range(SourceIP, IPs), SourceIP, Kind == "address", DestinationIP,
+                Kind == "domain", DestinationHostName, RequestClientApplication),
+            Detail=strcat(SourceIP, " ", RequestURL)),
+    (W3CIISLog | where TimeGenerated > ago(90d)
+        | extend UA=replace_string(csUserAgent, "+", " ")
+        | where ipv4_is_in_any_range(cIP, IPs) or UA in~ (UAs) or UA has_any (LongUAs)
+        | extend Kind=iff(ipv4_is_in_any_range(cIP, IPs), "address", "user agent")
+        | project TimeGenerated, Source="W3CIISLog", Kind, Observed=iff(Kind == "address", cIP, UA),
+            Detail=strcat(cIP, " ", csUriStem)),
+    (DeviceNetworkEvents | where Timestamp > ago(30d)
+        | where ipv4_is_in_any_range(RemoteIP, IPs) or RemoteUrl has_any (Domains)
+        | extend Kind=iff(ipv4_is_in_any_range(RemoteIP, IPs), "address", "domain")
+        | project TimeGenerated=Timestamp, Source="DeviceNetworkEvents", Kind, Observed=iff(Kind == "address", RemoteIP, RemoteUrl),
+            Detail=strcat(DeviceName, " ", InitiatingProcessFileName)),
+    (DnsEvents | where TimeGenerated > ago(90d)
+        | where Name has_any (Domains)
+        | project TimeGenerated, Source="DnsEvents", Kind="domain", Observed=Name, Detail=ClientIP),
+    (DeviceFileEvents | where Timestamp > ago(30d)
+        | where SHA256 in~ (Hashes) or MD5 in~ (Hashes)
+        | project TimeGenerated=Timestamp, Source="DeviceFileEvents", Kind="hash", Observed=iff(SHA256 in~ (Hashes), SHA256, MD5),
+            Detail=strcat(DeviceName, " ", FolderPath)),
+    (DeviceProcessEvents | where Timestamp > ago(30d)
+        | where SHA256 in~ (Hashes) or MD5 in~ (Hashes)
+        | project TimeGenerated=Timestamp, Source="DeviceProcessEvents", Kind="hash", Observed=iff(SHA256 in~ (Hashes), SHA256, MD5),
+            Detail=strcat(DeviceName, " ", FolderPath))
+| summarize Events=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Details=make_set(Detail, 10)
+    by Source, Kind, Observed
+// Name the indicator each value matched. When several match, keep the longest.
+| extend JoinKey=1
+| join kind=inner (IOC | extend JoinKey=1) on JoinKey
+| where (Kind == "address" and type == "ipv4" and ipv4_is_in_range(Observed, value))
+    or (Kind == "user agent" and type == "user_agent" and (Observed =~ value or (strlen(value) >= 8 and Observed has value)))
+    or (Kind == "domain" and type == "domain" and Observed has value)
+    or (Kind == "hash" and type in ("md5", "sha256") and Observed =~ value)
+| extend Length=strlen(value)
+| summarize arg_max(Length, *) by Source, Kind, Observed
+| project LastSeen, FirstSeen, Events, Source, Kind, Indicator=value, Observed, Framework, Confidence, Actor, Report,
+    Reported, ReviewBy, Details
+| order by LastSeen desc

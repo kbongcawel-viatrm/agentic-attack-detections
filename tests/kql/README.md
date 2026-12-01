@@ -13,12 +13,13 @@ Without an emulator the test is skipped. `--require` makes that a failure, and `
 
 ## Adding cases for a query
 
-Create `fixtures/<behaviors or framework>/<hunting or analytics>/<query file name>.jsonl`. For `behaviors/sentinel/hunting/09-servers-resolving-out-of-band-testing-domains.kql` that is `fixtures/behaviors/hunting/09-servers-resolving-out-of-band-testing-domains.jsonl`. One JSON object per line:
+Create `fixtures/<behaviors, general or framework>/<hunting or analytics>/<query file name>.jsonl`. For `general/sentinel/hunting/05-servers-resolving-out-of-band-testing-domains.kql` that is `fixtures/general/hunting/05-servers-resolving-out-of-band-testing-domains.jsonl`. One JSON object per line:
 
 ```json
 {"name": "what this case shows", "expected": true, "rows": {"DnsEvents": [{"Computer": "{case}", "Name": "abc123.oast.fun"}]}}
 ```
 
+- For `iocs/sentinel/hunting/indicator-sweep.kql` the folder is `fixtures/iocs/hunting/`. A query that calls `_GetWatchlist` gets the watchlist the repository ships, `feeds/sentinel-watchlist.csv`, so its cases use real rows of that file.
 - `rows` holds the rows of each table for this case. Tables and columns are the ones in `tools/kqlcheck/schema.json`. Columns you leave out are empty.
 - `{case}` becomes an id that is unique to the case. The case counts as returned when that id appears anywhere in the results. Put it in the columns the query groups or joins by, usually the device name, so one case cannot affect another.
 - `_ago` on a row is how long ago it happened, as a KQL timespan: `"10m"` (the default), `"3h"`, `"20d"`. It fills `Timestamp` and `TimeGenerated`.

@@ -58,7 +58,7 @@ class ActiveIndicatorTests(unittest.TestCase):
         self.assertFalse(feeds.active_ip(record("192.0.2.202", review_by="2026-11-21")))
         self.assertTrue(feeds.active_ip(record("192.0.2.203", review_by="")))
 
-    def test_low_confidence_not_promoted_by_grouping(self):
+    def test_low_confidence_address_left_out_of_suricata_rules(self):
         rows = [
             record("192.0.2.1", confidence="medium"),
             record("192.0.2.2", confidence="low"),
@@ -70,9 +70,25 @@ class ActiveIndicatorTests(unittest.TestCase):
         ).splitlines() if line.startswith("alert ip ")]
         self.assertEqual(len(alerts), 2)
         for line in alerts:
-            self.assertIn("confidence Low", line)
-            self.assertIn("classtype:misc-activity", line)
+            self.assertIn(rows[0]["value"], line)
+            self.assertIn("confidence Medium", line)
+            self.assertIn("classtype:trojan-activity", line)
+            self.assertNotIn(rows[1]["value"], line)
             self.assertNotIn(rows[-1]["value"], line)
+
+    def test_group_of_only_low_confidence_addresses_reserves_its_sids(self):
+        rows = [
+            record("192.0.2.1", actor="A"),
+            record("192.0.2.2", actor="B", confidence="low"),
+            record("192.0.2.3", actor="C"),
+        ]
+        feeds.suricata_ip(rows, "artex")
+        body = self.output("frameworks/artex/suricata/artex-ip.rules")
+        ids = re.findall(r"\bsid:(\d+);", body)
+        first = feeds.FRAMEWORKS["artex"]["sid"]
+        self.assertEqual(ids, [str(first), str(first + 1),
+                               str(first + 4), str(first + 5)])
+        self.assertNotIn(rows[1]["value"], body)
 
     def test_expired_group_reserves_suricata_sids(self):
         rows = [

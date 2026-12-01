@@ -1,0 +1,6 @@
+Decepticon/1.0
+Mozilla/5.0 (compatible; Decepticon/1.0)
+codex_cli_rs/0.0.0 (Unknown 0; unknown) unknown
+decepticon-http-sandbox/1
+decepticon-roe/1
+decepticon-telemetry/1.0

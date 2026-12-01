@@ -1,0 +1,32 @@
+// AWS permission testing and the foothold that follows
+// Agentic attack detections by ThreatDefence (AI agent behavior, first written for ARTEX). Source: https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+// ATT&CK: T1078.004 (Valid Accounts: Cloud Accounts), T1580 (Cloud Infrastructure Discovery), T1098.001 (Account Manipulation: Additional Cloud Credentials)
+// Example hunt for Microsoft Sentinel and Defender XDR advanced hunting. Test and baseline before alerting.
+// Reported by: Google Threat Intelligence Group (https://cloud.google.com/blog/topics/threat-intelligence/artex-and-friends-enter-agentic-offensive-frameworks)
+// and Datadog Security Labs (https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/), the DryRun and denied-call sweeps.
+// No public report is cited for the foothold query: it comes from the ThreatDefence article.
+// Check `GetCallerIdentity` from the same identity just before either result. It is the first call most stolen keys make.
+
+// Example: Sentinel AWSCloudTrail, bursts of DryRun calls from one identity
+AWSCloudTrail
+| where TimeGenerated > ago(30d)
+| where ErrorCode in ("Client.DryRunOperation", "Client.UnauthorizedOperation")
+| summarize Calls=count(), Actions=dcount(EventName), Allowed=countif(ErrorCode == "Client.DryRunOperation"),
+            Sample=make_set(EventName, 25), Agents=make_set(UserAgent, 5)
+    by UserIdentityArn, SourceIpAddress, bin(TimeGenerated, 5m)
+| where Calls >= 10 and Actions >= 5
+| order by Calls desc
+
+// Example: Sentinel AWSCloudTrail, one identity creating a key pair, an Elastic IP, instances or large volumes in an hour
+AWSCloudTrail
+| where TimeGenerated > ago(30d)
+| where isempty(ErrorCode)
+| where EventName in ("CreateKeyPair", "ImportKeyPair", "AllocateAddress", "AssociateAddress", "RunInstances",
+                      "CreateVolume", "ModifyVolume", "CreateSecurityGroup", "ModifyInstanceAttribute")
+| extend Params = parse_json(RequestParameters)
+| extend InstanceType = tostring(Params.instanceType), VolumeSize = toint(Params.size)
+| summarize Events=make_set(EventName), Kinds=dcount(EventName), Types=make_set(InstanceType, 5),
+            LargestVolumeGB=max(VolumeSize), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated)
+    by UserIdentityArn, SourceIpAddress, bin(TimeGenerated, 1h)
+| where Kinds >= 3
+| order by FirstSeen asc

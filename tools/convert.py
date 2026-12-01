@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Convert every Sigma rule in frameworks/*/sigma/ and behaviors/sigma/ to Splunk SPL, Microsoft Sentinel / Defender KQL and Elastic ES|QL and Lucene.
+"""Convert every Sigma rule in frameworks/*/sigma/, behaviors/sigma/ and general/sigma/ to Splunk SPL, Microsoft Sentinel / Defender KQL and Elastic ES|QL and Lucene.
 
     pip install -r tools/requirements.txt
-    python3 tools/convert.py            # writes generated/<backend>/<framework or behaviors>/<rule>.txt and generated/SUMMARY.md
+    python3 tools/convert.py            # writes generated/<backend>/<framework, behaviors or general>/<rule>.txt and generated/SUMMARY.md
 
 Each rule is tried against several pipelines per backend. The first pipeline that converts it wins.
 A rule that no pipeline can map for a backend is listed in SUMMARY.md, so you know to use the
@@ -20,7 +20,7 @@ from sigma.correlations import SigmaCorrelationRule
 from sigma.processing.pipeline import ProcessingPipeline
 
 ROOT = Path(__file__).resolve().parent.parent
-SIGMA_DIRS = sorted(ROOT.glob("frameworks/*/sigma")) + [ROOT / "behaviors" / "sigma"]
+SIGMA_DIRS = sorted(ROOT.glob("frameworks/*/sigma")) + [ROOT / "behaviors" / "sigma", ROOT / "general" / "sigma"]
 
 
 def rel_of(path):
@@ -37,6 +37,57 @@ def write(path, text):
     path.write_text(text, encoding="utf-8")
 
 
+def ecs():
+    from sigma.pipelines.elasticsearch.windows import ecs_windows
+    # ecs_windows only maps Windows rules. Linux and product-less process rules get the same ECS process fields.
+    from sigma.processing.conditions import LogsourceCondition
+    from sigma.processing.pipeline import ProcessingItem
+    from sigma.processing.transformations import FieldMappingTransformation
+    process_fields = {"CommandLine": "process.command_line", "Image": "process.executable", "ParentImage": "process.parent.executable",
+                      "ParentCommandLine": "process.parent.command_line", "User": "user.name", "CurrentDirectory": "process.working_directory"}
+    network_fields = {
+        "dns_query": {"QueryName": "dns.question.name"},
+        "proxy": {"c-uri": "url.original", "c-useragent": "user_agent.original", "cs-host": "url.domain"},
+        "webserver": {"cs-uri-stem": "url.path", "cs-uri-query": "url.query", "cs-user-agent": "user_agent.original", "cs-host": "url.domain"},
+    }
+    network_pipeline = ProcessingPipeline(name="ECS DNS, proxy and web server fields", priority=30, items=[
+        ProcessingItem(identifier=f"ecs_{category}_fields", transformation=FieldMappingTransformation(fields),
+                       rule_conditions=[LogsourceCondition(category=category)])
+        for category, fields in network_fields.items()])
+    # Cloud logs: the field names of Elastic's AWS and Azure integrations (logs-aws.cloudtrail-*, logs-azure.*-*).
+    cloud_fields = {
+        ("aws", "cloudtrail"): {"eventName": "event.action", "eventSource": "event.provider", "errorCode": "aws.cloudtrail.error_code",
+                                "errorMessage": "aws.cloudtrail.error_message", "userIdentity.arn": "aws.cloudtrail.user_identity.arn",
+                                "userAgent": "user_agent.original", "sourceIPAddress": "source.address",
+                                # The integration keeps request parameters as one string, so a contains match still works.
+                                "requestParameters.filterPattern": "aws.cloudtrail.request_parameters",
+                                "requestParameters.userAttributes": "aws.cloudtrail.request_parameters"},
+        ("azure", "signinlogs"): {"ResultType": "azure.signinlogs.properties.status.error_code",
+                                  "UserPrincipalName": "azure.signinlogs.properties.user_principal_name",
+                                  "IPAddress": "source.ip", "userAgent": "user_agent.original"},
+        ("azure", "activitylogs"): {"operationName": "azure.activitylogs.operation_name",
+                                    "caller": "azure.activitylogs.identity.claims_initiated_by_user.name"},
+        ("azure", "auditlogs"): {"properties.message": "azure.auditlogs.operation_name"},
+    }
+    cloud_pipeline = ProcessingPipeline(name="ECS fields of the AWS and Azure integrations", priority=30, items=[
+        ProcessingItem(identifier=f"ecs_{product}_{service}_fields", transformation=FieldMappingTransformation(fields),
+                       rule_conditions=[LogsourceCondition(product=product, service=service)])
+        for (product, service), fields in cloud_fields.items()] + [
+        # ecs_windows leaves Computer as a winlog field; ECS and Elastic Defend carry the host in host.name.
+        ProcessingItem(identifier="ecs_windows_host", transformation=FieldMappingTransformation({"winlog.event_data.Computer": "host.name"}),
+                       rule_conditions=[LogsourceCondition(product="windows")])])
+    # Elasticsearch regexes and keyword fields differ from Sigma's: see elastic_values.py.
+    from sigma.processing.conditions import IncludeFieldCondition
+    from elastic_values import HOST_FIELDS, CaseFoldTransformation, LuceneRegexTransformation
+    values_pipeline = ProcessingPipeline(name="Sigma regexes and host name case in Elasticsearch", priority=40, items=[
+        ProcessingItem(identifier="ecs_lucene_regex", transformation=LuceneRegexTransformation()),
+        ProcessingItem(identifier="ecs_host_case", transformation=CaseFoldTransformation(),
+                       field_name_conditions=[IncludeFieldCondition(fields=HOST_FIELDS)])])
+    return ecs_windows() + ProcessingPipeline(name="ECS process fields for non-Windows rules", priority=30, items=[
+        ProcessingItem(identifier="ecs_process_fields", transformation=FieldMappingTransformation(process_fields),
+                       rule_conditions=[LogsourceCondition(category="process_creation")])]) + network_pipeline + cloud_pipeline + values_pipeline
+
+
 def pipelines():
     """Return {backend_name: (backend_class, [(pipeline_label, pipeline_or_None), ...])}."""
     from sigma.backends.splunk import SplunkBackend
@@ -46,27 +97,6 @@ def pipelines():
     from sigma.pipelines.sentinelasim import sentinel_asim_pipeline
     from sigma.pipelines.azuremonitor import azure_monitor_pipeline
     from sigma.pipelines.splunk import splunk_windows_pipeline
-    from sigma.pipelines.elasticsearch.windows import ecs_windows
-
-    def ecs():
-        # ecs_windows only maps Windows rules. Linux and product-less process rules get the same ECS process fields.
-        from sigma.processing.conditions import LogsourceCondition
-        from sigma.processing.pipeline import ProcessingItem
-        from sigma.processing.transformations import FieldMappingTransformation
-        process_fields = {"CommandLine": "process.command_line", "Image": "process.executable", "ParentImage": "process.parent.executable",
-                          "ParentCommandLine": "process.parent.command_line", "User": "user.name", "CurrentDirectory": "process.working_directory"}
-        network_fields = {
-            "dns_query": {"QueryName": "dns.question.name"},
-            "proxy": {"c-uri": "url.original", "c-useragent": "user_agent.original", "cs-host": "url.domain"},
-            "webserver": {"cs-uri-stem": "url.path", "cs-uri-query": "url.query", "cs-user-agent": "user_agent.original"},
-        }
-        network_pipeline = ProcessingPipeline(name="ECS DNS, proxy and web server fields", priority=30, items=[
-            ProcessingItem(identifier=f"ecs_{category}_fields", transformation=FieldMappingTransformation(fields),
-                           rule_conditions=[LogsourceCondition(category=category)])
-            for category, fields in network_fields.items()])
-        return ecs_windows() + ProcessingPipeline(name="ECS process fields for non-Windows rules", priority=30, items=[
-            ProcessingItem(identifier="ecs_process_fields", transformation=FieldMappingTransformation(process_fields),
-                           rule_conditions=[LogsourceCondition(category="process_creation")])]) + network_pipeline
 
     return {
         "splunk": (SplunkBackend, [("splunk_windows", splunk_windows_pipeline()), ("raw fields", None)]),

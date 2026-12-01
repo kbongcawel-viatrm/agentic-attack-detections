@@ -1,4 +1,4 @@
-##! Servers resolving out-of-band testing domains (behaviors hunt 09)
+##! Servers resolving out-of-band testing domains (general hunt 05)
 ##!
 ##! Agents confirm blind injection, SSRF and XXE by making the target look up a unique name under a callback service.
 ##! Strix's sandbox ships interactsh-client and its skills use *.oast.fun; nuclei uses the same interactsh servers;
@@ -18,7 +18,7 @@ module AgenticBehaviors;
 
 export {
     redef enum Notice::Type += {
-        ## A server looked up a name under an out-of-band testing service.
+        ## A server looked up a name under an out-of-band testing service. ATT&CK: T1190, T1071.004.
         Out_Of_Band_Lookup,
     };
 

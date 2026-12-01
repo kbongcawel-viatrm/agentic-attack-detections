@@ -1,3 +1,0 @@
-# DNS Query for an Out-of-Band Testing Domain
-# Sigma id 6990b259-a615-5702-bb24-e8a9867addf1, pipeline ecs
-(dns.question.name:(*.oast.fun OR *.oast.pro OR *.oast.live OR *.oast.site OR *.oast.online OR *.oast.me OR *.interact.sh OR *.oastify.com OR *.burpcollaborator.net OR *.dnslog.cn OR *.ceye.io OR *.requestrepo.com OR *.oast.fun. OR *.oast.pro. OR *.oast.live. OR *.oast.site. OR *.oast.online. OR *.oast.me. OR *.interact.sh. OR *.oastify.com. OR *.burpcollaborator.net. OR *.dnslog.cn. OR *.ceye.io. OR *.requestrepo.com.)) AND (NOT (dns.question.name:(polling.oastify.com OR polling.oastify.com. OR polling.burpcollaborator.net OR polling.burpcollaborator.net.)))

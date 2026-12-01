@@ -1,0 +1,16 @@
+// A spray that ends in a successful sign-in
+// Agentic attack detections by ThreatDefence (general intrusion behavior, first written for ARTEX). Source: https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
+// ATT&CK: T1110.003 (Brute Force: Password Spraying), T1078.004 (Valid Accounts: Cloud Accounts)
+// Example hunt for Microsoft Sentinel and Defender XDR advanced hunting. Test and baseline before alerting.
+// Reported by: Microsoft, Storm-0940's password sprays (https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/).
+
+// Example: a successful sign-in from an address that failed against many users
+let Sprayers = union isfuzzy=true SigninLogs, AADNonInteractiveUserSignInLogs
+    | where TimeGenerated > ago(30d) and ResultType != "0"
+    | summarize Failures=count(), TargetedUsers=dcount(UserPrincipalName) by IPAddress
+    | where Failures >= 100 and TargetedUsers >= 20;
+union isfuzzy=true SigninLogs, AADNonInteractiveUserSignInLogs
+| where TimeGenerated > ago(30d) and ResultType == "0"
+| join kind=inner Sprayers on IPAddress
+| project TimeGenerated, UserPrincipalName, IPAddress, UserAgent, AppDisplayName, Failures, TargetedUsers
+| order by TimeGenerated asc
