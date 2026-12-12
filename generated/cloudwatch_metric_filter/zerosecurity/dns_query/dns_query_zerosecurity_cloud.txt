@@ -1,0 +1,5 @@
+# 0security Cloud Host Lookup
+# Sigma id b2286c95-c336-5cbf-9579-4e315fcc1913, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ $.query_name = "cloud.0.security." }

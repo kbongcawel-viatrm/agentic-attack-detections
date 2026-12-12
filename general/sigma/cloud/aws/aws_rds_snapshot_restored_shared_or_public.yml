@@ -1,0 +1,46 @@
+title: RDS Snapshot Restored, Shared or Database Made Public
+id: e0bcb1b2-4a81-5cd1-a099-a425e863433f
+status: experimental
+description: |
+    Detects RDS snapshot restores, copies, shares and exports, and any database created, restored or
+    modified with publiclyAccessible set to true. Restoring an old snapshot as a public database is a
+    quick way to read a full copy of the data from outside without touching the production instance.
+    Seen in a real intrusion: old database snapshots restored as public instances in an unused region,
+    with a new public DB subnet group, all deleted within the hour.
+references:
+    - https://attack.mitre.org/techniques/T1578/002/
+    - https://attack.mitre.org/techniques/T1530/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.collection
+    - attack.t1530
+    - attack.t1578.002
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_restore:
+        eventSource: 'rds.amazonaws.com'
+        eventName:
+            - 'RestoreDBInstanceFromDBSnapshot'
+            - 'RestoreDBClusterFromSnapshot'
+            - 'RestoreDBInstanceToPointInTime'
+            - 'RestoreDBClusterToPointInTime'
+            - 'RestoreDBInstanceFromS3'
+            - 'CopyDBSnapshot'
+            - 'CopyDBClusterSnapshot'
+            - 'ModifyDBSnapshotAttribute'
+            - 'ModifyDBClusterSnapshotAttribute'
+            - 'StartExportTask'
+    selection_public:
+        eventSource: 'rds.amazonaws.com'
+        eventName|startswith:
+            - 'CreateDBInstance'
+            - 'ModifyDBInstance'
+            - 'RestoreDB'
+        requestParameters.publiclyAccessible: true
+    condition: 1 of selection_*
+falsepositives:
+    - Scheduled restore jobs that refresh test databases. Exclude them by role and instance, and never exclude publiclyAccessible true
+level: high

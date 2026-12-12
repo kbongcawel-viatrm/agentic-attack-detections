@@ -1,0 +1,11 @@
+SET unmapped_fields = "nullify";
+FROM logs-aws.cloudtrail-*
+| WHERE event.ingested >= NOW() - 15 minutes
+| WHERE aws.cloudtrail.user_identity.access_key_id IS NOT NULL
+| EVAL decoy_key = TO_LOWER(aws.cloudtrail.user_identity.access_key_id), call = CONCAT(event.provider, " ", event.action)
+| LOOKUP JOIN decoy-assets ON decoy_key
+| WHERE decoy_kind == "aws_access_key"
+| STATS calls = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp), events = VALUES(call),
+    errors = VALUES(aws.cloudtrail.error_code), regions = VALUES(cloud.region), user_agents = VALUES(user_agent.original)
+    BY aws.cloudtrail.user_identity.access_key_id, aws.cloudtrail.user_identity.arn, cloud.account.id, source.ip,
+    decoy.id = decoy_id, decoy.chain_id = chain_id

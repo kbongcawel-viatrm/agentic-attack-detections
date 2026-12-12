@@ -1,0 +1,3 @@
+# Key Vault Called by a Scripted HTTP Client
+# Sigma id 15f02ded-81d0-55c1-8522-2bad586a61d1, pipeline splunk_windows
+properties.clientInfo IN ("curl/*", "python-requests/*", "Python-urllib/*", "Go-http-client/*", "PostmanRuntime/*", "Wget/*") NOT (callerIpAddress="10.0.0.0/8" OR callerIpAddress="172.16.0.0/12" OR callerIpAddress="192.168.0.0/16" OR callerIpAddress="100.64.0.0/10" OR callerIpAddress="127.0.0.0/8" OR callerIpAddress="169.254.0.0/16" OR callerIpAddress="::1/128" OR callerIpAddress="fc00::/7")

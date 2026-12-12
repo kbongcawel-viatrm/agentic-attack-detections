@@ -1,0 +1,7 @@
+# BreachWeave Redis Web Root Pages Requested
+# Sigma id 01e4f975-cbb0-5b94-9c7a-b863d33d116d, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter httpRequest.uri like /(?i)(?:\/redis_test\.php$|\/redis_diag\.php$|\/redis_exec\.php$|\/redis_echo\.php$)/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

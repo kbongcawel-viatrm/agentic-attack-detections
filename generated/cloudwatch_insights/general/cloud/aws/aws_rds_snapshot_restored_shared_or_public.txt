@@ -1,0 +1,7 @@
+# RDS Snapshot Restored, Shared or Database Made Public
+# Sigma id e0bcb1b2-4a81-5cd1-a099-a425e863433f, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter ((eventSource like /(?i)^rds\.amazonaws\.com$/ and eventName like /(?i)(?:^RestoreDBInstanceFromDBSnapshot$|^RestoreDBClusterFromSnapshot$|^RestoreDBInstanceToPointInTime$|^RestoreDBClusterToPointInTime$|^RestoreDBInstanceFromS3$|^CopyDBSnapshot$|^CopyDBClusterSnapshot$|^ModifyDBSnapshotAttribute$|^ModifyDBClusterSnapshotAttribute$|^StartExportTask$)/) or (eventSource like /(?i)^rds\.amazonaws\.com$/ and eventName like /(?i)(?:^CreateDBInstance|^ModifyDBInstance|^RestoreDB)/ and requestParameters.publiclyAccessible = true))
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

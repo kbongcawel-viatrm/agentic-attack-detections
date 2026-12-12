@@ -1,0 +1,35 @@
+title: EC2 User Data Changed on an Existing Instance
+id: 4dba4b58-1996-5f57-9a06-0dabc623f210
+status: experimental
+description: |
+    Detects ModifyInstanceAttribute calls that replace an instance's user data. A stopped instance runs
+    new user data on its next boot, so an attacker who can stop, edit and start an instance gets code
+    execution as root, for example a cloud-init boothook that adds an SSH key. CloudTrail logs the
+    change in two shapes: requestParameters.userData, or requestParameters.attribute set to userData
+    with the value in requestParameters.value. A rule that checks only one shape misses the other. Seen
+    in a real intrusion: stolen instance-role keys dry-ran the change, then rewrote the user data of
+    servers to add the attacker's SSH key.
+references:
+    - https://attack.mitre.org/techniques/T1098/004/
+    - https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifyInstanceAttribute.html
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.persistence
+    - attack.t1098.004
+    - attack.t1037
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 'ec2.amazonaws.com'
+        eventName: 'ModifyInstanceAttribute'
+    selection_attribute:
+        requestParameters.attribute: 'userData'
+    filter_no_userdata:
+        requestParameters.userData: null
+    condition: selection and (selection_attribute or not filter_no_userdata)
+falsepositives:
+    - Instance rebuilds by configuration management. Rare outside launch templates; check who made the change and whether the instance was stopped and started around it
+level: high

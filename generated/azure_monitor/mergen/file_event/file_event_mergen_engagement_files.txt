@@ -1,0 +1,4 @@
+# Mergen Engagement Files Written
+# Sigma id 63d97fe6-c112-52c0-8e34-1260112e242b, pipeline azure_monitor
+SecurityEvent
+| where (ObjectName endswith "/.mergen/firewall-audit.jsonl" or ObjectName endswith "\\.mergen\\firewall-audit.jsonl") or ((ObjectName contains "/.mergen/findings/" or ObjectName endswith "\\.mergen\\findings*") and (ObjectName contains "/poc/" or ObjectName endswith "\\poc*"))

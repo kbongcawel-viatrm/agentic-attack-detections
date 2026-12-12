@@ -1,0 +1,7 @@
+# clpzcode Probe Markers in Web Server Logs
+# Sigma id d3b09873-eeaa-524c-b7e6-45d10fd26971, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter httpRequest.args like /(?i)(?:cachebust=clpztest1|clpzcloak=|clpzPP9x|clpzPlainChallenge123456789|clpzXX7k)/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

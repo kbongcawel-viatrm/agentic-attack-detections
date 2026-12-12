@@ -1,0 +1,3 @@
+# Storage Account Keys or SAS Listed by an Application Identity
+# Sigma id 075ca7de-b2cb-5668-ad47-86c8200cba88, pipeline ecs
+from * metadata _id, _index, _version | where (azure.activitylogs.operation_name in ("MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION", "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTACCOUNTSAS/ACTION", "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTSERVICESAS/ACTION")) and azure.activitylogs.identity.claims.idtyp=="app" and not azure.activitylogs.result_type=="Start"

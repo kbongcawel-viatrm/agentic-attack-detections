@@ -1,0 +1,8 @@
+{
+  "_why": "Secret, key and certificate requests only. Vault* calls come from Azure itself (resource manager, Defender, policy) and Authentication is the anonymous 401 challenge every client gets first.",
+  "sources": ["resource"],
+  "where": [{"is": ["category", "AuditEvent"]}, {"not": {"starts": ["operation", "Vault"]}}, {"not": {"is": ["operation", "Authentication"]}}],
+  "decoys": [{"kind": "azure_keyvault", "field": "resource_id", "below": true}],
+  "planter": "not_planter",
+  "query_key": "azure_ip"
+}

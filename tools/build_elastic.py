@@ -135,8 +135,8 @@ def from_sigma():
 
 
 def from_toml():
-    """The hand-written ARTEX rules are already Kibana rule objects, one file each."""
-    for path in sorted(ROOT.glob("frameworks/*/elastic/rules/*.toml")):
+    """The hand-written rules (ARTEX, and the rule over alerts in behaviors/) are already Kibana rule objects, one file each."""
+    for path in sorted([*ROOT.glob("frameworks/*/elastic/rules/*.toml"), *ROOT.glob("behaviors/elastic/rules/*.toml")]):
         rule = tomllib.loads(path.read_text(encoding="utf-8"))["rule"]
         rule.update(enabled=False, note=link(path))
         rule["tags"] = TAGS + [t for t in rule.get("tags", []) if t not in TAGS]

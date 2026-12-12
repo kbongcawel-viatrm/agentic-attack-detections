@@ -1,0 +1,15 @@
+{
+  "settings": {"index.mode": "lookup"},
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "decoy_key": {"type": "keyword"},
+      "decoy_kind": {"type": "keyword"},
+      "decoy_id": {"type": "keyword"},
+      "chain_id": {"type": "keyword"},
+      "decoy_name": {"type": "keyword"},
+      "planted_on": {"type": "date"},
+      "planted_by": {"type": "keyword"}
+    }
+  }
+}

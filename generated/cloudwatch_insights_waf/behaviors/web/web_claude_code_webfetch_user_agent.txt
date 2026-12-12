@@ -1,0 +1,7 @@
+# AI Agent Page Reader User Agent in Web Server Logs
+# Sigma id 4577e6ef-bed6-54e3-8414-5970cd3a36da, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (@message like /(?i)"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*Claude-User \(claude-code\/(?:[^"\\]|\\.)*/ or @message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"QwenCode\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"KimiCLI\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"opencode\/(?:[^"\\]|\\.)*)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

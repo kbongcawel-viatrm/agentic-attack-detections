@@ -1,0 +1,35 @@
+// Short-lived web shells with numbered names
+// Agentic attack detections by ThreatDefence (general intrusion behavior). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1505.003 (Server Software Component: Web Shell), T1070.004 (Indicator Removal: File Deletion)
+// Example hunt for Defender XDR advanced hunting and Microsoft Sentinel. Test and baseline before alerting.
+// Reported by: Microsoft (https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/).
+// Microsoft describes agents that drop "several short-lived web shells with incrementing names, each running a
+// different command": the agent writes a script into the web root, calls it once, deletes it and writes the next.
+// This hunt finds script files in a web folder that were created and deleted again within ten minutes, and keeps the
+// folders where three or more of them have names that differ only in their digits (s1.php, s2.php, s3.php).
+// An upload lands as a rename more often than a create: PHP's move_uploaded_file renames the temporary file into the
+// web folder when both are on one file system, so renames count as created. A deployment or an installer that
+// writes numbered temporary scripts (upgrade_step1.php, upgrade_step2.php) looks the same. Check the creating process.
+
+let MaxLifetime = 10m;
+let MinFiles = 3;
+let WebFolders = dynamic([@"\inetpub\", @"\webapps\", @"\htdocs\", "/var/www/", "/webapps/", "/usr/share/nginx/", "/srv/www/", "/public_html/"]);
+let Scripts = DeviceFileEvents
+| where Timestamp > ago(30d)
+| where ActionType in ("FileCreated", "FileRenamed", "FileDeleted")
+| where FolderPath has_any (WebFolders)
+| where FileName matches regex @"(?i)\.(php|phtml|jsp|jspx|asp|aspx|ashx|asmx)$";
+Scripts
+| where ActionType in ("FileCreated", "FileRenamed")
+| project DeviceName, FolderPath, FileName, Created = Timestamp, Creator = InitiatingProcessFileName
+| join kind=inner (Scripts | where ActionType == "FileDeleted" | project DeviceName, FolderPath, Deleted = Timestamp) on DeviceName, FolderPath
+| where Deleted between (Created .. Created + MaxLifetime)
+| summarize Created = min(Created), Deleted = min(Deleted), Creator = take_any(Creator) by DeviceName, FolderPath, FileName
+| extend Folder = substring(FolderPath, 0, strlen(FolderPath) - strlen(FileName))
+| extend NamePattern = replace_regex(tolower(FileName), @"\d+", "N")
+| where NamePattern contains "N"
+| summarize Files = dcount(FileName), Names = make_set(FileName, 20), Creators = make_set(Creator, 5), FirstCreated = min(Created), LastDeleted = max(Deleted)
+    by DeviceName, Folder, NamePattern
+| where Files >= MinFiles
+| project DeviceName, Folder, NamePattern, Files, Names, Creators, FirstCreated, LastDeleted
+| order by Files desc

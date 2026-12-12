@@ -1,0 +1,8 @@
+# AI Assistant Credential or MCP Configuration File Requested From a Web Server
+# Sigma id db776558-1bca-5ae6-abc9-be4454830251, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter cs_uri_stem like /(?i)(?:^\/\.claude\/\.credentials\.json$|^\/\.config\/claude\/\.credentials\.json$|^\/\.claude\/settings\.json$|^\/\.claude\/settings\.local\.json$|^\/\.claude\/mcp\.json$|^\/\.mcp\.json$|^\/\.cursor\/mcp\.json$|^\/\.cursor\/mcp_config\.json$|^\/\.vscode\/mcp\.json$|^\/\.mcp\/config\.json$)/
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

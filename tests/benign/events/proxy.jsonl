@@ -1,0 +1,10 @@
+{"c-useragent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15", "cs-method": "GET", "cs-host": "www.google.com", "cs-uri-stem": "/search", "sc-status": 200}
+{"c-useragent": "python-requests/2.31.0", "cs-method": "GET", "cs-host": "pypi.org", "cs-uri-stem": "/simple/requests/", "sc-status": 200}
+{"c-useragent": "Docker-Client/24.0.7 (linux)", "cs-method": "GET", "cs-host": "registry-1.docker.io", "cs-uri-stem": "/v2/library/nginx/manifests/latest", "sc-status": 200}
+{"c-useragent": "npm/10.2.4 node/v20.10.0 linux x64", "cs-method": "GET", "cs-host": "registry.npmjs.org", "cs-uri-stem": "/react", "sc-status": 200}
+{"c-useragent": "Go-http-client/2.0", "cs-method": "GET", "cs-host": "proxy.golang.org", "cs-uri-stem": "/github.com/stretchr/testify/@v/list", "sc-status": 200}
+{"c-useragent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "cs-method": "CONNECT", "cs-host": "outlook.office365.com", "cs-uri-stem": "/", "sc-status": 200}
+{"c-useragent": "aws-cli/2.15.0 Python/3.11.6 Linux/6.2", "cs-method": "GET", "cs-host": "s3.amazonaws.com", "cs-uri-stem": "/acme-backups/", "sc-status": 200}
+{"c-useragent": "Zoom/5.17.0", "cs-method": "GET", "cs-host": "zoom.us", "cs-uri-stem": "/j/12345", "sc-status": 200}
+{"c-useragent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "cs-method": "GET", "cs-host": "github.com", "cs-uri-stem": "/acme/app", "sc-status": 200}
+{"c-useragent": "curl/8.5.0", "cs-method": "GET", "cs-host": "api.github.com", "cs-uri-stem": "/repos/acme/app/releases/latest", "sc-status": 200}

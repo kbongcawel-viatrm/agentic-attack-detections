@@ -1,0 +1,7 @@
+# RedAmon User Agent or Canary in Web Logs
+# Sigma id 0e549584-b7f1-5c5a-8172-c9f4f328c970, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (@message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*RedAmon(?:[^"\\]|\\.)*|"name":\s*"(?i:referer)",\s*"value":\s*"(?:[^"\\]|\\.)*rEdAm0n1337XsS(?:[^"\\]|\\.)*)/ or httpRequest.args like /(?i)(?:rEdAm0n1337XsS|rdmncb=cb)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

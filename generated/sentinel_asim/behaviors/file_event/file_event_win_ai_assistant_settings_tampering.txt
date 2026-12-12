@@ -1,0 +1,4 @@
+# AI Assistant or Editor Settings Written by Another Process
+# Sigma id 28216ec1-58d7-491a-b808-d037e59a81d1, pipeline sentinel_asim
+imFileEvent
+| where (TargetFileName endswith "\\.claude\\settings.json" or TargetFileName endswith "\\.claude\\settings.local.json" or TargetFileName endswith "\\.mcp.json" or TargetFileName endswith "\\.cursor\\mcp.json" or TargetFileName endswith "\\.vscode\\mcp.json" or TargetFileName endswith "\\.vscode\\settings.json" or TargetFileName endswith "\\.vscode\\tasks.json") and (not((TargetFilePath endswith "\\claude.exe" or TargetFilePath endswith "\\code.exe" or TargetFilePath endswith "\\code - insiders.exe" or TargetFilePath endswith "\\cursor.exe" or TargetFilePath endswith "\\windsurf.exe")))

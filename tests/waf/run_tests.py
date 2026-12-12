@@ -360,7 +360,8 @@ def place(m, value):
     if f == "user_agent":
         return request(ua=value)
     if f == "uri":
-        return request(path="/index.php", query="q=" + value)
+        # A starts_with value is a path from the web root; any other value can sit anywhere in the path or query.
+        return request(path=value) if m.get("op") == "starts_with" else request(path="/index.php", query="q=" + value)
     if f == "authorization":
         return request(headers={"Authorization": "Bearer " + value})
     if f == "header_name":

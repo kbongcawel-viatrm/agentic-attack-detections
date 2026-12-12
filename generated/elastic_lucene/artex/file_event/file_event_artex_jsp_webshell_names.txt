@@ -1,3 +1,3 @@
 # JSP Web Shell Names Seen in ARTEX Intrusions
 # Sigma id da2a1f27-1099-5c19-ab6f-820c9b3b1e6a, pipeline ecs
-TargetFilename:(*\/cl1217.jsp OR *\/f1219a.jsp OR *\/z1219.jsp OR *\\cl1217.jsp OR *\\f1219a.jsp OR *\\z1219.jsp)
+file.path:(*\/cl1217.jsp OR *\/f1219a.jsp OR *\/z1219.jsp OR *\\cl1217.jsp OR *\\f1219a.jsp OR *\\z1219.jsp)

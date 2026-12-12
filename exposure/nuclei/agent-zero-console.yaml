@@ -1,0 +1,34 @@
+id: agent-zero-console
+
+info:
+  name: Agent Zero web UI
+  author: ThreatDefence
+  severity: info
+  description: |
+    An Agent Zero web UI or its login page. Agent Zero is a general-purpose agent: an exposed web UI is
+    an exposed agent, not an attack console.
+  reference:
+    - https://github.com/ThreatDefence/agentic-attack-detections/blob/main/frameworks/agent-zero/source-code-signals.md
+  metadata:
+    framework: agent-zero
+    source: https://github.com/ThreatDefence/agentic-attack-detections/tree/main/exposure/nuclei
+  tags: agentic,console,exposure,agent-zero
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+      - "{{BaseURL}}/login"
+    stop-at-first-match: true
+    matchers-condition: or
+    matchers:
+      - type: word
+        name: title
+        part: body
+        words:
+          - "<title>Agent Zero</title>"
+      - type: word
+        name: login-title
+        part: body
+        words:
+          - "<title>Login - Agent Zero</title>"

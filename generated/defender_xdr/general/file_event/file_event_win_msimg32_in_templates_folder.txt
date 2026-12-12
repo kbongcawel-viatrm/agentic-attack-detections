@@ -1,0 +1,4 @@
+# msimg32.dll Written to the User Templates Folder
+# Sigma id b66678eb-a2b4-5626-b328-0504f934cdfb, pipeline microsoft_xdr
+DeviceFileEvents
+| where FolderPath endswith "\\AppData\\Roaming\\Microsoft\\Windows\\Templates\\msimg32.dll"

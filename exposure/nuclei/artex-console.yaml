@@ -1,0 +1,91 @@
+id: artex-console
+
+info:
+  name: ARTEX console, renamed builds included
+  author: ThreatDefence
+  severity: medium
+  description: |
+    An ARTEX agentic penetration testing console or a renamed build of it. Renamed builds change the
+    name and the icon but keep the title ending or the page description. The Basic auth realm in front
+    of a console is probable, not certain: Artex is also a company name.
+  reference:
+    - https://github.com/ThreatDefence/agentic-attack-detections/blob/main/frameworks/artex/source-code-signals.md
+  metadata:
+    framework: artex
+    source: https://github.com/ThreatDefence/agentic-attack-detections/tree/main/exposure/nuclei
+  tags: agentic,console,exposure,artex
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    redirects: true
+    max-redirects: 2
+    stop-at-first-match: true
+    matchers-condition: or
+    matchers:
+      - type: regex
+        name: title
+        part: body
+        condition: and
+        regex:
+          - '<title>(?:ARTEX|ScopeWeaver|LUCK)[ :\-<]'
+          - '_next/static'
+      - type: word
+        name: title-ending-en
+        part: body
+        case-insensitive: true
+        condition: and
+        words:
+          - "Autonomous Penetration Testing Console"
+          - "_next/static"
+      - type: word
+        name: title-ending-zh
+        part: body
+        condition: and
+        words:
+          - "自主渗透测试控制台"
+          - "_next/static"
+      - type: word
+        name: title-ending-ko
+        part: body
+        condition: and
+        words:
+          - "자율 침투 테스트 콘솔"
+          - "_next/static"
+      - type: word
+        name: title-ending-ja
+        part: body
+        condition: and
+        words:
+          - "自律型ペネトレーションテストコンソール"
+          - "_next/static"
+      - type: word
+        name: description-zh
+        part: body
+        condition: and
+        words:
+          - "LLM 驱动的自主渗透测试系统控制台"
+          - "_next/static"
+      - type: word
+        name: pojun-description
+        part: body
+        condition: and
+        words:
+          - "Authorized operations console"
+          - "_next/static"
+      - type: regex
+        name: auth-proxy-header
+        part: header
+        regex:
+          - '(?im)^x-artex-auth:'
+      - type: dsl
+        name: basic-auth-realm-probable
+        dsl:
+          - 'status_code == 401 && regex("(?i)realm=\"artex[\" ]", header)'
+    extractors:
+      - type: regex
+        part: body
+        group: 1
+        regex:
+          - '<title>([^<]+)</title>'

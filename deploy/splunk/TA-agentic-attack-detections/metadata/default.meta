@@ -6,4 +6,4 @@ export = system
 export = none
 
 [savedsearches]
-export = none
+export = system

@@ -1,0 +1,3 @@
+# EC2 User Data Changed on an Existing Instance
+# Sigma id 4dba4b58-1996-5f57-9a06-0dabc623f210, pipeline splunk_windows
+eventSource="ec2.amazonaws.com" eventName="ModifyInstanceAttribute" requestParameters.attribute="userData" OR NOT NOT requestParameters.userData=*

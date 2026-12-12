@@ -1,0 +1,31 @@
+title: VM Run Command by an Application Identity
+id: 25352bf9-1312-5a0e-a303-63ba35794534
+status: experimental
+description: |
+    Detects a virtual machine run command started by an app-only token. Run command executes as SYSTEM or root and
+    needs no network path to the machine. Seen in a real intrusion: an attacker stole a deployment service principal's secret from infrastructure-as-code
+    state and used it from hosts outside the organization's network. It ran commands on six machines, including a firewall appliance, and
+    created a local administrator through a custom script extension.
+references:
+    - https://attack.mitre.org/techniques/T1651/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.execution
+    - attack.t1651
+logsource:
+    product: azure
+    service: activitylogs
+detection:
+    selection:
+        operationName:
+            - 'MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION'
+            - 'MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE'
+            - 'MICROSOFT.HYBRIDCOMPUTE/MACHINES/RUNCOMMANDS/WRITE'
+        identity.claims.idtyp: 'app'
+    filter_start:
+        resultType: 'Start'
+    condition: selection and not filter_start
+falsepositives:
+    - Configuration pipelines that use run command. Allow them per machine, by application id and pipeline address
+level: high

@@ -1,0 +1,28 @@
+SET unmapped_fields = "nullify";
+FROM logs-azure.platformlogs-*, logs-azure.activitylogs-*
+| WHERE event.ingested >= NOW() - 15 minutes
+| WHERE azure.platformlogs.category IN ("StorageRead", "StorageWrite", "StorageDelete")
+    OR event.action IN ("MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION", "MICROSOFT.STORAGE/STORAGEACCOUNTS/REGENERATEKEY/ACTION",
+        "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTACCOUNTSAS/ACTION", "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTSERVICESAS/ACTION")
+| EVAL decoy_key = REPLACE(TO_LOWER(azure.resource.id),
+    "^(/subscriptions/[^/]+/resourcegroups/[^/]+/providers/microsoft\\.storage/storageaccounts/[^/]+).*$", "$1")
+| LOOKUP JOIN decoy-assets ON decoy_key
+| WHERE decoy_kind == "azure_storage"
+| EVAL blob = azure.platformlogs.category IS NOT NULL, props = TO_STRING(azure.platformlogs.properties)
+| GROK props "\"objectKey\":\"/[^/\"]+/%{DATA:item}\""
+| GROK props "\"userAgentHeader\":\"%{DATA:client}\""
+| EVAL caller = CASE(blob,
+        COALESCE(azure.platformlogs.identity.requester.upn, azure.platformlogs.identity.requester.appId,
+            azure.platformlogs.identity.requester.objectId, CONCAT("(", azure.platformlogs.identity.type, ")")),
+        COALESCE(`azure.activitylogs.identity.claims.http://schemas_xmlsoap_org/ws/2005/05/identity/claims/upn`,
+            azure.activitylogs.identity.claims.appid,
+            `azure.activitylogs.identity.claims.http://schemas_microsoft_com/identity/claims/objectidentifier`)),
+    auth = CASE(blob, azure.platformlogs.identity.type, "Azure RBAC"),
+    status = COALESCE(TO_STRING(azure.platformlogs.statusCode), azure.activitylogs.result_type),
+    // Blob logs give the address with its port, which the integration cannot read as an IP.
+    caller_ip = COALESCE(TO_STRING(source.ip), REPLACE(source.address, ":\\d+$", ""))
+// The planting run uploads the blobs and reads the key.
+| WHERE COALESCE(TO_LOWER(caller) == TO_LOWER(planted_by) AND @timestamp < planted_on + 1 hour, false) == false
+| STATS requests = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp), operations = VALUES(event.action),
+    items = VALUES(item), statuses = VALUES(status), auth_types = VALUES(auth), clients = VALUES(client)
+    BY caller, caller_ip, account = decoy_name, azure.resource.id = decoy_key, decoy.id = decoy_id, decoy.chain_id = chain_id

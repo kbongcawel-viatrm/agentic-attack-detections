@@ -17,7 +17,7 @@ Every file here is generated from [`signatures.yaml`](signatures.yaml) and `iocs
 | Group | Tier | Cloudflare | AWS WAF (default) | Azure (default) | Mirrors |
 |---|---|---|---|---|---|
 | Framework user agents (ARTEX, AntiFox, ScopeWeaver, HexStrike, CyberStrikeAI) | block | block | count, or block with a switch | Block | Suricata 3800001-3800009, 3803001-2, 3804001 |
-| Probe markers in the URL, plus the `X-ARTX-KEY` and `X-ARTEX-Replay-Nonce` headers | block | block | count, or block | Block | Suricata 3800020-3800027, 3803004, 3804002 |
+| Probe markers in the URL, requests at the web root for an AI assistant's credential or MCP configuration file (`/.claude/.credentials.json`, `/.cursor/mcp.json` and eight more), plus the `X-ARTX-KEY` and `X-ARTEX-Replay-Nonce` headers | block | block | count, or block | Block | Suricata 3800020-3800027, 3803004, 3804002, 3801060 |
 | Unsigned `alg:none` JWT in the URL or Authorization header | block | block | count, or block | Block | Suricata 3800023-3800033 |
 | CyberStrikeAI webshell OS probe in the request body | block | off (needs Enterprise) | count, or block | Block | Suricata 3804003 |
 | Scanner user agents (ffuf from Kali, HexStrike exploits, ReconProbe, norma, azure-toolkit) | challenge | managed challenge | count, challenge or CAPTCHA | Log | Suricata 3801011, 3803003 |

@@ -1,0 +1,3 @@
+# FRP or NPS Reverse Tunnel Client Started
+# Sigma id a76ebfb4-bdf2-53c9-93db-461dccb234dc, pipeline splunk_windows
+Image IN ("*/frpc", "*\\frpc.exe") OR CommandLine IN ("*frpc.toml*", "*frpc.ini*", "*frpc.yaml*", "*frpc.yml*", "*frpc.json*") OR (CommandLine="*-server=*" CommandLine="*-vkey=*") OR (Image IN ("*/npc", "*\\npc.exe") CommandLine IN ("*-server=*", "*-config=*", "* install*"))

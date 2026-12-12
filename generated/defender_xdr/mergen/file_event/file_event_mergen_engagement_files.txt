@@ -1,0 +1,4 @@
+# Mergen Engagement Files Written
+# Sigma id 63d97fe6-c112-52c0-8e34-1260112e242b, pipeline microsoft_xdr
+DeviceFileEvents
+| where (FolderPath endswith "/.mergen/firewall-audit.jsonl" or FolderPath endswith "\\.mergen\\firewall-audit.jsonl") or ((FolderPath contains "/.mergen/findings/" or FolderPath contains "\\.mergen\\findings\\") and (FolderPath contains "/poc/" or FolderPath contains "\\poc\\"))

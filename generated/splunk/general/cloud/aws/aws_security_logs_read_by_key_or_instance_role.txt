@@ -1,0 +1,6 @@
+# Audit Logs or Security Findings Read With a Key or Instance Role
+# Sigma id 48f3ab07-ee6f-5b21-bd34-b0596105f3d9, pipeline splunk_windows
+
+| rex field=userIdentity.principalId "(?<principalIdMatch>:i-[0-9a-f]{8,17}$)"
+| eval principalIdCondition=if(isnotnull(principalIdMatch), "true", "false")
+| search (eventSource="cloudtrail.amazonaws.com" eventName="LookupEvents") OR (eventSource="logs.amazonaws.com" eventName IN ("FilterLogEvents", "GetLogEvents", "StartQuery", "StartLiveTail") requestParameters.logGroupName IN ("*cloudtrail*", "*guardduty*", "*flowlog*", "*flow-log*") OR requestParameters.logGroupIdentifier IN ("*cloudtrail*", "*guardduty*", "*flowlog*", "*flow-log*")) OR (eventSource IN ("guardduty.amazonaws.com", "securityhub.amazonaws.com") eventName IN ("ListFindings", "GetFindings", "GetFindingsStatistics")) userIdentity.type="IAMUser" OR principalIdCondition="true"

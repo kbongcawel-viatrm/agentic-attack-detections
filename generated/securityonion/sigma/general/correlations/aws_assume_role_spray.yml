@@ -1,0 +1,28 @@
+title: AWS Role Assumption Spray
+id: eea622ad-6bed-5415-b775-a5bdec142410
+status: experimental
+description: |
+    One identity refused on three or more different roles in ten minutes. A broken job retries the same
+    role; an attacker with a new key tries every role name they found. The role ARN of a refused call is
+    only in errorMessage, so the distinct count is on that field. Seen in a real intrusion: hundreds of
+    refused AssumeRole calls across administrator, CI, SSO and organization roles.
+references:
+    - https://attack.mitre.org/techniques/T1078/004/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.privilege-escalation
+    - attack.t1078.004
+correlation:
+    type: value_count
+    rules:
+        - dbb225bc-1ef6-5bd1-a1bf-60e311cdee78
+    group-by:
+        - userIdentity.arn
+    timespan: 10m
+    condition:
+        gte: 3
+        field: errorMessage
+falsepositives:
+    - Deployment tools probing for a role during a migration
+level: high

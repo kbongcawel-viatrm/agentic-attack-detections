@@ -1,0 +1,3 @@
+# Double-Encoded or Backslash Path Traversal in a Request
+# Sigma id ab9714e8-5e93-5834-aab2-cda9b16d810e, pipeline splunk_windows
+"cs-uri-stem" IN ("*%252e%252e*", "*%252E%252E*", "*%252f*", "*%252F*", "*..%5c*", "*..%5C*", "*%5c..*", "*%5C..*", "*%u005c*", "*%u005C*", "*%c0%ae*", "*%C0%AE*", "*%c0%af*", "*%C0%AF*") OR "cs-uri-query" IN ("*%252e%252e*", "*%252E%252E*", "*..%252f*", "*..%252F*", "*..%5c*", "*..%5C*", "*%5c..*", "*%5C..*", "*%u005c*", "*%u005C*", "*%c0%ae*", "*%C0%AE*")

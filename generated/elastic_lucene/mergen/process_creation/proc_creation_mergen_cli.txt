@@ -1,0 +1,3 @@
+# Mergen Offensive Agent CLI Started
+# Sigma id bc4d5c6a-fa62-5502-98e1-f78b7bf86a10, pipeline ecs
+(process.command_line:(*\/.mergen\/bin\/mergen* OR *\\.mergen\\bin\\mergen*)) OR ((process.executable:(*\/mergen OR *\\mergen.exe)) AND (process.command_line:(*\ campaign\ * OR *\ hackbrowser\ * OR *\ verify*)))

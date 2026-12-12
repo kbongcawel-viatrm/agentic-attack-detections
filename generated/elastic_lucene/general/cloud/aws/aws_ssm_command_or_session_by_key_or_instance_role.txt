@@ -1,0 +1,3 @@
+# SSM Command or Session Started With a Key or Instance Role
+# Sigma id 50ca992f-6273-534f-9703-d5173d912dd5, pipeline ecs
+(event.provider:ssm.amazonaws.com AND (event.action:(SendCommand OR StartSession OR ResumeSession))) AND (userIdentity.type:IAMUser OR userIdentity.principalId:/.*:i-[0-9a-f]{8,17}/)

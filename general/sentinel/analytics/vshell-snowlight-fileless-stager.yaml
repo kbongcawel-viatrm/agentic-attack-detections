@@ -1,0 +1,39 @@
+id: 22bf058b-83e7-580f-8468-0cade335f6db
+name: VShell SNOWLIGHT stager request, or a Linux process run from memory as a kernel worker
+description: |
+  A proxy or firewall logged the request the SNOWLIGHT stager sends to a VShell server for its payload
+  (GET /?a=l64&h=<host>&t=ws_&p=<port>), or a Linux host started a process from an anonymous memory file or with a kernel
+  worker name such as [kworker/0:2]. SNOWLIGHT writes VShell to a memfd and starts it disguised as a kernel worker. VShell
+  ran on the Hermes operator's staging server (Hunt.io) and on hosts that also run ARTEX consoles (Censys).
+  Agentic attack detections by ThreatDefence (general intrusion behavior, tools seen beside ARTEX and Hermes): https://github.com/ThreatDefence/agentic-attack-detections
+severity: High
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes: []
+  - connectorId: CefAma
+    dataTypes: []
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CommandAndControl
+  - DefenseEvasion
+relevantTechniques:
+  - T1105
+  - T1620
+  - T1036.004
+query: |
+  union isfuzzy=true
+      (CommonSecurityLog
+          | where RequestURL has "/?a=" and RequestURL has "&h=" and RequestURL has "&t=" and RequestURL has "&p="
+          | where RequestURL matches regex @"/\?a=[A-Za-z0-9_]+&h=[^&]+&t=[A-Za-z0-9_]+&p=\d+"
+          | project TimeGenerated, Signal="SNOWLIGHT payload request", Host=SourceIP, Detail=RequestURL),
+      (DeviceProcessEvents
+          | where FolderPath startswith "/memfd:" or ProcessCommandLine startswith "[kworker/"
+          | where not(FolderPath has "runc_cloned")
+          | project TimeGenerated, Signal="process from memory or posing as a kernel worker", Host=DeviceName,
+              Detail=strcat(FolderPath, " ", ProcessCommandLine, " parent ", InitiatingProcessFileName))
+  | summarize Events=count(), FirstSeen=min(TimeGenerated), Signals=make_set(Signal), Details=make_set(Detail, 10) by Host
+version: 1.0.0
+kind: Scheduled

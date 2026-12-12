@@ -1,0 +1,12 @@
+`decoys_keyvault` `decoys_window`
+``` Secret, key and certificate requests only. Vault* calls come from Azure itself (resource manager, Defender, policy) and
+Authentication is the anonymous 401 challenge every client gets first. ```
+| where NOT like(operationName, "Vault%") AND operationName!="Authentication"
+| eval key=lower(resourceId), `decoys_kv_fields`
+| `decoys_match(azure_keyvault)`
+| `decoys_not_planter`
+| rex field=item "/secrets/(?<secret>[^/?]+)"
+| rex field=key "/vaults/(?<vault>[^/]+)$"
+| stats count as requests min(_time) as first_seen max(_time) as last_seen values(operationName) as operations
+    values(secret) as secrets values(status) as statuses values(client) as clients by caller callerIpAddress vault key decoy_id chain_id
+| rename key as resource_id

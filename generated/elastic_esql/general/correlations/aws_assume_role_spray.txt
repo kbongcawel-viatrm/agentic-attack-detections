@@ -1,0 +1,5 @@
+# AWS Role Assumption Spray
+# Sigma id eea622ad-6bed-5415-b775-a5bdec142410, pipeline ecs
+from * metadata _id, _index, _version | where event.provider=="sts.amazonaws.com" and event.action=="AssumeRole" and aws.cloudtrail.error_code=="AccessDenied"
+| eval timebucket=date_trunc(10minutes, @timestamp) | stats value_count=count_distinct(aws.cloudtrail.error_message) by timebucket, aws.cloudtrail.user_identity.arn
+| where value_count >= 3

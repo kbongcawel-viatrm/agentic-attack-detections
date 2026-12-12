@@ -1,0 +1,3 @@
+# clpzcode Probe Markers in Web Server Logs
+# Sigma id d3b09873-eeaa-524c-b7e6-45d10fd26971, pipeline splunk_windows
+"cs-uri-query" IN ("*cachebust=clpztest1*", "*clpzcloak=*", "*clpzPP9x*", "*clpzPlainChallenge123456789*", "*clpzXX7k*")

@@ -58,7 +58,9 @@ TECHNIQUE_TACTICS = {
     "T1059": {"Execution"},
     "T1071": {"CommandAndControl"},
     "T1078": {"DefenseEvasion", "Persistence", "PrivilegeEscalation", "InitialAccess"},
+    "T1090": {"CommandAndControl"},
     "T1098": {"Persistence", "PrivilegeEscalation"},
+    "T1105": {"CommandAndControl"},
     "T1110": {"CredentialAccess"},
     "T1136": {"Persistence"},
     "T1190": {"InitialAccess"},
@@ -70,10 +72,13 @@ TECHNIQUE_TACTICS = {
     "T1547": {"Persistence", "PrivilegeEscalation"},
     "T1552": {"CredentialAccess"},
     "T1562": {"DefenseEvasion"},
+    "T1572": {"CommandAndControl"},
+    "T1574": {"Persistence", "PrivilegeEscalation", "DefenseEvasion"},
     "T1580": {"Discovery"},
     "T1592": {"Reconnaissance"},
     "T1595": {"Reconnaissance"},
     "T1611": {"PrivilegeEscalation"},
+    "T1620": {"DefenseEvasion"},
 }
 # Techniques newer than Microsoft Sentinel's ATT&CK list. Sentinel refuses an analytics rule that names one, whatever
 # its tactics ("No valid tactic corresponding to the technique T1699 was provided in the tactics field", seen in the

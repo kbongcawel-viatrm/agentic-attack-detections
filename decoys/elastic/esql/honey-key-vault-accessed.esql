@@ -1,0 +1,24 @@
+SET unmapped_fields = "nullify";
+FROM logs-azure.platformlogs-*
+| WHERE event.ingested >= NOW() - 15 minutes
+| WHERE azure.platformlogs.category == "AuditEvent"
+// Secret, key and certificate requests only. Vault* calls come from Azure itself (resource manager, Defender, policy)
+// and Authentication is the anonymous 401 challenge every client gets first.
+| WHERE NOT event.action LIKE "Vault*" AND event.action != "Authentication"
+| EVAL decoy_key = TO_LOWER(azure.resource.id)
+| LOOKUP JOIN decoy-assets ON decoy_key
+| WHERE decoy_kind == "azure_keyvault"
+// properties is a flattened field, which ES|QL reads only as a whole, as JSON text.
+| EVAL props = TO_STRING(azure.platformlogs.properties)
+| GROK props "\"id\":\"%{DATA:item}\""
+| GROK props "\"httpStatusCode\":\"%{DATA:status}\""
+| GROK props "\"clientInfo\":\"%{DATA:client}\""
+| EVAL caller = COALESCE(azure.platformlogs.identity.claim.upn, azure.platformlogs.identity.claim.appid,
+    `azure.platformlogs.identity.claim.http://schemas.microsoft.com/identity/claims/objectidentifier`, azure.platformlogs.identity.claim.oid)
+// The planting run writes the secrets.
+| WHERE COALESCE(TO_LOWER(caller) == TO_LOWER(planted_by) AND @timestamp < planted_on + 1 hour, false) == false
+| GROK item "/secrets/%{NOTSPACE:secret_path}"
+| EVAL secret = SPLIT(secret_path, "/"), secret = MV_FIRST(secret)
+| STATS requests = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp), operations = VALUES(event.action),
+    secrets = VALUES(secret), statuses = VALUES(status), clients = VALUES(client)
+    BY caller, source.ip, vault = decoy_name, azure.resource.id = decoy_key, decoy.id = decoy_id, decoy.chain_id = chain_id

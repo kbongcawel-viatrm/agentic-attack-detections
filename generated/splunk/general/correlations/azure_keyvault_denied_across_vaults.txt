@@ -1,0 +1,8 @@
+# One Application Identity Refused on Several Key Vaults
+# Sigma id f0ba97c4-13ea-5877-8e94-bbccd1215fd1, pipeline splunk_windows
+resultSignature="Forbidden" identity.claim.idtyp="app"
+
+| bin _time span=30m
+| stats dc(resourceId) as value_count by _time identity.claim.appid
+
+| search value_count >= 3

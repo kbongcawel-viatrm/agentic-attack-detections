@@ -1,0 +1,3 @@
+# cloud-init Boothook or Per-Instance Script Written
+# Sigma id 5c63fdc0-5e4c-527e-93a4-b4d4b0331083, pipeline ecs
+file.path:*\/var\/lib\/cloud\/instances\/* AND file.path:/.*\/(boothooks|scripts)\/.*/

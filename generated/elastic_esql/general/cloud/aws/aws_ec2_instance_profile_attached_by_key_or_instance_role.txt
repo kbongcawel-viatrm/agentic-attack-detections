@@ -1,0 +1,3 @@
+# Instance Profile Attached or Swapped With a Key or Instance Role
+# Sigma id 192f9a85-97ff-546b-9af6-1e1c9b50e59f, pipeline ecs
+from * metadata _id, _index, _version | where (event.provider=="ec2.amazonaws.com" and (event.action in ("AssociateIamInstanceProfile", "ReplaceIamInstanceProfileAssociation")) or event.provider=="ec2.amazonaws.com" and event.action=="RunInstances" and requestParameters.iamInstanceProfile.name rlike ".*..*" or event.provider=="iam.amazonaws.com" and (event.action in ("CreateInstanceProfile", "AddRoleToInstanceProfile"))) and (userIdentity.type=="IAMUser" or userIdentity.principalId rlike ".*:i-[0-9a-f]{8,17}")

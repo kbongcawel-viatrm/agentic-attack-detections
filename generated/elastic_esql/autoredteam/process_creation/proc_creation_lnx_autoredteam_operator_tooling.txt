@@ -1,0 +1,3 @@
+# AutoRedTeam Exploit Tooling Run on an Operator Host
+# Sigma id c0d5c605-249d-5498-a68c-49e9da827375, pipeline ecs
+from * metadata _id, _index, _version | where process.command_line like "*autoredteam-assessment-tools*" or process.command_line like "*/opt/art/exploits/*" or process.command_line like "*/opt/art/wordlists/*" or process.command_line like "*/tmp/dvwa_art_cookies.txt*" or process.command_line like "*/tmp/pma_art_cookies.txt*" or process.command_line like "*/tmp/art_readback*"

@@ -1,0 +1,4 @@
+# SNOWLIGHT Stager Fetching a VShell Payload
+# Sigma id b8d16ef8-563a-5f64-aca0-9fe9bbeb6e18, pipeline sentinel_asim
+imWebSession
+| where ((Url contains "/" and Url contains "a=") and Url contains "&h=" and Url contains "&t=" and Url contains "&p=") and Url matches regex "/\\?a=[A-Za-z0-9_]+&h=[^&]+&t=[A-Za-z0-9_]+&p=\\d+"

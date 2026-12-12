@@ -1,0 +1,3 @@
+# Run Key Named Updater That Starts PowerShell
+# Sigma id 79abdc44-b4a8-51cf-afcd-0cc656bdcdcc, pipeline ecs
+(registry.path:(*\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater OR *\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater)) AND (winlog.event_data.Details:(*powershell* OR *pwsh*))

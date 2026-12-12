@@ -1,0 +1,56 @@
+id: cairn-console
+
+info:
+  name: Cairn console, renamed builds included
+  author: ThreatDefence
+  severity: medium
+  description: |
+    A Cairn server: the console page under its own title or a renamed one (the beacon animation, or the
+    vendored scripts served by uvicorn), the build titled with Cairn's Chinese name 衍迹, or the
+    OpenAPI description. The server has no authentication.
+  reference:
+    - https://github.com/ThreatDefence/agentic-attack-detections/blob/main/frameworks/cairn/source-code-signals.md
+  metadata:
+    framework: cairn
+    source: https://github.com/ThreatDefence/agentic-attack-detections/tree/main/exposure/nuclei
+  tags: agentic,console,exposure,cairn
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+      - "{{BaseURL}}/openapi.json"
+    stop-at-first-match: true
+    matchers-condition: or
+    matchers:
+      - type: word
+        name: beacon-animation
+        part: body
+        condition: and
+        words:
+          - "reasonBeaconPulse"
+          - "cytoscape"
+      - type: dsl
+        name: page-scripts-uvicorn
+        dsl:
+          - 'contains(body, "/static/vendor/cytoscape-elk.js") && contains(body, "/static/vendor/alpine.min.js") && regex("(?im)^server: *uvicorn", header)'
+      - type: word
+        name: title-zh
+        part: body
+        words:
+          - "<title>衍迹"
+      - type: word
+        name: openapi-description
+        part: body
+        words:
+          - "Fact-graph based collaborative exploration protocol"
+      - type: dsl
+        name: basic-auth-realm-probable
+        dsl:
+          - 'status_code == 401 && regex("(?i)realm=\"cairn[\" ]", header)'
+    extractors:
+      - type: regex
+        part: body
+        group: 1
+        regex:
+          - '<title>([^<]+)</title>'

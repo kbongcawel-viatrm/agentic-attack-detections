@@ -1,0 +1,7 @@
+# DNS Query for an Out-of-Band Testing Domain
+# Sigma id 6990b259-a615-5702-bb24-e8a9867addf1, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+filter (query_name like /(?i)(?:\.oast\.fun\.?$|\.oast\.pro\.?$|\.oast\.live\.?$|\.oast\.site\.?$|\.oast\.online\.?$|\.oast\.me\.?$|\.interact\.sh\.?$|\.oastify\.com\.?$|\.burpcollaborator\.net\.?$|\.dnslog\.cn\.?$|\.ceye\.io\.?$|\.requestrepo\.com\.?$|\.oast\.fun\.\.?$|\.oast\.pro\.\.?$|\.oast\.live\.\.?$|\.oast\.site\.\.?$|\.oast\.online\.\.?$|\.oast\.me\.\.?$|\.interact\.sh\.\.?$|\.oastify\.com\.\.?$|\.burpcollaborator\.net\.\.?$|\.dnslog\.cn\.\.?$|\.ceye\.io\.\.?$|\.requestrepo\.com\.\.?$)/ and not (query_name like /(?i)(?:^polling\.oastify\.com\.?$|^polling\.oastify\.com\.\.?$|^polling\.burpcollaborator\.net\.?$|^polling\.burpcollaborator\.net\.\.?$)/))
+| display @timestamp, @logStream, query_name, query_type, rcode, srcaddr, srcids.instance, vpc_id, @message
+| sort @timestamp desc
+| limit 1000

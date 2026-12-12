@@ -55,7 +55,7 @@ Suricata rule IDs (SIDs) come from the block 3800000 to 3819999, the range reque
 
 The block from 3811000 to 3812399 is split into blocks of 100 for frameworks that were added from the exposure snapshot with few or no rules: AutoCVE 3811000, CyberStrike 3811100, Vulnerator AI 3811200, Decepticon 3811300, AIDA 3811400, BugTraceAI 3811500, Z3r0 3811600, AIRecon 3811700, LuaN1aoAgent 3811800, open-kritt 3811900, REDCELL 3812000, T3MP3ST 3812100, WormXGPT 3812200 and Chufeng Agent Core 3812300. AutoCVE's rules are 3811001 to 3811049 and its address rules start at 3811050, and so on. A framework that outgrows its 100 moves to a full block of 1,000. The rest of that block went to frameworks added on November 26, 2026: HackSynth 3812400, VulnBot 3812500, AutoPT 3812600, PentestAgent (the arXiv 2411.05185 code) 3812700, PentestAgent (GH05TCREW) 3812800 and Dark Moon 3812900. The block from 3817000 is split the same way: NyxStrike 3817000, sapper-v2 3817100, NeuroSploit 3817200, Vigilo 3817400, Pentest Copilot 3817500, cyber-harness 3817600, CHYing-agent 3817700 and Hexstrike-redteam 3817900; 3817300 and 3817800 stay free. The block from 3818000 is split the same way: pentest-ai 3818000, LazyOwn 3818100, H-Pentest 3818200, Incalmo 3818300, Virga 3818400, Nebula 3818500, MCP Kali Server 3818600, burp-ai-agent 3818700, Pentest Harness 3818800 and Mitsu 3818900. The block from 3819000 is split the same way: Blitz Strike 3819000, Sage (Mythic) 3819100, 0security 3819200, BreachWeave 3819300, ARIA-X 3819400, Clearwing 3819500, numasec 3819600, Agentic Bug Hunter 3819700, PentestCode 3819800 and RAPTOR 3819900. That fills the range requested for this project: frameworks added after this get smaller blocks carved from unused space. Decepticon keeps its block at 3811300 now that it has a full folder.
 
-Rules in `behaviors/suricata/` use numbers inside the Cairn block (3801010 to 3801059), where they were first published. Sigma and Sentinel rule ids are UUIDv5 values derived from the file path, so they stay stable as long as a file is not renamed.
+Rules in `behaviors/suricata/` use numbers inside the Cairn block (3801010 to 3801069), where they were first published, the dataset rules in `feeds/suricata/` come after (3801070 to 3801079), and the rate and sequence rules after those (3801080 to 3801090 and 3801120 to 3801135; 3801082 to 3801085, 3801089 and 3801090 were removed and are not reused). Sigma and Sentinel rule ids are UUIDv5 values derived from the file path, so they stay stable as long as a file is not renamed.
 
 ### Blocks of 20
 
@@ -82,5 +82,10 @@ The range requested for this project is full, so frameworks added from November 
 | Deadend CLI | 3813420 to 3813439 |
 | Ares | 3813440 to 3813459 |
 | Offensive prompt packs (no Suricata rules) | 3817300 to 3817319 |
+| exploit_agent (no Suricata rules) | 3813460 to 3813479 |
+| CLPZ (no Suricata rules) | 3813480 to 3813499 |
+| AutoRedTeam | 3817320 to 3817339 |
+| Echidna | 3817340 to 3817359 |
+| Mergen | 3817360 to 3817379 |
 
-3813460 to 3813499, 3817320 to 3817399 and 3817800 to 3817899 stay free for further blocks of 20.
+3817380 to 3817399 and 3817800 to 3817899 stay free for further blocks of 20.

@@ -1,0 +1,12 @@
+{"TargetFilename": "/home/dev/app/src/index.js", "Image": "/usr/bin/node", "User": "dev", "Computer": "dev-box", "EventType": "created"}
+{"TargetFilename": "/home/dev/.bashrc", "Image": "/usr/bin/vim", "User": "dev", "Computer": "dev-box", "EventType": "modified"}
+{"TargetFilename": "/tmp/build-1234/output.tar.gz", "Image": "/usr/bin/tar", "User": "ci", "Computer": "runner-7", "EventType": "created"}
+{"TargetFilename": "/var/log/nginx/access.log", "Image": "/usr/sbin/nginx", "User": "www-data", "Computer": "app-01", "EventType": "modified"}
+{"TargetFilename": "/home/dev/.config/Code/User/settings.json", "Image": "/usr/share/code/code", "User": "dev", "Computer": "dev-box", "EventType": "modified"}
+{"TargetFilename": "/opt/reports/2026-12-05/orders.csv", "Image": "/usr/bin/python3", "User": "reporting", "Computer": "report-01", "EventType": "created"}
+{"TargetFilename": "/home/dev/app/.venv/lib/python3.12/site-packages/requests/__init__.py", "Image": "/usr/bin/pip3", "User": "dev", "Computer": "dev-box", "EventType": "created"}
+{"TargetFilename": "C:\\Users\\jsmith\\Documents\\budget-q4.xlsx", "Image": "C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE", "User": "jsmith", "Computer": "WS-FINANCE-04", "EventType": "modified"}
+{"TargetFilename": "/home/ops/.ssh/known_hosts", "Image": "/usr/bin/ssh", "User": "ops", "Computer": "ops-laptop", "EventType": "modified"}
+{"TargetFilename": "/srv/web/dist/main.css", "Image": "/usr/bin/npm", "User": "app", "Computer": "app-01", "EventType": "created"}
+{"TargetFilename": "/home/dev/Downloads/report.pdf", "Image": "/usr/bin/firefox", "User": "dev", "Computer": "dev-box", "EventType": "created"}
+{"TargetFilename": "/etc/cron.d/backup", "Image": "/usr/bin/dpkg", "User": "root", "Computer": "app-01", "EventType": "created"}

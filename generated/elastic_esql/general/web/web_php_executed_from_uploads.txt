@@ -1,0 +1,3 @@
+# PHP File Executed From an Uploads Folder
+# Sigma id b35adb1f-942d-5f58-9285-b6e6338ba7bd, pipeline ecs
+from * metadata _id, _index, _version | where url.path rlike ".*/[uU][pP][lL][oO][aA][dD][sS]/.*\\.([pP][hH][pP][0-9]?|[pP][hH][tT][mM][lL]|[pP][hH][aA][rR])" and http.response.status_code==200

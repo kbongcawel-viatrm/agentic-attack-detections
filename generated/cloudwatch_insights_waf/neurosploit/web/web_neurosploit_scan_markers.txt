@@ -1,0 +1,7 @@
+# NeuroSploit Scan Markers in Web Logs
+# Sigma id 40eb9798-d25b-5238-9307-dcefb97a4d8a, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (@message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"NeuroSploit\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*NeuroSploit-WebShell\/(?:[^"\\]|\\.)*)/ or httpRequest.uri like /(?i)(?:nrsplt_baseline_404_check_9x7|NEUROSPLOITsub)/ or httpRequest.args like /(?i)(?:NEUROSPLOITns|neurosploit\.example|oob\.invalid)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

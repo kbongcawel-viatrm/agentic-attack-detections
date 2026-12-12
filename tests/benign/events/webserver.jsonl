@@ -1,0 +1,12 @@
+{"c-useragent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15", "cs-method": "GET", "cs-uri-stem": "/", "cs-host": "shop.acme.com", "sc-status": 200}
+{"c-useragent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "cs-method": "GET", "cs-uri-stem": "/products/42", "cs-host": "shop.acme.com", "sc-status": 200}
+{"c-useragent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "cs-method": "GET", "cs-uri-stem": "/robots.txt", "cs-host": "shop.acme.com", "sc-status": 200}
+{"c-useragent": "python-requests/2.31.0", "cs-method": "POST", "cs-uri-stem": "/api/v1/orders", "cs-host": "api.acme.com", "sc-status": 201}
+{"c-useragent": "curl/8.5.0", "cs-method": "GET", "cs-uri-stem": "/health", "cs-host": "api.acme.com", "sc-status": 200}
+{"c-useragent": "Datadog Agent/7.50.0", "cs-method": "GET", "cs-uri-stem": "/metrics", "cs-host": "api.acme.com", "sc-status": 200}
+{"c-useragent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1", "cs-method": "GET", "cs-uri-stem": "/cart", "cs-host": "shop.acme.com", "sc-status": 200}
+{"c-useragent": "GitHub-Hookshot/abc123", "cs-method": "POST", "cs-uri-stem": "/webhooks/github", "cs-host": "ci.acme.com", "sc-status": 204}
+{"c-useragent": "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)", "cs-method": "GET", "cs-uri-stem": "/blog/launch", "cs-host": "www.acme.com", "sc-status": 200}
+{"c-useragent": "Mozilla/5.0 (X11; Linux x86_64; rv:121.0) Gecko/20100101 Firefox/121.0", "cs-method": "GET", "cs-uri-stem": "/account/settings", "cs-host": "shop.acme.com", "sc-status": 200}
+{"c-useragent": "Apache-HttpClient/5.2.1 (Java/17.0.9)", "cs-method": "GET", "cs-uri-stem": "/api/v1/catalog", "cs-host": "api.acme.com", "sc-status": 200}
+{"c-useragent": "kube-probe/1.29", "cs-method": "GET", "cs-uri-stem": "/livez", "cs-host": "api.acme.com", "sc-status": 200}

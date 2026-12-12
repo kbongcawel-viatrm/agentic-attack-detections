@@ -1,0 +1,8 @@
+# NyxStrike User Agent or Probe Marker in Web Logs
+# Sigma id d5a3cdd4-f7ef-5aac-9e9c-e5c4192c5c1f, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter (cs_user_agent like /(?i)(?:^NyxStrike\/|^Security-HTTP-Framework\/|^Security-BrowserAgent\/|^commonhuman-core\/openapi-discover)/ or cs_uri_query like /(?i)(?:xssTest123|StingXSS_|BreachSQL_|stingxss_redir_marker|stingxss_jsonp_probe|stingxss-crlf-detected)/)
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,26 @@
+title: Azure Diagnostic Setting Deleted
+id: 694b577f-9a40-5fb9-8eb6-42c6f4c7c9e0
+status: experimental
+description: |
+    Detects a diagnostic setting being deleted, which stops a resource's logs reaching the SIEM. Pair it with a
+    freshness alert on the Activity log itself: in a real intrusion the Activity log export stopped the day before the
+    attacker returned, and the gap hid the whole second wave.
+references:
+    - https://attack.mitre.org/techniques/T1685/002/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.defense-impairment
+    - attack.t1685.002
+logsource:
+    product: azure
+    service: activitylogs
+detection:
+    selection:
+        operationName: 'MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE'
+    filter_start:
+        resultType: 'Start'
+    condition: selection and not filter_start
+falsepositives:
+    - Policy remediation and staff replacing a setting with a new one
+level: medium

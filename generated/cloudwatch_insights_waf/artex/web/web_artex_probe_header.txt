@@ -1,0 +1,7 @@
+# ARTEX Probe Marker in HTTP Request
+# Sigma id 11753424-03dd-59b0-8909-a8e0a05c313f, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (@message like /(?i)"headers":\s*\[[^\]]*X-ARTX-KEY/ or httpRequest.args like /(?i)(?:ARTEX_WRITE_PROBE|ARTX_PERSIST_OK|artex_control_marker_zz9q|ARTEX-PROBE-|artex-probe-)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

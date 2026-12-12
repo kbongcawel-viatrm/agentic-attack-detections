@@ -1,0 +1,66 @@
+id: 35176e79-6124-5875-bca1-026b13508ca8
+name: Login attempt on a decoy SQL server
+description: |
+  Someone tried to log in to a decoy Azure SQL server planted by decoys/decoy.py, or tried its bait login on any audited
+  SQL server. Nothing legitimate connects to the decoy server, and the bait login exists only in the decoy Key Vault, the
+  honey documents and the decoy files, so a try with it means someone took a connection string and followed it. The
+  bait login does not work, so these are failed logins; a successful one would mean someone has the server's admin
+  credentials. Logins and ClientIp say who tried and from where.
+  Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureSql
+    dataTypes:
+      - AzureDiagnostics
+queryFrequency: 15m
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+  - InitialAccess
+relevantTechniques:
+  - T1552
+  - T1078.004
+query: |
+  let Decoys = _GetWatchlist('DECOY_ASSETS')
+      | extend Kind = tostring(column_ifexists("Kind", "")), DecoyId = tostring(column_ifexists("DecoyId", "")),
+          ChainId = tostring(column_ifexists("ChainId", ""))
+      | where Kind in ("azure_sql", "sql_login")
+      | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId;
+  AzureDiagnostics
+  | where Category == "SQLSecurityAuditEvents"
+  | where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run
+  | extend Action = tostring(column_ifexists("action_id_s", "")), Login = tostring(column_ifexists("server_principal_name_s", "")),
+      ClientIp = tostring(column_ifexists("client_ip_s", "")), Application = tostring(column_ifexists("application_name_s", "")),
+      Database = tostring(column_ifexists("database_name_s", "")), Detail = tostring(column_ifexists("additional_information_s", ""))
+  | where Action in ("DBAF", "DBAS")  // database authentication failed or succeeded
+  | extend ServerId = extract(@"^(/subscriptions/[^/]+/resourcegroups/[^/]+/providers/microsoft\.sql/servers/[^/]+)", 1, tolower(ResourceId))
+  | extend Keys = pack_array(ServerId, tolower(Login))
+  | mv-expand Key = Keys to typeof(string)
+  | join kind=inner Decoys on Key
+  | extend Server = extract(@"/servers/([^/]+)$", 1, ServerId), Result = iff(Action == "DBAS", "succeeded", "failed"),
+      Error = extract(@"<error_code>(\d+)</error_code>", 1, Detail)
+  | summarize Attempts=dcount(strcat(TimeGenerated, ClientIp, Login, Database)), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
+      Results=make_set(Result, 2), Logins=make_set(Login, 10), Databases=make_set(Database, 10), Applications=make_set(Application, 5),
+      Errors=make_set_if(Error, isnotempty(Error), 5)
+      by ClientIp, Server, ServerId, DecoyId, ChainId
+  | extend Account = tostring(Logins[0])
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: Account
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: ClientIp
+  - entityType: AzureResource
+    fieldMappings:
+      - identifier: ResourceId
+        columnName: ServerId
+customDetails:
+  DecoyId: DecoyId
+  ChainId: ChainId
+version: 1.0.0
+kind: Scheduled

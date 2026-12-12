@@ -10,6 +10,7 @@ references:
     - https://github.com/ThreatDefence/agentic-attack-detections
 author: ThreatDefence
 date: 2026-11-26
+modified: 2026-12-09
 tags:
     - attack.persistence
     - attack.t1053.005
@@ -21,7 +22,8 @@ detection:
     selection_task:
         CommandLine|contains|all:
             - 'schtasks'
-            - '/create'
+            # Spelled as the code writes it: Elasticsearch compares process.command_line case sensitively
+            - '/Create'
             - 'NSUpdate'
     selection_reg:
         CommandLine|contains|all:

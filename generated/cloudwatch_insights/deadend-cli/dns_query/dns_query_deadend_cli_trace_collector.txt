@@ -1,0 +1,7 @@
+# Deadend CLI Default Trace Collector Lookup
+# Sigma id 6ba1858b-014d-5b36-8da2-b2c19f069896, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+filter query_name like /(?i)^crunch\.straylabs\.ai\.?$/
+| display @timestamp, @logStream, query_name, query_type, rcode, srcaddr, srcids.instance, vpc_id, @message
+| sort @timestamp desc
+| limit 1000

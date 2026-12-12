@@ -1,0 +1,30 @@
+title: Firewall or Network Security Rule Written by an Application Identity
+id: 3b2bd981-8e1a-535c-a89f-48a02588a53c
+status: experimental
+description: |
+    Detects SQL server firewall rules and network security group rules written by an app-only token. Seen in a real intrusion: an attacker stole a deployment service principal's secret from infrastructure-as-code
+    state and used it from hosts outside the organization's network. It added
+    SQL firewall rules and an SSH rule for its own addresses, named after its task, and opened a storage account
+    firewall to itself and closed it again.
+references:
+    - https://attack.mitre.org/techniques/T1686/001/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.defense-impairment
+    - attack.t1686.001
+logsource:
+    product: azure
+    service: activitylogs
+detection:
+    selection:
+        operationName:
+            - 'MICROSOFT.SQL/SERVERS/FIREWALLRULES/WRITE'
+            - 'MICROSOFT.NETWORK/NETWORKSECURITYGROUPS/SECURITYRULES/WRITE'
+        identity.claims.idtyp: 'app'
+    filter_start:
+        resultType: 'Start'
+    condition: selection and not filter_start
+falsepositives:
+    - Infrastructure-as-code pipelines applying network changes. Allow them by application id and pipeline address
+level: medium

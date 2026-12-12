@@ -1,0 +1,7 @@
+# Next.js Revalidate or Draft API Called From Outside
+# Sigma id ddedefcd-de57-50e3-85d7-7c3d37d76a70, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (httpRequest.httpMethod like /(?i)^POST$/ and httpRequest.uri like /(?i)(?:^\/api\/revalidate|^\/api\/draft|^\/api\/preview|^\/api\/exit-draft)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

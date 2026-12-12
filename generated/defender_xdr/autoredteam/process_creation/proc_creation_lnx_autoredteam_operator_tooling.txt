@@ -1,0 +1,4 @@
+# AutoRedTeam Exploit Tooling Run on an Operator Host
+# Sigma id c0d5c605-249d-5498-a68c-49e9da827375, pipeline microsoft_xdr
+DeviceProcessEvents
+| where ProcessCommandLine contains "autoredteam-assessment-tools" or ProcessCommandLine contains "/opt/art/exploits/" or ProcessCommandLine contains "/opt/art/wordlists/" or ProcessCommandLine contains "/tmp/dvwa_art_cookies.txt" or ProcessCommandLine contains "/tmp/pma_art_cookies.txt" or ProcessCommandLine contains "/tmp/art_readback"

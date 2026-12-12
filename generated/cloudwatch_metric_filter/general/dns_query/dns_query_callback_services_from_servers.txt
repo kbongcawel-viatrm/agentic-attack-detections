@@ -1,0 +1,5 @@
+# DNS Query to Request Collection or DNS Callback Services
+# Sigma id 68a5326b-3c56-5371-bfd7-2cd1bda49314, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ $.query_name = "webhook.site." || ($.query_name = "*.webhook.site." || $.query_name = "*.dnslog.cn." || $.query_name = "*.interact.sh." || $.query_name = "*.oast.fun." || $.query_name = "*.requestcatcher.com." || $.query_name = "*.pipedream.net.") }

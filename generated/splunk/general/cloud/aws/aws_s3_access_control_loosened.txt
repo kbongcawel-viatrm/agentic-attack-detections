@@ -1,0 +1,6 @@
+# S3 Bucket Access Control Loosened
+# Sigma id 6159bc79-5a17-523e-8970-90d8c4c6c883, pipeline splunk_windows
+eventSource="s3.amazonaws.com"
+| rex field=userIdentity.principalId "(?<principalIdMatch>:i-[0-9a-f]{8,17}$)"
+| eval principalIdCondition=if(isnotnull(principalIdMatch), "true", "false")
+| search eventName IN ("PutBucketAcl", "PutBucketPolicy", "DeleteBucketPolicy", "PutBucketPublicAccessBlock", "DeleteBucketPublicAccessBlock", "PutAccountPublicAccessBlock", "DeleteAccountPublicAccessBlock", "PutBucketOwnershipControls", "PutBucketWebsite") userIdentity.type="IAMUser" OR principalIdCondition="true" OR "requestParameters.x-amz-acl" IN ("public-read", "public-read-write", "authenticated-read") OR eventName IN ("DeleteBucketPublicAccessBlock", "DeleteAccountPublicAccessBlock")

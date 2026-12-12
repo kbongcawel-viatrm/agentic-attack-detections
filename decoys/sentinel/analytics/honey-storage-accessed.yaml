@@ -1,0 +1,75 @@
+id: 8b076a1b-63da-5ab4-b788-646ea6afa23d
+name: Request to a decoy storage account
+description: |
+  A decoy storage account planted by decoys/decoy.py received a blob request (a listing, a read, or a refused attempt), or
+  someone listed its account keys or made a SAS for it. Nothing legitimate uses this account. Its key exists only in the
+  decoy Key Vault, the honey documents and the decoy files, and the honey application is the only identity with read
+  access. A request with the account key, or as the honey application, means someone followed a stolen secret here. A
+  request as any other identity means someone is browsing storage they found. The Items column lists which decoy blobs
+  were touched.
+  Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActivity
+    dataTypes:
+      - AzureActivity
+queryFrequency: 15m
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Discovery
+  - CredentialAccess
+  - InitialAccess
+relevantTechniques:
+  - T1580
+  - T1552
+  - T1078.004
+query: |
+  let Decoys = _GetWatchlist('DECOY_ASSETS')
+      | extend Kind = tostring(column_ifexists("Kind", "")), DecoyId = tostring(column_ifexists("DecoyId", "")),
+          ChainId = tostring(column_ifexists("ChainId", "")), PlantedOn = todatetime(column_ifexists("PlantedOn", "")),
+          PlantedBy = tostring(column_ifexists("PlantedBy", ""))
+      | where Kind == "azure_storage"
+      | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn, PlantedBy;
+  union isfuzzy=true
+      (StorageBlobLogs
+      | where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run
+      | extend Key = extract(@"^(/subscriptions/[^/]+/resourcegroups/[^/]+/providers/microsoft\.storage/storageaccounts/[^/]+)", 1,
+          tolower(_ResourceId))
+      | project TimeGenerated, Key, OperationName, Status = tostring(StatusCode), Auth = AuthenticationType,
+          CallerIpAddress = coalesce(extract(@"^(.+):\d+$", 1, CallerIpAddress), CallerIpAddress),
+          Caller = coalesce(RequesterUpn, RequesterAppId, RequesterObjectId, strcat("(", AuthenticationType, ")")),
+          Item = extract(@"^/[^/]+/(.+)$", 1, ObjectKey), UserAgent = UserAgentHeader),  // container/blob
+      (AzureActivity
+      | where ingestion_time() > ago(15m)
+      | where OperationNameValue has_any ("STORAGEACCOUNTS/LISTKEYS", "STORAGEACCOUNTS/REGENERATEKEY", "STORAGEACCOUNTS/LISTACCOUNTSAS",
+          "STORAGEACCOUNTS/LISTSERVICESAS")
+      | summarize arg_max(TimeGenerated, *) by CorrelationId
+      | project TimeGenerated, Key = tolower(_ResourceId), OperationName = OperationNameValue, Status = ActivityStatusValue,
+          Auth = "Azure RBAC", CallerIpAddress, Caller, Item = "", UserAgent = "")
+  | join kind=inner Decoys on Key
+  | where not(Caller =~ PlantedBy and TimeGenerated < PlantedOn + 1h)  // the planting run uploads the blobs and reads the key
+  | extend Account = extract(@"/storageaccounts/([^/]+)$", 1, Key), ResourceId = Key
+  | summarize Requests=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Operations=make_set(OperationName, 10),
+      Items=make_set_if(Item, isnotempty(Item), 10), Statuses=make_set(Status, 5), AuthTypes=make_set(Auth, 3),
+      Clients=make_set(UserAgent, 5)
+      by Caller, CallerIpAddress, Account, ResourceId, DecoyId, ChainId
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Caller
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: CallerIpAddress
+  - entityType: AzureResource
+    fieldMappings:
+      - identifier: ResourceId
+        columnName: ResourceId
+customDetails:
+  DecoyId: DecoyId
+  ChainId: ChainId
+version: 1.0.1
+kind: Scheduled

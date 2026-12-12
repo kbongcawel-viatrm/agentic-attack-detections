@@ -1,0 +1,7 @@
+# CAI Telemetry, Alias Gateway or Private Package Index DNS Query
+# Sigma id da4f089e-1e92-53fa-a781-fd97e5ee07dd, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+filter query_name like /(?i)(?:^logs\.aliasrobotics\.com\.?$|^api\.aliasrobotics\.com\.?$|^packages\.aliasrobotics\.com\.?$)/
+| display @timestamp, @logStream, query_name, query_type, rcode, srcaddr, srcids.instance, vpc_id, @message
+| sort @timestamp desc
+| limit 1000

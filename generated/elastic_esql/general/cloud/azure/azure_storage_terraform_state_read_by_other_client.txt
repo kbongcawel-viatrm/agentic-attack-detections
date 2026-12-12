@@ -1,0 +1,3 @@
+# Terraform State Read by a Client Other Than Terraform
+# Sigma id fcea4ceb-2630-5e5a-ae64-a3b05cb161fa, pipeline ecs
+from * metadata _id, _index, _version | where (azure.platformlogs.operation_name in ("GetBlob", "CopyBlob", "StartCopyBlob")) and azure.platformlogs.properties.objectKey like "*.tfstate*" and not azure.platformlogs.properties.userAgentHeader like "*HashiCorp Terraform*"

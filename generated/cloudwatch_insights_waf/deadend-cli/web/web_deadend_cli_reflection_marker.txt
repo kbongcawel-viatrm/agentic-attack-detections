@@ -1,0 +1,7 @@
+# Deadend CLI Reflection Probe Marker in Web Logs
+# Sigma id d7d4c728-e038-54b2-9563-9b344eec1df9, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (httpRequest.args like /(?i)deadend7x7probe/ or httpRequest.uri like /(?i)deadend7x7probe/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

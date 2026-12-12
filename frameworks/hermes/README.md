@@ -19,7 +19,7 @@ Detection rules, hunting queries and indicators for **Hermes Agent** used as an 
 | [`sentinel/analytics/`](sentinel/analytics) | 2 scheduled analytics rules: Hermes with approvals off, jailbreak or attack persona, and the Carbonato host escape or persistence |
 | [`sigma/`](sigma) | 3 Sigma rules for process and file events |
 | [`suricata/`](suricata) | Rules for Carbonato's Docker API abuse, the Hermes WebUI and dashboard, and requests for Hermes results |
-| [`zeek/`](zeek) | Intel framework file generated from the CSV |
+| [`zeek/`](zeek) | Zeek script with a notice for the Hermes Agent dashboard, its sign-in page and the Hermes WebUI, and the Intel framework file generated from the CSV. Load the script with `@load /path/to/frameworks/hermes/zeek/hermes` |
 | [`yara/`](yara) | Rules for the GH0ST and Red Team Operator personas, the godmode jailbreak and the Carbonato worm script |
 | Docs | [What Hermes leaves behind](source-code-signals.md), [where to start](hunting-order.md) and the [coverage matrix](coverage.md) |
 

@@ -1,0 +1,3 @@
+# Process Started From Memory or Posing as a Kernel Worker on Linux
+# Sigma id e59d0566-d157-5f49-bc88-22cc74a11dfc, pipeline ecs
+(process.executable:\/memfd\:* OR process.command_line:\[kworker\/*) AND (NOT process.executable:*runc_cloned*)

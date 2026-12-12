@@ -1,0 +1,7 @@
+# IAM Persistence or Privilege Change With a Key or Instance Role
+# Sigma id aff3f0ea-8d4f-572b-ac60-3b3b64909137, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter ((eventSource like /(?i)^iam\.amazonaws\.com$/ and eventName like /(?i)(?:^CreateAccessKey$|^CreateUser$|^CreateLoginProfile$|^UpdateLoginProfile$|^AttachUserPolicy$|^PutUserPolicy$|^AttachRolePolicy$|^PutRolePolicy$|^AttachGroupPolicy$|^PutGroupPolicy$|^CreateRole$|^UpdateAssumeRolePolicy$|^AddUserToGroup$|^CreatePolicyVersion$|^SetDefaultPolicyVersion$|^UpdateAccessKey$|^CreateServiceSpecificCredential$|^UploadSSHPublicKey$|^DeactivateMFADevice$|^CreateOpenIDConnectProvider$|^CreateSAMLProvider$|^UpdateSAMLProvider$)/) and (userIdentity.type like /(?i)^IAMUser$/ or userIdentity.principalId like /:i-[0-9a-f]{8,17}$/))
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

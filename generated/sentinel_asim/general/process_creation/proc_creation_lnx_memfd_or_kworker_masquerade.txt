@@ -1,0 +1,4 @@
+# Process Started From Memory or Posing as a Kernel Worker on Linux
+# Sigma id e59d0566-d157-5f49-bc88-22cc74a11dfc, pipeline sentinel_asim
+imProcessCreate
+| where (TargetProcessName startswith "/memfd:" or TargetProcessCommandLine startswith "[kworker/") and (not(TargetProcessName contains "runc_cloned"))

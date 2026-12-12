@@ -1,0 +1,4 @@
+{"name": "the SNOWLIGHT payload request", "expected": true, "rows": {"CommonSecurityLog": [{"SourceIP": "{case}", "RequestURL": "http://vs.example.invalid:8443/?a=l64&h=vs.example.invalid&t=ws_&p=8443"}]}}
+{"name": "a URL with some of the parameters", "expected": false, "rows": {"CommonSecurityLog": [{"SourceIP": "{case}", "RequestURL": "https://shop.example.com/?a=1&h=home&p=2"}]}}
+{"name": "a process run from a memfd as a kernel worker", "expected": true, "rows": {"DeviceProcessEvents": [{"DeviceName": "{case}", "FolderPath": "/memfd:a (deleted)", "ProcessCommandLine": "[kworker/0:2]", "InitiatingProcessFileName": "dnsloger"}]}}
+{"name": "runc re-executing itself from its memfd", "expected": false, "rows": {"DeviceProcessEvents": [{"DeviceName": "{case}", "FolderPath": "/memfd:runc_cloned:/proc/self/exe (deleted)", "ProcessCommandLine": "runc init", "InitiatingProcessFileName": "containerd-shim-runc-v2"}]}}

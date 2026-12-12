@@ -1,0 +1,3 @@
+# Key Vault Called by a Scripted HTTP Client
+# Sigma id 15f02ded-81d0-55c1-8522-2bad586a61d1, pipeline ecs
+(azure.platformlogs.properties.clientInfo:(curl\/* OR python\-requests\/* OR Python\-urllib\/* OR Go\-http\-client\/* OR PostmanRuntime\/* OR Wget\/*)) AND (NOT (source.ip:10.0.0.0\/8 OR source.ip:172.16.0.0\/12 OR source.ip:192.168.0.0\/16 OR source.ip:100.64.0.0\/10 OR source.ip:127.0.0.0\/8 OR source.ip:169.254.0.0\/16 OR source.ip:\:\:1\/128 OR source.ip:fc00\:\:\/7))

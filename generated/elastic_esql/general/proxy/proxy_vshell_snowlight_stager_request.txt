@@ -1,0 +1,3 @@
+# SNOWLIGHT Stager Fetching a VShell Payload
+# Sigma id b8d16ef8-563a-5f64-aca0-9fe9bbeb6e18, pipeline ecs
+from * metadata _id, _index, _version | where url.original like "*/?a=*" and url.original like "*&h=*" and url.original like "*&t=*" and url.original like "*&p=*" and url.original rlike ".*/\\?a=[A-Za-z0-9_]+\\&h=[^&]+\\&t=[A-Za-z0-9_]+\\&p=[0-9]+.*"

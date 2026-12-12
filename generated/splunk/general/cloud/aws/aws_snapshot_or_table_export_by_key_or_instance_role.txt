@@ -1,0 +1,6 @@
+# Snapshot, Volume, Image or Table Export With a Key or Instance Role
+# Sigma id 46354f2c-6ed9-536d-ba3f-44d01a914690, pipeline splunk_windows
+
+| rex field=userIdentity.principalId "(?<principalIdMatch>:i-[0-9a-f]{8,17}$)"
+| eval principalIdCondition=if(isnotnull(principalIdMatch), "true", "false")
+| search eventName IN ("CreateSnapshot", "CreateSnapshots", "CopySnapshot", "CreateVolume", "CreateImage", "CopyImage", "ExportImage", "CreateStoreImageTask", "ExportTableToPointInTime", "CreateBackup", "RestoreTableFromBackup", "RestoreTableToPointInTime") userIdentity.type="IAMUser" OR principalIdCondition="true"

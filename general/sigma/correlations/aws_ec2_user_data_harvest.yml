@@ -1,0 +1,27 @@
+title: EC2 User Data or Console Output Harvested Across Instances
+id: 44ac1e2b-aad2-5654-851a-a0b457b6ba09
+status: experimental
+description: |
+    One IAM user key or instance role reading the user data, console output or password data of three or
+    more instances in ten minutes: a sweep for credentials left in boot scripts, not an engineer debugging
+    one server.
+references:
+    - https://attack.mitre.org/techniques/T1552/005/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.credential-access
+    - attack.t1552.005
+correlation:
+    type: value_count
+    rules:
+        - 80460392-724a-5cfd-978d-5305bda07fe3
+    group-by:
+        - userIdentity.arn
+    timespan: 10m
+    condition:
+        gte: 3
+        field: requestParameters.instanceId
+falsepositives:
+    - Inventory or backup tools that walk every instance with an IAM user key
+level: high

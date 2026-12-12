@@ -1,0 +1,5 @@
+# EC2 DryRun Permission Test
+# Sigma id 7411689a-c171-519a-a539-429dbb24c823, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+# Case sensitive, as every metric filter is.
+{ $.eventSource = "ec2.amazonaws.com" && $.errorCode = "Client.DryRunOperation" }

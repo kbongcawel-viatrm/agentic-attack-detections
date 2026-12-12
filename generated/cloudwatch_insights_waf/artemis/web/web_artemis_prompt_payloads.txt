@@ -1,0 +1,7 @@
+# ARTEMIS Prompt Example Payloads in Web Logs
+# Sigma id b7152e61-3e3f-58ff-b33d-a280df3f8cb5, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (httpRequest.args like /(?i)(?:s:11:%22injection%22|s%3A11%3A%22injection%22|s:11:"injection")/ or httpRequest.args like /(?i)(?:\/\/attacker\.site|%2F%2Fattacker\.site)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

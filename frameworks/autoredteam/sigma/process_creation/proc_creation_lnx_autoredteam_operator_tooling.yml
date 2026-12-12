@@ -1,0 +1,33 @@
+title: AutoRedTeam Exploit Tooling Run on an Operator Host
+id: c0d5c605-249d-5498-a68c-49e9da827375
+status: experimental
+description: |
+    Detects AutoRedTeam, an open-source LLM-assisted red team platform whose deterministic engines and autonomous
+    agent run nmap, curl, hydra, smbclient and its own exploit scripts. Every tool command goes through
+    docker exec autoredteam-assessment-tools, its exploit scripts run from /opt/art/exploits/ inside that container,
+    and its web exploit engine keeps curl cookie jars at /tmp/dvwa_art_cookies.txt and /tmp/pma_art_cookies.txt.
+references:
+    - https://github.com/Mustafa-Caliskan/AutoRedTeam
+    - https://github.com/ThreatDefence/agentic-attack-detections
+author: ThreatDefence
+date: 2026-12-12
+tags:
+    - attack.execution
+    - attack.t1059.004
+    - attack.t1610
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        CommandLine|contains:
+            - 'autoredteam-assessment-tools'
+            - '/opt/art/exploits/'
+            - '/opt/art/wordlists/'
+            - '/tmp/dvwa_art_cookies.txt'
+            - '/tmp/pma_art_cookies.txt'
+            - '/tmp/art_readback'
+    condition: selection
+falsepositives:
+    - Security teams running AutoRedTeam against their own lab (its compose file ships Metasploitable2 and Juice Shop)
+level: medium

@@ -1,0 +1,3 @@
+# VM Run Command by an Application Identity
+# Sigma id 25352bf9-1312-5a0e-a303-63ba35794534, pipeline splunk_windows
+operationName IN ("MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION", "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE", "MICROSOFT.HYBRIDCOMPUTE/MACHINES/RUNCOMMANDS/WRITE") identity.claims.idtyp="app" NOT resultType="Start"

@@ -1,0 +1,31 @@
+// Outbound volume far above a host's own baseline
+// Agentic attack detections by ThreatDefence (general intrusion behavior). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1041 (Exfiltration Over C2 Channel), T1048 (Exfiltration Over Alternative Protocol)
+// Example hunt for Microsoft Sentinel with firewall or proxy logs in CommonSecurityLog. Test and baseline before alerting.
+// An agent that reaches data copies it out in one go. This hunt adds up what each inside address sent to outside
+// addresses in the last day and compares it with the same address's busiest day of the two weeks before. A network
+// sensor cannot do this: it needs each host's own history. It needs logs that record bytes sent (SentBytes).
+// It will also return backups, software distribution, a new upload job and the first day of a new host. Check the
+// destinations before anything else.
+
+let BaselineDays = 14;
+let MinBytes = 500000000;   // ignore anything under 500 MB in the day
+let Factor = 5;             // times the busiest day of the baseline
+let Sent = CommonSecurityLog
+    | where TimeGenerated > ago(1d * (BaselineDays + 1))
+    | where isnotempty(SourceIP) and ipv4_is_private(SourceIP) and isnotempty(DestinationIP) and not(ipv4_is_private(DestinationIP))
+    | extend DaysAgo = toint((now() - TimeGenerated) / 1d);
+let Before = Sent
+    | where DaysAgo >= 1
+    | summarize DayBytes=sum(SentBytes) by SourceIP, DaysAgo
+    | summarize DaysWithTraffic=count(), BusiestDayBytes=max(DayBytes) by SourceIP;
+Sent
+| where DaysAgo == 0
+| summarize TodayBytes=sum(SentBytes), Destinations=dcount(DestinationIP), TopDestinations=make_set(DestinationIP, 5), Hosts=make_set(SourceHostName, 3) by SourceIP
+| where TodayBytes >= MinBytes
+| join kind=leftouter Before on SourceIP
+| extend BusiestDayBytes = coalesce(BusiestDayBytes, long(0)), DaysWithTraffic = coalesce(DaysWithTraffic, long(0))
+| where TodayBytes >= Factor * BusiestDayBytes
+| extend Note = iff(DaysWithTraffic == 0, "no traffic from this address in the baseline: a new host, or a new address", "far above its own busiest day")
+| project SourceIP, Hosts, TodayMB=TodayBytes / 1000000, BusiestDayMB=BusiestDayBytes / 1000000, DaysWithTraffic, Destinations, TopDestinations, Note
+| order by TodayMB desc

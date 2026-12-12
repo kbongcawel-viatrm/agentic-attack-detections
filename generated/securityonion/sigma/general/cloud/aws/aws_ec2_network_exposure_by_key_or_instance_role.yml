@@ -1,0 +1,51 @@
+title: Network Exposure or Egress Path Changed With a Key or Instance Role
+id: b213b8eb-23e9-5710-a946-83e69373a522
+status: experimental
+description: |
+    Detects VPC network changes that open a path in or out (internet gateways, default routes, Elastic
+    IPs, egress rules, peering, VPN and NAT, public IP on launch) made with a long-lived IAM user key or
+    with instance-role credentials. Infrastructure changes normally come from pipelines with dedicated
+    roles or from people through SSO. Seen in a real intrusion: a stolen key built an internet gateway
+    and default route and turned on public IPs for a subnet, and a stolen instance role allocated and
+    attached Elastic IPs. Security groups swapped on an instance (ModifyInstanceAttribute with groupSet)
+    were also seen; the group list is an array that CloudTrail field mappings flatten differently, so
+    search for it with a native query.
+references:
+    - https://attack.mitre.org/techniques/T1686/001/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.defense-impairment
+    - attack.t1686.001
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_ec2:
+        eventSource: 'ec2.amazonaws.com'
+        eventName:
+            - 'CreateInternetGateway'
+            - 'AttachInternetGateway'
+            - 'CreateRoute'
+            - 'ReplaceRoute'
+            - 'AllocateAddress'
+            - 'AssociateAddress'
+            - 'AuthorizeSecurityGroupEgress'
+            - 'ModifyNetworkInterfaceAttribute'
+            - 'CreateVpcPeeringConnection'
+            - 'AcceptVpcPeeringConnection'
+            - 'CreateNatGateway'
+            - 'CreateCustomerGateway'
+            - 'CreateVpnConnection'
+    selection_public_subnet:
+        eventSource: 'ec2.amazonaws.com'
+        eventName: 'ModifySubnetAttribute'
+        requestParameters.mapPublicIpOnLaunch.value: true
+    caller_access_key:
+        userIdentity.type: 'IAMUser'
+    caller_instance_role:
+        userIdentity.principalId|re: ':i-[0-9a-f]{8,17}$'
+    condition: 1 of selection_* and 1 of caller_*
+falsepositives:
+    - Infrastructure-as-code running with an IAM user key. Allowlist by user name
+level: medium

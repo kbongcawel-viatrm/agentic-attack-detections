@@ -1,0 +1,8 @@
+# hackingBuddyGPT Web API Discovery Values in Web Logs
+# Sigma id 623a5eb7-7763-5e41-babe-e11d2449f969, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter (cs_uri_stem like /(?i)\/products\/1\/users\/profile/ or cs_uri_query like /(?i)(?:api_key=YourAPIKeyHere|access_token=YourAccessToken)/)
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

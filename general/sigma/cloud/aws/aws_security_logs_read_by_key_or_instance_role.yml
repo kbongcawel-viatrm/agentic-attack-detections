@@ -1,0 +1,59 @@
+title: Audit Logs or Security Findings Read With a Key or Instance Role
+id: 48f3ab07-ee6f-5b21-bd34-b0596105f3d9
+status: experimental
+description: |
+    Detects CloudTrail LookupEvents, CloudWatch Logs reads of a CloudTrail, GuardDuty or VPC flow log
+    group, and GuardDuty or Security Hub findings reads, made with a long-lived IAM user key or with
+    instance-role credentials. An intruder with a stolen key checks whether they have been noticed. SIEM
+    collectors normally use subscriptions or dedicated roles. Seen in a real intrusion: a stolen key
+    searched the trail's CloudWatch log group, and several stolen identities called LookupEvents.
+references:
+    - https://attack.mitre.org/techniques/T1654/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.discovery
+    - attack.t1654
+    - attack.t1518.001
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_lookup:
+        eventSource: 'cloudtrail.amazonaws.com'
+        eventName: 'LookupEvents'
+    selection_logs_event:
+        eventSource: 'logs.amazonaws.com'
+        eventName:
+            - 'FilterLogEvents'
+            - 'GetLogEvents'
+            - 'StartQuery'
+            - 'StartLiveTail'
+    selection_logs_group:
+        - requestParameters.logGroupName|contains:
+              - 'cloudtrail'
+              - 'guardduty'
+              - 'flowlog'
+              - 'flow-log'
+        - requestParameters.logGroupIdentifier|contains:
+              - 'cloudtrail'
+              - 'guardduty'
+              - 'flowlog'
+              - 'flow-log'
+    selection_findings:
+        eventSource:
+            - 'guardduty.amazonaws.com'
+            - 'securityhub.amazonaws.com'
+        eventName:
+            - 'ListFindings'
+            - 'GetFindings'
+            - 'GetFindingsStatistics'
+    caller_access_key:
+        userIdentity.type: 'IAMUser'
+    caller_instance_role:
+        userIdentity.principalId|re: ':i-[0-9a-f]{8,17}$'
+    condition: (selection_lookup or (selection_logs_event and selection_logs_group) or selection_findings) and 1 of caller_*
+falsepositives:
+    - A SIEM or ticketing integration that polls findings with an IAM user key. Allowlist it by user name
+    - Incident responders reading logs with an IAM user key. Allowlist the key for the engagement only
+level: medium

@@ -1,0 +1,7 @@
+# WSUS Administration or Sync API Requested
+# Sigma id 11edf1dc-e52b-55f2-9d08-db9c563701b6, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter httpRequest.uri like /(?i)(?:\/ApiRemoting30\/WebService\.asmx|\/ServerSyncWebService\/ServerSyncWebService\.asmx|\/ReportingWebService\/ReportingWebService\.asmx)/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,5 @@
+# RDS Snapshot Restored, Shared or Database Made Public
+# Sigma id e0bcb1b2-4a81-5cd1-a099-a425e863433f, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+# Case sensitive, as every metric filter is.
+{ ($.eventSource = "rds.amazonaws.com" && ($.eventName = "RestoreDBInstanceFromDBSnapshot" || $.eventName = "RestoreDBClusterFromSnapshot" || $.eventName = "RestoreDBInstanceToPointInTime" || $.eventName = "RestoreDBClusterToPointInTime" || $.eventName = "RestoreDBInstanceFromS3" || $.eventName = "CopyDBSnapshot" || $.eventName = "CopyDBClusterSnapshot" || $.eventName = "ModifyDBSnapshotAttribute" || $.eventName = "ModifyDBClusterSnapshotAttribute" || $.eventName = "StartExportTask")) || ($.eventSource = "rds.amazonaws.com" && ($.eventName = "CreateDBInstance*" || $.eventName = "ModifyDBInstance*" || $.eventName = "RestoreDB*") && $.requestParameters.publiclyAccessible IS TRUE) }

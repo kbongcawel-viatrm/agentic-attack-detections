@@ -1,0 +1,7 @@
+# Cognito Sign-Up With ARTEX Artifacts
+# Sigma id d5e48c3b-e7a2-595f-80f1-5fe5e2602d4f, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter ((eventSource like /(?i)^cognito-idp\.amazonaws\.com$/ and eventName like /(?i)^SignUp$/) and (requestParameters.userAttributes like /(?i)custom:isAdmin/ or errorMessage like /(?i)(?:custom:isAdmin|artex-)/))
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

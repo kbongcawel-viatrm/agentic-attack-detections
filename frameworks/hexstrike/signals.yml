@@ -1,0 +1,22 @@
+# Signals HexStrike leaves behind that the detections rely on.
+# Each string must appear in HexStrike's own rules (checked by tools/check_signals.py)
+# and, where upstream is true, still be present in the upstream source
+# (checked weekly by tools/check_upstream.py). Set upstream: false for a signal
+# that is generated at runtime rather than written in the source.
+upstream:
+  repo: https://github.com/0x4m4/hexstrike-ai
+signals:
+  - string: "HexStrike-HTTP-Framework/1.0 (Advanced Security Testing)"
+    note: HTTP testing module user agent
+  - string: "HexStrike-BrowserAgent/1.0 (Security Testing)"
+    note: headless browser agent user agent
+  - string: "hexstrikeXSSTest123"
+    note: XSS probe marker submitted into forms
+  - string: "Mozilla/5.0 (Compatible Exploit)"
+    note: generated CVE exploit user agent
+  - string: "HexStrike AI Tools API Server is operational"
+    note: /health response identifying the server
+  - string: "hexstrike_server.py"
+    note: Flask server script name
+  - string: "hexstrike_mcp.py"
+    note: MCP client script name

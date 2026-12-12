@@ -1,0 +1,6 @@
+# IAM Persistence or Privilege Change With a Key or Instance Role
+# Sigma id aff3f0ea-8d4f-572b-ac60-3b3b64909137, pipeline splunk_windows
+eventSource="iam.amazonaws.com"
+| rex field=userIdentity.principalId "(?<principalIdMatch>:i-[0-9a-f]{8,17}$)"
+| eval principalIdCondition=if(isnotnull(principalIdMatch), "true", "false")
+| search eventName IN ("CreateAccessKey", "CreateUser", "CreateLoginProfile", "UpdateLoginProfile", "AttachUserPolicy", "PutUserPolicy", "AttachRolePolicy", "PutRolePolicy", "AttachGroupPolicy", "PutGroupPolicy", "CreateRole", "UpdateAssumeRolePolicy", "AddUserToGroup", "CreatePolicyVersion", "SetDefaultPolicyVersion", "UpdateAccessKey", "CreateServiceSpecificCredential", "UploadSSHPublicKey", "DeactivateMFADevice", "CreateOpenIDConnectProvider", "CreateSAMLProvider", "UpdateSAMLProvider") userIdentity.type="IAMUser" OR principalIdCondition="true"

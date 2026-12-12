@@ -1,0 +1,5 @@
+# AWS Root User Activity
+# Sigma id 21595799-6da7-513d-ae3b-497b758c0f5b, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+# Case sensitive, as every metric filter is.
+{ ($.userIdentity.type = "Root" && ($.userIdentity.invokedBy NOT EXISTS || $.userIdentity.invokedBy IS NULL)) && $.eventType != "AwsServiceEvent" }

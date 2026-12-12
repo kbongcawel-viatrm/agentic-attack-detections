@@ -1,0 +1,7 @@
+# CTF Agent CTFd Client User Agent in Web Server Logs
+# Sigma id aac966b2-6a0c-50cf-9aec-06d25d80eb99, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter @message like /(?i)"name":\s*"(?i:user\-agent)",\s*"value":\s*"Mozilla\/5\.0 \(Windows NT 6\.1; WOW64\) AppleWebKit\/537\.36"/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,7 @@
+# EC2 DryRun Permission Test
+# Sigma id 7411689a-c171-519a-a539-429dbb24c823, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter (eventSource like /(?i)^ec2\.amazonaws\.com$/ and errorCode like /(?i)^Client\.DryRunOperation$/)
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

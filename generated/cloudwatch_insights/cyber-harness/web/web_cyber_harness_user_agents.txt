@@ -1,0 +1,8 @@
+# cyber-harness User Agent in Web Logs
+# Sigma id bb0b1ef7-f434-5b67-b740-1f08fd13b4ca, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter (cs_user_agent like /(?i)(?:^cyber$|^aiscan$)/ or cs_user_agent like /(?i)(?:github\.com\/chainreactors\/cyber-harness\)|github\.com\/chainreactors\/aiscan\))/)
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

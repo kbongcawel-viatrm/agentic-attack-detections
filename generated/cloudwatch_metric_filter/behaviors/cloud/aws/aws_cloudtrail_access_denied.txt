@@ -1,0 +1,5 @@
+# AWS API Call Denied
+# Sigma id b0405c56-6546-5465-8f63-bda6bf3ece54, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+# Case sensitive, as every metric filter is.
+{ $.errorCode = "AccessDenied" || $.errorCode = "AccessDeniedException" || $.errorCode = "UnauthorizedOperation" || $.errorCode = "Client.UnauthorizedOperation" }

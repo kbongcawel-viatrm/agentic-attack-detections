@@ -1,0 +1,38 @@
+id: cyberstrikeai-console
+
+info:
+  name: CyberStrikeAI console
+  author: ThreatDefence
+  severity: medium
+  description: |
+    A CyberStrikeAI console, by its title or the login wordmark class that stays when the title is
+    changed. The Basic auth realm is probable, not certain.
+  reference:
+    - https://github.com/ThreatDefence/agentic-attack-detections/blob/main/frameworks/cyberstrikeai/source-code-signals.md
+  metadata:
+    framework: cyberstrikeai
+    source: https://github.com/ThreatDefence/agentic-attack-detections/tree/main/exposure/nuclei
+  tags: agentic,console,exposure,cyberstrikeai
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    redirects: true
+    max-redirects: 2
+    matchers-condition: or
+    matchers:
+      - type: regex
+        name: title
+        part: body
+        regex:
+          - '<title>[^<]*CyberStrikeAI'
+      - type: word
+        name: login-wordmark
+        part: body
+        words:
+          - "brand-wordmark__core"
+      - type: dsl
+        name: basic-auth-realm-probable
+        dsl:
+          - 'status_code == 401 && regex("(?i)realm=\"cyberstrikeai[\" ]", header)'

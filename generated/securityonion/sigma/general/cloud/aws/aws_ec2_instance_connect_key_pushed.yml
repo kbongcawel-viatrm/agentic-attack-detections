@@ -1,0 +1,28 @@
+title: EC2 Instance Connect SSH Key Pushed
+id: 937c08e7-6b02-567c-8e82-1000d4b318f2
+status: experimental
+description: |
+    Detects SendSSHPublicKey, which puts a temporary SSH key on an instance for 60 seconds. Anyone with
+    the permission can log in without a key pair. Useful where Instance Connect is not part of normal
+    administration. Seen in a real intrusion: SSH keys pushed to a server with stolen identities.
+references:
+    - https://attack.mitre.org/techniques/T1098/004/
+    - https://docs.aws.amazon.com/ec2-instance-connect/latest/APIReference/API_SendSSHPublicKey.html
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.persistence
+    - attack.t1098.004
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 'ec2-instance-connect.amazonaws.com'
+        eventName:
+            - 'SendSSHPublicKey'
+            - 'SendSerialConsoleSSHPublicKey'
+    condition: selection
+falsepositives:
+    - Teams that use EC2 Instance Connect for day-to-day access. Baseline who pushes keys before alerting
+level: medium

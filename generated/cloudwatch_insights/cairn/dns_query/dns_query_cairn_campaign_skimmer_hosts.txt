@@ -1,0 +1,7 @@
+# DNS Query for Skimmer or C2 Hosts of the Hermes, Strix and Cairn Card-Theft Campaign
+# Sigma id e47416c6-ec5f-563e-9c1e-c92ae41e141f, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+filter (query_name like /(?i)(?:^medbooksource\.com\.?$|^traffic-analyzer\.net\.?$|^b8t\.shop\.?$|^netlfjs\.com\.?$|^x1opay\.co\.?$|^static-js\.com\.?$|^js-static\.com\.?$|^jsnetlify\.com\.?$|^netlifyjs\.com\.?$|^newssjs\.com\.?$)/ or query_name like /(?i)(?:\.medbooksource\.com\.?$|\.traffic-analyzer\.net\.?$|\.b8t\.shop\.?$|\.netlfjs\.com\.?$|\.x1opay\.co\.?$|\.static-js\.com\.?$|\.js-static\.com\.?$|\.jsnetlify\.com\.?$|\.netlifyjs\.com\.?$|\.newssjs\.com\.?$)/)
+| display @timestamp, @logStream, query_name, query_type, rcode, srcaddr, srcids.instance, vpc_id, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,3 @@
+# ARTEX Norma WebFetch Code-Default User Agent in Proxy Logs
+# Sigma id 41ea3fc5-5efa-4f0e-b3fe-531de1827243, pipeline ecs
+user_agent.original:norma\/0.4

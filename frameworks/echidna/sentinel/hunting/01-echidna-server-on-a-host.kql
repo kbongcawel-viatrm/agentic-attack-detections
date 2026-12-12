@@ -1,0 +1,29 @@
+// Echidna's API server on a host you monitor
+// Agentic attack detections by ThreatDefence (Echidna). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1059.004 (Command and Scripting Interpreter: Unix Shell), T1057 (Process Discovery)
+// Example hunt for Defender XDR advanced hunting. Test and baseline before alerting.
+// Echidna (Echidna-Pentest/Echidna) is a Node.js pentest collaboration tool: an API server (node ./bin/www, 8888, plus a
+// notification websocket on 8889) holds every tester's bash shell, and an LLM agent suggests the next command. From its
+// source code at 711128bd:
+//  - After each command the server runs: for pid in $(pstree -p <pid> | grep -oP '\(\K\d+(?=\))'); do lsof -i -a -p $pid
+//    2>/dev/null; done | tail -n 1, and lsof -a -p `(pgrep -P <pid>)`| grep metasploit | wc -l.
+//  - Its AI agent: python3 <api_server>/commands/agent_react.py and commands/agent_validation.py.
+//  - Every terminal is bash with PS1=<user>@ECHIDNA$ (visible in shell history, not in process events).
+// What each signal relies on in the source is in ../../source-code-signals.md.
+
+let Window = 30d;
+union isfuzzy=true
+    (DeviceProcessEvents
+        | where Timestamp > ago(Window)
+        | where (ProcessCommandLine has "pstree -p" and ProcessCommandLine has "do lsof -i -a -p $pid")
+            or (ProcessCommandLine has "lsof -a -p `(pgrep -P" and ProcessCommandLine has "grep metasploit")
+            or ProcessCommandLine has_any ("/commands/agent_react.py", "/commands/agent_validation.py")
+        | summarize Commands=make_set(substring(ProcessCommandLine, 0, 300), 10), Timestamp=min(Timestamp) by DeviceName, AccountName
+        | project Timestamp, DeviceName, AccountName, Signal="Echidna API server helper or AI agent", Detail=tostring(Commands)),
+    (DeviceNetworkEvents
+        | where Timestamp > ago(Window)
+        | where ActionType == "ListeningConnectionCreated" and LocalPort in (8888, 8889)
+        | where InitiatingProcessCommandLine has "bin/www"
+        | summarize Ports=make_set(LocalPort), Timestamp=min(Timestamp) by DeviceName, AccountName=InitiatingProcessAccountName
+        | project Timestamp, DeviceName, AccountName, Signal="Node bin/www listening on Echidna's ports", Detail=tostring(Ports))
+| order by Timestamp desc

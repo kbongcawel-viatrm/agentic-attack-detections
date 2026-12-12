@@ -1,0 +1,7 @@
+{
+  "sources": ["o365"],
+  "where": [{"is": ["o365_workload", "SharePoint", "OneDrive"]}, {"not": {"is": ["o365_operation", "FileUploaded"]}},
+            {"not": {"is": ["o365_user", "app@sharepoint"]}}],
+  "decoys": [{"kind": "m365_document", "field": "o365_file"}],
+  "query_key": "o365_ip"
+}

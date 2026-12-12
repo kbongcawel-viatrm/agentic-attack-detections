@@ -1,0 +1,48 @@
+title: AI Assistant or Editor Settings Written by Another Process
+id: 28216ec1-58d7-491a-b808-d037e59a81d1
+status: experimental
+description: |
+    Detects a write to the configuration files that make an AI coding assistant or an editor run code: Claude Code's
+    `.claude/settings.json` and `.claude/settings.local.json` (hooks and permission rules), the MCP server lists
+    (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`), and the VS Code `settings.json` and `tasks.json`. These are
+    the files GTIG says to review: a process that is not the assistant can add a hook, register an MCP server or add a
+    task that runs on the next session or the next build, and the person sees a trusted tool doing what the repository
+    asked. The filter keeps the writes the assistant and the editors make themselves, because each of them rewrites
+    the file when a person changes a setting. Sigma maps this category to Sysmon file events; TargetFilename
+    names the file and Image the process. Linux auditd reports the same write with SYSCALL and PATH records and no
+    TargetFilename, so it is not covered here.
+references:
+    - https://github.com/modelcontextprotocol/specification/blob/main/docs/specification/2025-06-18/server/configuration.md
+    - https://code.visualstudio.com/docs/configure/settings
+    - https://github.com/ThreatDefence/agentic-attack-detections/issues/98
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.persistence
+    - attack.t1546
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_settings:
+        TargetFilename|endswith:
+            - '\.claude\settings.json'
+            - '\.claude\settings.local.json'
+            - '\.mcp.json'
+            - '\.cursor\mcp.json'
+            - '\.vscode\mcp.json'
+            - '\.vscode\settings.json'
+            - '\.vscode\tasks.json'
+    filter_assistant_or_editor:
+        Image|endswith:
+            - '\claude.exe'
+            - '\code.exe'
+            - '\code - insiders.exe'
+            - '\cursor.exe'
+            - '\windsurf.exe'
+    condition: selection_settings and not filter_assistant_or_editor
+falsepositives:
+    - A dotfiles manager, a setup script or a package post-install that writes these files
+    - An assistant or editor that is not listed in the filter, including an npm or pip install that writes the file from node or python
+    - A person editing the file on purpose, in a repository that keeps these settings under version control
+level: medium

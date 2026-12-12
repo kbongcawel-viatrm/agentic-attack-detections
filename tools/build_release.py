@@ -9,6 +9,7 @@ Writes:
     agentic-attack-detections-hunting.rules      the hand-written Suricata rules at low confidence: alert only
     agentic-attack-detections-addresses.rules    the Suricata address rules built from the indicators: alert only
     agentic-attack-detections-all.rules          every Suricata rule in one file (behaviors, then each framework)
+    agentic-attack-detections-datasets.tar.gz    the reported addresses and domains as Suricata datasets, with their rules
     agentic-attack-detections-yara.zip           the YARA rules, one file per framework
     agentic-attack-detections-stix2.1.json       the STIX 2.1 bundle
     agentic-attack-detections.ndjson             every rule as one Kibana Security import (generated/elastic_ndjson/)
@@ -19,6 +20,7 @@ Writes:
     agentic-attack-detections-sentinel.json      the Microsoft Sentinel ARM template with everything (deploy/sentinel/)
     agentic-attack-detections-sentinel.zip       every Microsoft Sentinel template: everything, and one per framework
     agentic-attack-detections-splunk.tgz         the Splunk app (deploy/splunk/TA-agentic-attack-detections), installable as is
+    <file>.md5                                   for each Suricata download above: its MD5, and nothing else, for pfSense
     SHA256SUMS.txt                               SHA-256 of each file above
 
 The names carry no version, so https://github.com/<owner>/<repo>/releases/latest/download/<name> always points at
@@ -37,6 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/ThreatDefence/agentic-attack-detections"
 NAME = "agentic-attack-detections"
+FILES = "agentic-attack-*"  # every file above: NAME*, and agentic-attack-indicators.ndjson
 
 
 def changelog_version():
@@ -91,7 +94,7 @@ def suricata_rules(version):
     for k, (holds, how) in SURICATA_FILES.items():
         rules = [l for _, lines in parts[k] for l in lines if re.search(r"\bsid:\d+;", l) and not l.lstrip().startswith("#")]
         text = "\n".join(rules)
-        missing = sorted(set(re.findall(r"flowbits:\s*isset,\s*([^;\s]+)", text)) - set(re.findall(r"flowbits:\s*set,\s*([^;\s]+)", text)))
+        missing = sorted(set(re.findall(r"(?:flow|x)bits:\s*isset,\s*([^;,\s]+)", text)) - set(re.findall(r"(?:flow|x)bits:\s*set,\s*([^;,\s]+)", text)))
         if missing:
             raise SystemExit(f"{NAME}{k}.rules reads flowbits no rule in it sets: {', '.join(missing)}")
         head = [f"# Agentic attack detections {version}: {holds}.",
@@ -173,7 +176,7 @@ def main():
         raise SystemExit(f"version must look like 2.8.0, got {version!r}")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    for old in out.glob(f"{NAME}*"):
+    for old in out.glob(FILES):
         old.unlink()
 
     rules, n_files = suricata_rules(version)
@@ -203,10 +206,23 @@ def main():
     print(f"{NAME}-sentinel.json: copied from deploy/sentinel/{NAME}.json")
     print(f"{NAME}-sentinel.zip: {write_zip(out / f'{NAME}-sentinel.zip', tree(sentinel), version)} files")
 
+    # The dataset rules load their lists from the directory they sit in, so they ship together in one archive. suricata-update
+    # reads rules/*.rules from an archive and copies the list files each rule names.
+    datasets = {p.name: p.read_text(encoding="utf-8") for p in sorted((ROOT / "feeds" / "suricata").iterdir()) if p.is_file()}
+    datasets["agentic-datasets.rules"] = f"# Version {version}\n" + datasets["agentic-datasets.rules"]
+    print(f"{NAME}-datasets.tar.gz: {write_splunk_tgz(out / f'{NAME}-datasets.tar.gz', datasets, app='rules')} files from feeds/suricata")
+
     n = write_splunk_tgz(out / f"{NAME}-splunk.tgz", splunk_app_files(version))
     print(f"{NAME}-splunk.tgz: {n} files from deploy/splunk/{SPLUNK_APP}")
 
-    built = sorted(p for p in out.glob(f"{NAME}*") if p.is_file())
+    # The Suricata package of pfSense fetches <url>.md5 when its MD5 option is on, and compares the text in it with the
+    # MD5 it computes itself, so the file holds the hash alone, with no file name after it.
+    suricata = sorted(p for p in out.glob(f"{NAME}*") if p.name.endswith((".rules", "-datasets.tar.gz")))
+    for p in suricata:
+        (out / f"{p.name}.md5").write_text(hashlib.md5(p.read_bytes(), usedforsecurity=False).hexdigest() + "\n", encoding="ascii")
+    print(f"{len(suricata)} .md5 files, one for each Suricata download")
+
+    built = sorted(p for p in out.glob(FILES) if p.is_file() and p.suffix != ".md5")
     sums = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in built)
     (out / "SHA256SUMS.txt").write_text(sums, encoding="utf-8")
     print(f"SHA256SUMS.txt: {len(built)} files")

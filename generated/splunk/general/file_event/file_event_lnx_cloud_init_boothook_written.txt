@@ -1,0 +1,4 @@
+# cloud-init Boothook or Per-Instance Script Written
+# Sigma id 5c63fdc0-5e4c-527e-93a4-b4d4b0331083, pipeline splunk_windows
+TargetFilename="*/var/lib/cloud/instances/*"
+| regex TargetFilename="/(boothooks|scripts)/"

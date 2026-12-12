@@ -1,0 +1,72 @@
+{
+ "description": "10 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "domain": "enterprise-attack",
+ "gradient": {
+  "colors": [
+   "#ffe9e9",
+   "#dc2626"
+  ],
+  "maxValue": 5,
+  "minValue": 0
+ },
+ "hideDisabled": false,
+ "legendItems": [],
+ "links": [
+  {
+   "label": "Rules",
+   "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+  }
+ ],
+ "name": "echidna",
+ "selectTechniquesAcrossTactics": true,
+ "showTacticsRow": true,
+ "techniques": [
+  {
+   "comment": "KQL hunt: Echidna's API server on a host you monitor; Sigma: Echidna Pentest Server Helper Commands",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1057"
+  },
+  {
+   "comment": "Sentinel analytics: Echidna pentest server running on a host",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1059"
+  },
+  {
+   "comment": "KQL hunt: Echidna's API reached over the network: shell commands sent to it, and connections from outside your network; KQL hunt: Echidna's API server on a host you monitor; Sigma: Echidna Pentest Server Helper Commands; Suricata: 3817341 TD Echidna API command sent to a terminal shell; YARA: Echidna_Shell_History",
+   "enabled": true,
+   "score": 5,
+   "showSubtechniques": true,
+   "techniqueID": "T1059.004"
+  },
+  {
+   "comment": "Suricata: 3817342 TD Echidna API shell state answer; Suricata: 3817343 TD Echidna terminal prompt in an API answer; Suricata: 3817344 TD Echidna web console page",
+   "enabled": true,
+   "score": 3,
+   "showSubtechniques": true,
+   "techniqueID": "T1071.001"
+  },
+  {
+   "comment": "KQL hunt: Echidna's API reached over the network: shell commands sent to it, and connections from outside your network",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1133"
+  },
+  {
+   "comment": "YARA: Echidna_Source",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1588.002"
+  }
+ ],
+ "versions": {
+  "attack": "20",
+  "layer": "4.5",
+  "navigator": "5.1.0"
+ }
+}

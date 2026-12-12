@@ -1,0 +1,5 @@
+# Strix Telemetry DNS Query
+# Sigma id 1e26975c-a563-5eae-95b7-4d1f848b9afc, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ $.query_name = "strix.gateway.scarf.sh." || $.query_name = "*.strix.gateway.scarf.sh." }

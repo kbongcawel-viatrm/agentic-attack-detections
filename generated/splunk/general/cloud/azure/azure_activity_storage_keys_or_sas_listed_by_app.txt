@@ -1,0 +1,3 @@
+# Storage Account Keys or SAS Listed by an Application Identity
+# Sigma id 075ca7de-b2cb-5668-ad47-86c8200cba88, pipeline splunk_windows
+operationName IN ("MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION", "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTACCOUNTSAS/ACTION", "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTSERVICESAS/ACTION") identity.claims.idtyp="app" NOT resultType="Start"

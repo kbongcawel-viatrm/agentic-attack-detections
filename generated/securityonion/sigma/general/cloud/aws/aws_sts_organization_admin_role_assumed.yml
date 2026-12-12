@@ -1,0 +1,38 @@
+title: Organization Cross-Account Admin Role Assumed or Attempted
+id: 1a6c6e91-5d9f-54d2-9150-2f3ca2cf05f7
+status: experimental
+description: |
+    Detects AssumeRole calls for OrganizationAccountAccessRole or AWSControlTowerExecution, the roles
+    that give full administrator access to every member account from the management account. Denied
+    calls have no requestParameters: the role ARN is only in errorMessage, so both are checked. Seen in
+    a real intrusion: stolen IAM user keys in the management account took this role in every member
+    account within hours, after denied attempts with other identities.
+references:
+    - https://attack.mitre.org/techniques/T1078/004/
+    - https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access.html
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.privilege-escalation
+    - attack.lateral-movement
+    - attack.t1078.004
+    - attack.t1550.001
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_event:
+        eventSource: 'sts.amazonaws.com'
+        eventName: 'AssumeRole'
+    selection_role:
+        requestParameters.roleArn|contains:
+            - 'OrganizationAccountAccessRole'
+            - 'AWSControlTowerExecution'
+    selection_denied:
+        errorMessage|contains:
+            - 'OrganizationAccountAccessRole'
+            - 'AWSControlTowerExecution'
+    condition: selection_event and (selection_role or selection_denied)
+falsepositives:
+    - Break-glass administration of member accounts. Most organizations use IAM Identity Center instead; confirm each use
+level: high

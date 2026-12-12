@@ -1,0 +1,20 @@
+// AutoRedTeam's web exploit engine against your sites: fixed markers in web and proxy logs
+// Agentic attack detections by ThreatDefence (AutoRedTeam). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1190 (Exploit Public-Facing Application), T1505.003 (Server Software Component: Web Shell)
+// Example hunt for Microsoft Sentinel. Test and baseline before alerting.
+// From core/web_exploit_engine.py at 262bc8df, all sent with curl from its tools container:
+//  - Command injection probe: ?<param>=127.0.0.1; echo ART_MARKER_12345
+//  - WebDAV upload test: PUT <url>/art_test.txt with the body AutoRedTeam upload test, then a GET of the same file.
+
+union isfuzzy=true
+    (W3CIISLog
+        | extend Url=strcat(csUriStem, "?", csUriQuery)
+        | where Url has "ART_MARKER_12345" or (csUriStem endswith "/art_test.txt" and csMethod in ("PUT", "GET"))
+        | project TimeGenerated, Source="W3CIISLog", Src=cIP, Target=csHost, Detail=strcat(csMethod, " ", Url), UA=csUserAgent),
+    (CommonSecurityLog
+        | where RequestURL has "ART_MARKER_12345" or RequestURL endswith "/art_test.txt"
+        | project TimeGenerated, Source="CommonSecurityLog", Src=SourceIP, Target=DestinationHostName, Detail=strcat(RequestMethod, " ", RequestURL), UA=RequestClientApplication)
+| where TimeGenerated > ago(90d)
+| summarize Events=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Samples=make_set(Detail, 10),
+    UAs=make_set(UA, 5) by Source, Src, Target
+| order by FirstSeen asc

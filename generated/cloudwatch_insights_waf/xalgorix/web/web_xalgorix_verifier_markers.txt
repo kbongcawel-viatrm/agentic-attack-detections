@@ -1,0 +1,7 @@
+# Xalgorix Verifier Marker or Canary in Web Logs
+# Sigma id e0695ca0-fe5f-50ca-bbcd-5223ee61e805, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter ((httpRequest.args like /(?i)XALG0R1XTEST/ or @message like /(?i)"name":\s*"(?i:user\-agent)",\s*"value":\s*"xalgorix(?:[^"\\]|\\.)*/) or httpRequest.uri like /(?i)(?:xalgorix-nonexistent-|xalgorix-missing-)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,7 @@
+# Decepticon Markers in Web Server Logs
+# Sigma id 7b117342-950a-5245-9fb1-7421d4b987df, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (httpRequest.uri like /(?i)^\/_decepticon\// or @message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*Decepticon\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*<CHROME_VER>(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*<FIREFOX_VER>(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*<CURRENT_VER>(?:[^"\\]|\\.)*)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

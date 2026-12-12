@@ -1,0 +1,5 @@
+# NeuroSploit Out-of-Band Callback Name Lookup
+# Sigma id 06a8664a-55a3-5797-9368-75f82d6c75c7, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ $.query_name = "neurosploit*" && $.query_name != "neurosploitai.*" }

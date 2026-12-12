@@ -1,0 +1,7 @@
+# HexStrike User Agent or XSS Probe in Web Logs
+# Sigma id 58bf6da7-134f-5235-9cf6-79feb0fc62c7, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (httpRequest.args like /(?i)hexstrikeXSSTest123/ or @message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*HexStrike-HTTP-Framework\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*HexStrike-BrowserAgent\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*Mozilla\/5\.0 \(Compatible Exploit\)(?:[^"\\]|\\.)*)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

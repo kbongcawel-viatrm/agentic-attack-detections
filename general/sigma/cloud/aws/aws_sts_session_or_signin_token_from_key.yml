@@ -1,0 +1,37 @@
+title: Session or Sign-in Token Minted From a Key
+id: e867cfdb-2f7f-5c57-a161-272aef51cf17
+status: experimental
+description: |
+    Detects GetSessionToken, GetFederationToken and GetSigninToken, and console logins by IAM users.
+    These turn a stolen access key into session credentials or a console session that can outlive the
+    key. Where people sign in through SSO, all of these are unusual. Seen in a real intrusion: a stolen
+    instance role tried GetSessionToken.
+references:
+    - https://attack.mitre.org/techniques/T1550/001/
+    - https://attack.mitre.org/techniques/T1078/004/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.lateral-movement
+    - attack.t1550.001
+    - attack.t1078.004
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_sts:
+        eventSource: 'sts.amazonaws.com'
+        eventName:
+            - 'GetSessionToken'
+            - 'GetFederationToken'
+    selection_signin_token:
+        eventSource: 'signin.amazonaws.com'
+        eventName: 'GetSigninToken'
+    selection_console:
+        eventSource: 'signin.amazonaws.com'
+        eventName: 'ConsoleLogin'
+        userIdentity.type: 'IAMUser'
+    condition: 1 of selection_*
+falsepositives:
+    - IAM users that call GetSessionToken for MFA-protected CLI use. List and allowlist them
+level: medium

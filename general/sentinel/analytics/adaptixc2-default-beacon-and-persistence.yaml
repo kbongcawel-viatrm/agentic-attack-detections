@@ -1,0 +1,43 @@
+id: d99429ff-a407-5694-90f0-8f3483500c69
+name: AdaptixC2 default beacon user agent or persistence on a host
+description: |
+  A proxy or firewall logged the user agent of AdaptixC2's default HTTP beacon profile (Firefox 20 on Windows 8), a host
+  wrote a Run key named Updater that starts PowerShell, or a host wrote msimg32.dll into the user Templates folder. Unit 42
+  saw the Run key and the DLL in AdaptixC2 intrusions. Censys found AdaptixC2 on hosts that also run ARTEX
+  consoles, and the Cloud Security Alliance names Storm-3358 using it alongside ARTEX. An operator can change every one of
+  these values, so a quiet result does not mean the tool is absent.
+  Agentic attack detections by ThreatDefence (general intrusion behavior, tools seen beside ARTEX): https://github.com/ThreatDefence/agentic-attack-detections
+severity: High
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes: []
+  - connectorId: CefAma
+    dataTypes: []
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CommandAndControl
+  - Persistence
+relevantTechniques:
+  - T1071.001
+  - T1547.001
+  - T1574.001
+query: |
+  union isfuzzy=true
+      (CommonSecurityLog
+          | where RequestClientApplication == "Mozilla/5.0 (Windows NT 6.2; rv:20.0) Gecko/20121202 Firefox/20.0"
+          | project TimeGenerated, Signal="default beacon user agent", Host=SourceIP, Detail=strcat(RequestMethod, " ", RequestURL, " to ", DestinationHostName)),
+      (DeviceRegistryEvents
+          | where ActionType == "RegistryValueSet"
+          | where (RegistryKey endswith @"\Software\Microsoft\Windows\CurrentVersion\Run" or RegistryKey endswith @"\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run") and RegistryValueName =~ "Updater"
+          | where RegistryValueData has_any ("powershell", "pwsh")
+          | project TimeGenerated, Signal="Run key Updater starting PowerShell", Host=DeviceName, Detail=RegistryValueData),
+      (DeviceFileEvents
+          | where ActionType in ("FileCreated", "FileRenamed") and FileName =~ "msimg32.dll"
+          | where FolderPath has @"\AppData\Roaming\Microsoft\Windows\Templates\"
+          | project TimeGenerated, Signal="msimg32.dll in the Templates folder", Host=DeviceName, Detail=strcat(FolderPath, " written by ", InitiatingProcessFileName))
+  | summarize Events=count(), FirstSeen=min(TimeGenerated), Signals=make_set(Signal), Details=make_set(Detail, 10) by Host
+version: 1.0.0
+kind: Scheduled

@@ -1,0 +1,4 @@
+# FRP or NPS Reverse Tunnel Client Started
+# Sigma id a76ebfb4-bdf2-53c9-93db-461dccb234dc, pipeline sentinel_asim
+imProcessCreate
+| where (TargetProcessName endswith "/frpc" or TargetProcessName endswith "\\frpc.exe") or (TargetProcessCommandLine contains "frpc.toml" or TargetProcessCommandLine contains "frpc.ini" or TargetProcessCommandLine contains "frpc.yaml" or TargetProcessCommandLine contains "frpc.yml" or TargetProcessCommandLine contains "frpc.json") or (TargetProcessCommandLine contains "-server=" and TargetProcessCommandLine contains "-vkey=") or ((TargetProcessName endswith "/npc" or TargetProcessName endswith "\\npc.exe") and (TargetProcessCommandLine contains "-server=" or TargetProcessCommandLine contains "-config=" or TargetProcessCommandLine contains " install"))

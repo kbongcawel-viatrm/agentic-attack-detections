@@ -1,0 +1,4 @@
+# ARTEX Norma WebFetch Code-Default User Agent in Proxy Logs
+# Sigma id 41ea3fc5-5efa-4f0e-b3fe-531de1827243, pipeline sentinel_asim
+imWebSession
+| where HttpUserAgent =~ "norma/0.4"

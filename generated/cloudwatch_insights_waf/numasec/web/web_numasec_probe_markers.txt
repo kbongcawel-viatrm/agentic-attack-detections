@@ -1,0 +1,7 @@
+# numasec Probe Markers in Web Server Logs
+# Sigma id af595a98-eec8-5530-a2b4-5bbf124f69e3, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter ((@message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"numasec"|"name":\s*"(?i:user\-agent)",\s*"value":\s*"numasec-appsec-probe\/(?:[^"\\]|\\.)*)/ or httpRequest.uri like /(?i)^\/numasec_404_check_/ or httpRequest.args like /(?i)numasec-xss/) or (@message like /(?i)"name":\s*"(?i:host)",\s*"value":\s*"target"/ and httpRequest.uri like /(?i)^\/$/))
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

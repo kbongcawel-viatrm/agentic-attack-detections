@@ -12,6 +12,7 @@ references:
     - https://github.com/ThreatDefence/agentic-attack-detections
 author: ThreatDefence
 date: 2026-11-26
+modified: 2026-12-09
 tags:
     - attack.execution
     - attack.t1059.004
@@ -25,7 +26,8 @@ detection:
         CommandLine|contains: 'echo DRIVE_PANE_EXITED; exec sleep infinity'
     selection_tmux:
         CommandLine|contains: 'tmux'
-        CommandLine|re: '\s-[st]\s+[''"]?sapper-(cmd|tui|fleet)\b'
+        # (\W|$) and not \b, which has no Elasticsearch equivalent and kept this rule from converting to ECS fields
+        CommandLine|re: '\s-[st]\s+[''"]?sapper-(cmd|tui|fleet)(\W|$)'
     selection_prompt:
         CommandLine|contains:
             - 'You are an autonomous executor in a penetration-testing fact-graph agent system'
@@ -34,7 +36,7 @@ detection:
             - 'You are a GENERAL (senior operator) on challenge'
             - '/opt/sapper/docker/commander/'
     selection_cli:
-        CommandLine|re: '(^|[/\s])sapper(\.py)?\s(.*\s)?(auto\s(.*\s)?--(minutes|skip-permissions)|bench\s(.*\s)?--(root|minutes)|view\s(.*\s)?--serve)\b'
+        CommandLine|re: '(^|[/\s])sapper(\.py)?\s(.*\s)?(auto\s(.*\s)?--(minutes|skip-permissions)|bench\s(.*\s)?--(root|minutes)|view\s(.*\s)?--serve)(\W|$)'
     condition: 1 of selection_*
 falsepositives:
     - Contest teams and testers running sapper-v2 or a fork of it

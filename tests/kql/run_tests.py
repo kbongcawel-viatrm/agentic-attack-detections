@@ -14,6 +14,7 @@ one JSON object per line:
 unique to the case, and the case counts as returned when that id appears anywhere in the query's results. Put {case} in
 the columns the query groups or joins by, usually the device name, so one case cannot affect another. "_ago" on a
 row is how long ago it happened (a KQL timespan such as "10m", the default) and fills Timestamp and TimeGenerated.
+Another datetime column takes a fixed value, or a time before now written as "25m ago".
 
 Every table the query names is replaced by the sample rows, with the columns of tools/kqlcheck/schema.json, so the
 query runs as written. All the cases of a file run in one query. Every file needs a case that is returned and one
@@ -41,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 URL = os.environ.get("KUSTO_EMULATOR_URL", "http://localhost:8080").rstrip("/")
 TIME_COLUMNS = ("Timestamp", "TimeGenerated")
+AGO = re.compile(r"(\d+[smhd]) ago")
 failures = []
 
 
@@ -108,11 +110,19 @@ def literal(value, kql_type):
 def table_statement(name, columns, rows):
     """let <table> = datatable(...)[...], with the time columns worked out from each row's _ago."""
     data = {c: t for c, t in columns.items() if c not in TIME_COLUMNS}
+    # A datetime column written as "25m ago" in any row is held as a timespan and worked out from now() like _ago.
+    relative = [c for c, t in data.items() if t == "datetime" and any(AGO.fullmatch(str(row.get(c, ""))) for row in rows)]
+    for c in relative:
+        fixed = [row[c] for row in rows if row.get(c) is not None and not AGO.fullmatch(str(row[c]))]
+        if fixed:
+            raise ValueError(f"{name}.{c}: write every value as '<timespan> ago' or none, not {fixed[0]!r}")
+        data[c] = "timespan"
     header = ", ".join(f"['{c}']:{t}" for c, t in data.items()) + ", _ago:timespan"
     cells = []
     for row in rows:
+        row = {c: (AGO.fullmatch(str(v)).group(1) if c in relative and v is not None else v) for c, v in row.items()}
         cells.append(", ".join(literal(row.get(c), t) for c, t in data.items()) + f", timespan({row.get('_ago', '10m')})")
-    times = ", ".join(f"{c} = now() - _ago" for c in TIME_COLUMNS if c in columns)
+    times = ", ".join([f"{c} = now() - _ago" for c in TIME_COLUMNS if c in columns] + [f"['{c}'] = now() - ['{c}']" for c in relative])
     return (f"let {name} = datatable({header})[\n" + ",\n".join(cells) + "\n]"
             + (f" | extend {times}" if times else "") + " | project-away _ago;\n")
 

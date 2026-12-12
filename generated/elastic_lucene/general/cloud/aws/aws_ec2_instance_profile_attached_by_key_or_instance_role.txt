@@ -1,0 +1,3 @@
+# Instance Profile Attached or Swapped With a Key or Instance Role
+# Sigma id 192f9a85-97ff-546b-9af6-1e1c9b50e59f, pipeline ecs
+((event.provider:ec2.amazonaws.com AND (event.action:(AssociateIamInstanceProfile OR ReplaceIamInstanceProfileAssociation))) OR (event.provider:ec2.amazonaws.com AND event.action:RunInstances AND requestParameters.iamInstanceProfile.name:/.*..*/) OR (event.provider:iam.amazonaws.com AND (event.action:(CreateInstanceProfile OR AddRoleToInstanceProfile)))) AND (userIdentity.type:IAMUser OR userIdentity.principalId:/.*:i-[0-9a-f]{8,17}/)

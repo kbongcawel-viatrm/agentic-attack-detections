@@ -1,0 +1,7 @@
+# Blitz Strike Scan Markers in Web Logs
+# Sigma id 83ba063b-98da-53ee-9f54-9c7e42f01b9d, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (@message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"Mozilla\/5\.0 \(recon-agent\)"|"name":\s*"(?i:host)",\s*"value":\s*"bs-marker\.example\.com")/ or @message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*blitzstrike(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*BlitzStrike(?:[^"\\]|\\.)*)/ or httpRequest.args like /(?i)(?:evil-blitz\.example\.com|blitzstrike-ssrf-canary|X-BlitzStrike|bs-nonexistent-|__blitz_xss__|zzblitz)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

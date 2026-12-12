@@ -1,0 +1,3 @@
+# Mergen Offensive Agent CLI Started
+# Sigma id bc4d5c6a-fa62-5502-98e1-f78b7bf86a10, pipeline ecs
+from * metadata _id, _index, _version | where process.command_line like "*/.mergen/bin/mergen*" or process.command_line like "*\\.mergen\\bin\\mergen*" or (ends_with(process.executable, "/mergen") or ends_with(process.executable, "\\mergen.exe")) and (process.command_line like "* campaign *" or process.command_line like "* hackbrowser *" or process.command_line like "* verify*")

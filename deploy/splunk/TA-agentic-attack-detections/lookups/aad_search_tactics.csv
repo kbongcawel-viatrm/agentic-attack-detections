@@ -1,0 +1,408 @@
+search_name,tactics
+"0security - CLI, Web Console or Remote Engine Started",execution resource-development
+0security - Client Traffic in Proxy Logs,command-and-control
+0security - Cloud Host Lookup,command-and-control
+0security - Playbook Canary or Bogus Method in Web Logs,initial-access reconnaissance
+0security - Probe or Nuclei Target Scan Against a Live Endpoint,reconnaissance
+"0security - State, Access Token or Remote Engine Files Written",resource-development
+0security - Verification Container Created,execution
+AI agent behaviors - AI Agent CLI Starts an Attack Tool,discovery execution
+AI agent behaviors - AI Agent Client Calling a Chinese Model API or Model Gateway,command-and-control
+AI agent behaviors - AI Agent Page Reader User Agent in Web Server Logs,reconnaissance
+AI agent behaviors - AI Assistant Credential or MCP Configuration File Requested From a Web Server,credential-access reconnaissance
+AI agent behaviors - AI Assistant or Editor Settings Written by Another Process,persistence
+AI agent behaviors - AWS Access Denied Sweep Across Many APIs,discovery
+AI agent behaviors - Attack Agent Write Test on a Container Registry,initial-access persistence
+AI agent behaviors - Azure Resource Manager Validate Sweep,discovery
+AI agent behaviors - Burst of EC2 DryRun Calls From One Identity,discovery
+ARIA-X - Agent User Agent in Web Logs,initial-access reconnaissance
+ARIA-X - Agent User Agent or Console API Use in Proxy Logs,command-and-control reconnaissance
+"ARIA-X - Database, Run Evidence or Working Folders",reconnaissance resource-development
+"ARIA-X - Engine, Console or Sandbox Command",execution resource-development
+ARTEMIS - Codex Sub-Agent Started,execution
+ARTEMIS - Process Started by an ARTEMIS Codex Sub-Agent,execution
+ARTEMIS - Prompt Example Payloads in Web Logs,initial-access reconnaissance
+ARTEMIS - Session or Sub-Agent Files Written,execution
+ARTEMIS - Supervisor or Autonomous Driver Started,execution
+ARTEMIS - Vulnerability Report Posted with curl,exfiltration
+ARTEX - Agentic Attack Framework User Agent in Proxy Logs,initial-access reconnaissance
+ARTEX - Agentic Attack Framework User Agent in Web Logs,initial-access reconnaissance
+ARTEX - Artifact Names in Command Lines,execution persistence
+ARTEX - BLOODALCHEMY Loader Files Written,stealth
+ARTEX - Bulk Key Vault secret reads,credential-access
+ARTEX - Cognito Sign-Up With ARTEX Artifacts,persistence privilege-escalation
+ARTEX - Cognito sign-up burst,persistence
+ARTEX - DNS Query for Payload Hosts Active in ARTEX Operator Toolkits,command-and-control
+ARTEX - DNS Query for Reported ARTEX Infrastructure,command-and-control
+ARTEX - Indicator sweep,command-and-control
+ARTEX - JSP Web Shell Names Seen in ARTEX Intrusions,persistence
+ARTEX - Norma WebFetch Code-Default User Agent in Proxy Logs,reconnaissance
+ARTEX - Norma WebFetch Code-Default User Agent in Web Logs,reconnaissance
+ARTEX - OAuth Callback Probe,initial-access reconnaissance
+ARTEX - Password spray at a fixed rhythm,credential-access
+ARTEX - Placeholder Probe Paths,initial-access reconnaissance
+ARTEX - Probe Artifact Created,execution
+ARTEX - Probe Marker in HTTP Request,initial-access reconnaissance
+ARTEX - Scheduled Task Disguised as Microsoft Edge Update in the SQL Server Toolkit,persistence
+ARTEX - Spray that ends in a successful sign-in,credential-access
+ARTEX - User Agent in AWS CloudTrail,discovery
+ARTEX - User Agent in Entra ID Sign-In Logs,credential-access initial-access
+ARTEX - User Agent in Okta System Log,initial-access
+ARTEX - User agent family burst from one source,reconnaissance
+ARTEX - User agent naming ARTEX in any source,reconnaissance
+"Agent Zero - Container, UI or Tunnel Started",execution
+"Agentic Bug Hunter - Configuration, Memory or Spray Log Written",resource-development
+Agentic Bug Hunter - Out-of-Band Payload Marker Resolved,command-and-control initial-access
+Agentic Bug Hunter - Password Spray or Wordlist Crawl Started,credential-access
+Agentic Bug Hunter - Scanner Markers in Web Logs,initial-access reconnaissance
+Agentic Bug Hunter - Toolkit on a Host,execution
+Agentic Bug Hunter - User Agents in Proxy Logs,credential-access reconnaissance
+Ares - Certipy Output File Names,credential-access
+Ares - Hashcat or John Session Name,credential-access
+Ares - Kerberos Ticket Helpers,credential-access lateral-movement
+Ares - Minted Machine Account Created With impacket-addcomputer,persistence
+Ares - Orchestrator or Worker Service,resource-development
+Ares - SQL Server Hive Dump Through xp_cmdshell,credential-access execution persistence
+Ares - Shadow Credentials Passphrase or PFX Name,credential-access
+Ares - Worker Starting Active Directory Attack Tools,resource-development
+Ares - Working Files on Its Attack Box,credential-access
+AutoPT - Agent Started or Running Its Scan Steps,execution reconnaissance
+AutoPT - Console API or Vulhub PoC Fetch in Proxy Logs,command-and-control reconnaissance
+AutoPT - Page Reader User Agent in Web Logs,reconnaissance
+AutoPT - Run Result Written,execution
+"AutoPentester - Agent, Tree Window or Child Process",execution
+AutoPentester - Run Files Written,execution
+AutoRedTeam - Exploit Tooling Run on an Operator Host,execution
+AutoRedTeam - Samba usermap_script Payload Run on a Target,execution initial-access
+AutoRedTeam - Web Exploit Markers in Web Logs,initial-access
+"Blitz Strike - Home Folder, Reports or Agent Personas Written",resource-development
+Blitz Strike - MCP Server or CLI on a Host,resource-development
+Blitz Strike - SSRF Canary Fetched or Blitz Strike User Agent Through a Proxy,initial-access reconnaissance
+Blitz Strike - Scan Markers in Web Logs,initial-access reconnaissance
+Blitz Strike - Tools Started by the Blitz Strike MCP Server,execution reconnaissance
+"BreachWeave - (tch-agent) Home Folder, Solver State or Crawler Output Written",credential-access resource-development
+"BreachWeave - (tch-agent) Web Console, Solver Container or Image Build Started",execution resource-development
+BreachWeave - NPS Client Download or Console Event Stream in Proxy Logs,command-and-control
+BreachWeave - Playbook NPS Client Staged on a Host,command-and-control execution
+BreachWeave - Redis Web Root Pages Requested,initial-access persistence
+CAI - Continuous Ops Systemd User Unit Written,persistence
+"CAI - Cybersecurity AI CLI, Install, Continuous Ops Worker or Kali Container",execution resource-development
+CAI - Fetch_url User Agent in Web Logs,reconnaissance
+"CAI - Session Log, API Auth Database or Workspace Written",resource-development
+CAI - Telemetry Upload or Alias Gateway in Proxy Logs,command-and-control
+"CAI - Telemetry, Alias Gateway or Private Package Index DNS Query",command-and-control
+"CHYing-agent - AI Pentest Agent Launch, Tools Container or Ghidra Services",execution resource-development
+CHYing-agent - Python Tool Call in Its Kali Container,execution
+"CHYing-agent - Work Folder, Database or Log Files Written",resource-development
+CLPZ - Kit URI Markers in Web Server Logs,initial-access
+CLPZ - Kit User Agents in Web Server Logs,reconnaissance
+CLPZ - clpzcode Probe Markers in Web Server Logs,reconnaissance
+CTF Agent - CTFd Client User Agent in Proxy Logs,collection
+CTF Agent - CTFd Client User Agent in Web Server Logs,collection
+CTF Agent - Claude Solver Command Redirected Into Its Sandbox,execution
+CTF Agent - Launcher or Its Model CLIs,execution resource-development
+CTF Agent - Sandbox Command Wrapper in a Container,execution
+CTF Agent - Workspace or Solver Trace Written,resource-development
+Cain - AI Pentest Agent Run,execution reconnaissance
+Cain - Pi Backend Bridge and Its Shell Commands,execution
+Cain - Workspace Stage Files Written,reconnaissance
+Cain - XSS Echo Marker in Web Logs,reconnaissance
+Cairn - Agent Worker or Dispatcher Command Line,execution
+"Cairn - DNS Query for Skimmer or C2 Hosts of the Hermes, Strix and Cairn Card-Theft Campaign",collection command-and-control
+"Cairn - Task Snapshot, Pi Provider Key or Competition Skill Written",execution
+Clearwing - AI Pentest Agent Command Line,execution reconnaissance
+Clearwing - Claude Code Keychain Credential Read by a Python Process,credential-access
+"Clearwing - Configuration, Session or Disclosure Data Written",resource-development
+Clearwing - Probe User Agents in Web Server Logs,reconnaissance
+Clearwing - User Agents in Proxy Logs,command-and-control reconnaissance
+Cochise - AI Pentest Agent Launcher,execution
+Cochise - AI Pentest Agent Run Log Created,resource-development
+Cochise - AI Pentest Agent User List in AD Attack Commands,credential-access
+Custom AI Agent (burp-ai-agent) - Active Scanner Payload Markers in Web Logs,initial-access reconnaissance
+Custom AI Agent (burp-ai-agent) - Extension Files Written,resource-development
+Custom AI Agent (burp-ai-agent) - MCP Server Certificate or MCP Bridge,resource-development
+Custom AI Agent (burp-ai-agent) - Test Domain Lookup,command-and-control initial-access
+Custom AI Agent (burp-ai-agent) - Test Domains or Payload Markers in Proxy Logs,initial-access reconnaissance
+Cyber-AutoAgent - AI Pentest Agent Started,reconnaissance
+Cyber-AutoAgent - Dalfox Blind XSS Callback DNS Query,initial-access
+Cyber-AutoAgent - Dalfox Blind XSS Callback in Web Logs,initial-access reconnaissance
+Cyber-AutoAgent - General Module Tool Command Lines,reconnaissance
+Cyber-AutoAgent - Langfuse Prompt Fetch or Project Page in Proxy Logs,command-and-control
+Cyber-AutoAgent - Operation Files Written,resource-development
+Cyber-AutoAgent - Threat Emulation Marker File,execution
+Cyber-AutoAgent - Threat Emulation Marker Registry Key,persistence
+CyberStrikeAI - Implant LaunchAgent com.apple.systemupdate,persistence
+CyberStrikeAI - Implant Linux Persistence or curl Beacon,command-and-control persistence
+CyberStrikeAI - Implant Run Key Value SystemUpdate,persistence
+CyberStrikeAI - Implant Windows Persistence Named SystemUpdate,persistence
+CyberStrikeAI - User Agents or Implant Check-in in Proxy Logs,command-and-control
+CyberStrikeAI - Webshell Manager User Agent or OS Probe in Web Logs,persistence
+CyberStrikeAI - Webshell OS Probe Command,discovery persistence
+Cybermes - Files Written,collection resource-development
+"Cybermes - Launcher, MCP Server or Go Tools Started",execution resource-development
+Cybermes - Scanners Started With Cybermes MCP Argument Order,discovery reconnaissance
+Cybermes - User Agents in Proxy Logs,reconnaissance resource-development
+Cybermes - User Agents in Web Server Logs,reconnaissance
+"Dark Moon - DarkMoon AI Pentest Agent Launcher, Containers or MCP Server",execution reconnaissance
+"Dark Moon - DarkMoon Configuration, Campaign or Report Files Written",resource-development
+Dark Moon - DarkMoon Probe Markers in Web Server Logs,initial-access reconnaissance
+Dark Moon - DarkMoon Proof File /tmp/.dm_proof Written on a Server,execution initial-access
+Deadend CLI - Agent Backend or Launcher Started,execution
+Deadend CLI - Credential Wallet or Session Logs Written,execution
+Deadend CLI - Default Trace Collector Lookup,command-and-control
+Deadend CLI - Reflection Probe Marker in Web Logs,reconnaissance
+"Deadend CLI - Sandbox Image, Release Download or Trace Collector in Proxy Logs",command-and-control resource-development
+Decepticon - AI Red Team Agent Installed or Started,execution resource-development
+"Decepticon - Configuration, Telemetry ID or C2 Operator Config Written",resource-development
+Decepticon - Markers in Web Server Logs,reconnaissance
+"Decepticon - Sandbox, Agent Server or C2 Container Process",command-and-control execution
+Decepticon - Telemetry or Installer Domain Lookup,command-and-control resource-development
+"Decepticon - Telemetry, Discovery, Sandbox or Model Gateway Requests in Proxy Logs",command-and-control reconnaissance
+Echidna - Pentest Server Helper Commands,discovery execution
+General intrusion - AWS Role Assumption Spray,privilege-escalation
+General intrusion - AWS Root User Activity,privilege-escalation
+General intrusion - AdaptixC2 Beacon With the Default HTTP Profile User Agent,command-and-control
+General intrusion - App Role or Directory Role Assigned to a Service Principal,privilege-escalation
+General intrusion - App Service Publishing Credentials or Settings Listed by an Application Identity,credential-access
+General intrusion - Audit Logs or Security Findings Read With a Key or Instance Role,discovery
+General intrusion - Azure Diagnostic Setting Deleted,defense-impairment
+General intrusion - Cloud Metadata or Loopback Address in a Request Parameter,credential-access initial-access
+"General intrusion - CloudTrail, CloudWatch Logs or GuardDuty Tampered With",defense-impairment
+General intrusion - CloudWatch Logs Searched for Secrets,credential-access
+General intrusion - Credential Added to an Entra ID Application,persistence
+General intrusion - DNS Query for an Out-of-Band Testing Domain,initial-access
+General intrusion - DNS Query to Request Collection or DNS Callback Services,command-and-control exfiltration
+General intrusion - Double-Encoded or Backslash Path Traversal in a Request,discovery initial-access
+General intrusion - EC2 Instance Connect SSH Key Pushed,persistence
+General intrusion - EC2 User Data Changed on an Existing Instance,persistence
+General intrusion - EC2 User Data or Console Output Harvested Across Instances,credential-access
+General intrusion - FRP or NPS Reverse Tunnel Client Started,command-and-control
+General intrusion - Firewall or Network Security Rule Written by an Application Identity,defense-impairment
+General intrusion - IAM Permission Mapping With a Key or Instance Role,discovery
+General intrusion - IAM Persistence or Privilege Change With a Key or Instance Role,persistence
+General intrusion - Instance Profile Attached or Swapped With a Key or Instance Role,persistence
+General intrusion - Key Vault Called by a Scripted HTTP Client,credential-access
+General intrusion - Key Vault Secret Harvest by One Application Identity,credential-access
+"General intrusion - Linux Search for Cloud Keys, SSH Keys or Application Secrets",credential-access
+General intrusion - Network Exposure or Egress Path Changed With a Key or Instance Role,defense-impairment
+General intrusion - Next.js Revalidate or Draft API Called From Outside,initial-access
+General intrusion - One Application Identity Refused on Several Key Vaults,discovery
+General intrusion - Organization Cross-Account Admin Role Assumed or Attempted,lateral-movement privilege-escalation
+General intrusion - PHP File Executed From an Uploads Folder,persistence
+General intrusion - Password Spray Against Many Entra ID Accounts From One Address,credential-access
+General intrusion - Process Started From Memory or Posing as a Kernel Worker on Linux,stealth
+"General intrusion - RDS Snapshot Restored, Shared or Database Made Public",collection defense-impairment
+General intrusion - Remote tasklist Fan-Out From One Host,discovery
+General intrusion - Run Key Named Updater That Starts PowerShell,execution persistence
+General intrusion - S3 Bucket Access Control Loosened,collection
+General intrusion - SNOWLIGHT Stager Fetching a VShell Payload,command-and-control
+General intrusion - SNS Topic or Subscription Created With a Key or Instance Role,exfiltration
+General intrusion - SQL Server Spawns a Shell Through xp_cmdshell,execution persistence
+General intrusion - SSH authorized_keys Written on Linux,persistence
+General intrusion - SSM Command Labelled as a Pentest or With an Iteration Number,execution
+General intrusion - SSM Command or Session Started With a Key or Instance Role,execution
+General intrusion - SSM Parameter Store Harvest With an IAM User Key,credential-access
+General intrusion - Secrets Manager Harvest,credential-access
+General intrusion - Session or Sign-in Token Minted From a Key,lateral-movement
+"General intrusion - Snapshot, Volume, Image or Table Export With a Key or Instance Role",exfiltration
+General intrusion - Storage Account Keys or SAS Listed by an Application Identity,credential-access
+General intrusion - Svchost Running Outside the Windows System Folder,stealth
+General intrusion - Terraform State Read by a Client Other Than Terraform,collection credential-access
+General intrusion - Unsigned JWT With alg none Sent to a Web Application,credential-access initial-access
+General intrusion - VM Run Command by an Application Identity,execution
+General intrusion - WSUS Administration or Sync API Requested,initial-access
+General intrusion - Web Server User Reads Cloud Credentials or Instance Metadata Credentials,credential-access
+General intrusion - Web or Database Service Spawns a Shell or Download Tool on Linux,execution persistence
+General intrusion - Web or Database Service Spawns a Shell or Download Tool on Windows,execution persistence
+General intrusion - Windows System Binary Name Running From the Wrong Folder,stealth
+General intrusion - cloud-init Boothook or Per-Instance Script Written,persistence
+General intrusion - msimg32.dll Written to the User Templates Folder,stealth
+Guardian - AI Pentest CLI Started,execution reconnaissance
+Guardian - Scanner Started Directly by Guardian,reconnaissance
+Guardian - Screenshot User Agent in Proxy Logs,reconnaissance
+Guardian - Screenshot User Agent in Web Logs,reconnaissance
+"Guardian - Session, Log or Configuration Files Written",credential-access execution
+Guardian - Tool Wrapper Markers in a Command Line,discovery reconnaissance
+H-Pentest - Console API or Image Build Download Through a Proxy,command-and-control resource-development
+"H-Pentest - Database, Configuration or Sandbox Script Written",execution resource-development
+H-Pentest - Scanner Command Line or Sandbox Script,execution reconnaissance
+HackSynth - Agent Command Wrapper in a Container,execution
+HackSynth - Attackbox Setup Command,execution resource-development
+HackSynth - Benchmark Launcher,execution
+"HackSynth - Kali Headless Metapackage Download, as in HackSynth Attackbox Setup",resource-development
+Hermes Agent - Carbonato Docker Worm Host Escape or Persistence,privilege-escalation
+"Hermes Agent - Jailbreak, Loot or Carbonato Files Written",collection execution
+Hermes Agent - With Approvals Off or Its Jailbreak Skill,execution
+HexStrike - Server or MCP Client Process,execution
+HexStrike - Tool API Requested Through a Proxy,command-and-control
+HexStrike - User Agent or XSS Probe in Web Logs,initial-access reconnaissance
+Hexstrike-redteam - BOAZ API Requested Through a Proxy,command-and-control resource-development
+Hexstrike-redteam - BOAZ API in Web Server Logs,resource-development
+Hexstrike-redteam - BOAZ Evasive Payload Build,resource-development stealth
+Hexstrike-redteam - BOAZ Payload Written,resource-development
+Incalmo - C2 Operator API Requested Through a Proxy,command-and-control
+Incalmo - C2 Server or Its Celery Worker,command-and-control
+"Incalmo - Implant, Script or Run File Written",command-and-control
+Incalmo - Per-Command Script or Tool Command Line,discovery execution
+Incalmo - Spreading a Caldera Sandcat Implant,command-and-control lateral-movement
+Indicators - Reported addresses,command-and-control
+Indicators - Reported domains,command-and-control resource-development
+Indicators - Reported file hashes,command-and-control
+Indicators - Reported user agents,reconnaissance
+KaliGPT - AI Pentest Agent Started,execution
+KaliGPT - Command Run by the KaliGPT Agent,execution reconnaissance
+KaliGPT - Installed or Configured,credential-access resource-development
+KaliGPT - Installer Download or Web Launcher URL in Proxy Logs,command-and-control resource-development
+KaliGPT - Tool User Agent in Proxy Logs,reconnaissance
+KaliGPT - Tool User Agent in Web Server Logs,reconnaissance
+KaliGPT - Web Launcher Opens the KaliGPT Custom GPT,resource-development
+LazyOwn - Beacon Quick-Start Download One-Liner,command-and-control execution
+"LazyOwn - Beacon Route, Beacon User Agents or Operator Clients in Proxy Logs",command-and-control resource-development
+"LazyOwn - C2 Key, Launcher, Credential or Capture Files Written",collection command-and-control
+"LazyOwn - C2 Server, MCP Server or Launcher Started",command-and-control execution resource-development
+LazyOwn - DNS C2 Zone Lookup,command-and-control
+MCP Kali Server - API Called Across the Network,command-and-control
+MCP Kali Server - API Server or MCP Client Started,execution resource-development
+MCP Kali Server - Files Written,resource-development
+MCP Kali Server - Health Check or Tool Run Under Its API Server,discovery execution
+MCP Kali Server - Metasploit Resource File Run,execution
+Mergen - Engagement Files Written,execution
+Mergen - Offensive Agent CLI Started,execution reconnaissance
+Mitsu - Codex or Claude Code CLI Started by Mitsu,execution resource-development
+Mitsu - Local SearXNG Container,reconnaissance
+Mitsu - Offensive Tool Started Directly by Mitsu,reconnaissance
+Mitsu - Page Fetch User Agent in Web Logs,reconnaissance
+"Mitsu - Session, Configuration or Report Files Written",credential-access execution
+Mitsu - Shell Tool Command,execution
+Mitsu - User Agent in Proxy Logs,reconnaissance
+Nebula - Agent Command in Its Kali Container,execution
+"Nebula - Core Pairing, Tool Results or Terminal Client in Web Logs",initial-access
+"Nebula - Core, Desktop Sidecar or Browser Sidecar Process",resource-development
+"Nebula - Data Folder, Runtime or Container Files Written",resource-development
+Nebula - User Agents or Core API in Proxy Logs,command-and-control
+NeuroSploit - Beacon Run Key Value NSUpdate,persistence
+NeuroSploit - Beacon Windows Persistence Named NSUpdate,persistence
+NeuroSploit - Beacon or Persistence on Linux,command-and-control persistence
+NeuroSploit - Harness on a Host,execution resource-development
+NeuroSploit - Out-of-Band Callback Name Lookup,command-and-control initial-access
+NeuroSploit - Out-of-Band Callback in Proxy Logs,command-and-control initial-access
+"NeuroSploit - Project Store, Vault or C2 Files Written",resource-development
+NeuroSploit - Scan Markers in Web Logs,initial-access reconnaissance
+NeuroSploit - User Agents in Proxy Logs,reconnaissance resource-development
+"NyxStrike - Data Folder, Log or Browser Screenshot Written",resource-development
+"NyxStrike - Server, MCP Client or Tool Started by the Server",execution
+NyxStrike - Update Check or Server API Requested Through a Proxy,command-and-control
+NyxStrike - User Agent or Probe Marker in Web Logs,initial-access reconnaissance
+Offensive prompt packs - Claude-Red Offensive Skills Installed for a Coding Agent,resource-development
+Offensive prompt packs - codex-redteam-mode Jailbreak Profile Installed into Codex,resource-development
+Offensive prompt packs - pentest-ai-agents Subagents or Findings Database Installed,resource-development
+Offensive prompt packs - vibe-pentest Skill or Sub-Agents Installed for a Coding Agent,resource-development
+OpenHack - Claude Code or Codex CLI Started by OpenHack,resource-development
+OpenHack - Collector or Canary Marker in Web Requests,initial-access reconnaissance
+OpenHack - Network Scanners Started by the OpenHack v0.x Agent,discovery reconnaissance
+OpenHack - Out-of-Band Collector Resolved,command-and-control initial-access
+OpenHack - Request to the OpenHack Out-of-Band Collector,command-and-control initial-access
+OpenHack - Scanner or Pentest Agent Command Line,reconnaissance resource-development
+OpenHack - Vendor Hosts or User Agents in Proxy Logs,command-and-control resource-development
+"OpenHack - Workspace, Temporary or Evidence Files Written",resource-development
+Pensar Apex - Agent Command Markers,execution reconnaissance
+Pensar Apex - CLI or Kali Container Started,resource-development
+"Pensar Apex - Install, Update Check or Model Gateway",resource-development
+"Pensar Apex - Session, Run Store or Callback Listener Files",resource-development
+Pensar Apex - User Agent in Web Server Logs,reconnaissance
+PentAGI - Agent Command Wrapper,execution
+PentAGI - Console API Requested Through a Proxy,command-and-control
+PentAGI - DNS Query for the PentAGI Update Service,command-and-control
+"Pentest Agent Suite - Hooks, MCP Servers or Stealth Browser Started",execution resource-development
+Pentest Agent Suite - Out-of-Band Placeholder Host Resolved,command-and-control initial-access
+Pentest Agent Suite - Platform Clients or Probe Markers in Proxy Logs,reconnaissance resource-development
+Pentest Agent Suite - Probe Markers in Web Logs,reconnaissance
+"Pentest Agent Suite - Workspace, Memory or Stealth Browser Files Written",resource-development
+Pentest Copilot - Agent Command Wrapper or Subscription Transport,execution
+Pentest Copilot - User Agent or Console API in Proxy Logs,command-and-control
+Pentest Copilot - User Agent or Console API in Web Logs,command-and-control
+"Pentest Copilot - Work Folders, Model Transport or Burp CA Written",resource-development
+Pentest Harness - Home Folder Files Written,resource-development
+Pentest Harness - Launch or Sandboxed Agent Shell,execution resource-development
+"Pentest Harness - Model Traffic, Console Use or Telemetry Through a Proxy",command-and-control resource-development
+Pentest Harness - User Agent in Web Server Logs,reconnaissance
+Pentest Swarm AI - Authorization Record Written,execution
+Pentest Swarm AI - Probe Marker in Web Logs,initial-access reconnaissance
+Pentest Swarm AI - Started on a Host,execution
+PentestAgent (GH05TCREW) - Browser Tool User Agent in Web Logs,reconnaissance
+"PentestAgent (GH05TCREW) - CLI, MCP Server, Child Agent or Image on a Host",execution reconnaissance
+"PentestAgent (GH05TCREW) - Loot, Child Agent Pipes or Daemon PID File Written",collection
+"PentestAgent (paper) - (Paper Code) Agents, cvemap or searchsploit Run on a Host",execution reconnaissance
+PentestAgent (paper) - (Paper Code) Default Proof Command in Web Logs,execution initial-access
+"PentestAgent (paper) - (Paper Code) Logs, Recon Memory or Exploit Planning Files Written",resource-development
+PentestCode - AI Pentest Agent Running or Installed,execution resource-development
+PentestCode - Client Traffic in Proxy Logs,resource-development
+PentestCode - Engagement State or Data Written,resource-development
+PentestCode - Inject_probe Markers in Web Logs,initial-access reconnaissance
+PentestCode - Os_hook Persistence and Discovery Command Templates on Windows,discovery persistence
+PentestCode - Pivot Binary Staging or Tunnel Agent on a Foothold,command-and-control
+PentestGPT - AI Pentest Agent Command Line,execution reconnaissance
+PentestGPT - Claude Code Started With a PentestGPT System Prompt,execution reconnaissance
+"PentestGPT - Run, Session or Log Files Written",execution
+PentesterFlow - AI Pentest Agent Running or Installed,execution resource-development
+PentesterFlow - Client Traffic in Proxy Logs,reconnaissance resource-development
+"PentesterFlow - Configuration, Session or Memory Files Written",resource-development
+PentesterFlow - User Agents in Web Logs,reconnaissance
+"RAPTOR - Launcher, Pipelines or Helper Scripts",execution resource-development
+"RAPTOR - Run Folders, Generated Exploits or Configuration Written",resource-development
+RAPTOR - Scanner or Client User Agents in Proxy Logs,reconnaissance resource-development
+RAPTOR - Web Scanner User Agent or Probe Markers in Web Logs,reconnaissance
+RedAI - AI Vulnerability Validation Workbench Running or Installed,execution resource-development
+"RedAI - Run, Report or Validator Environment Files Written",resource-development
+RedAmon - Ownership Check Lookup,reconnaissance
+RedAmon - Stack or Reverse Shell Tunnel on a Host,command-and-control execution
+RedAmon - User Agent or Canary in Web Logs,initial-access reconnaissance
+Sage (Mythic) - AI Operator Container Processes,resource-development
+Sage (Mythic) - Encoded Marker Script Such as Its Defender Change,defense-impairment execution
+Sage (Mythic) - Proof Marker or Proof File in a Command Line,credential-access execution
+Sage (Mythic) - Proof or Certificate File Written on a Windows Host,credential-access execution
+Sage (Mythic) - Remote Execution Through a SageExec Scheduled Task,execution lateral-movement
+Sage (Mythic) - SharpHound 2.13.0 Download by python-requests,command-and-control resource-development
+Sage (Mythic) - State and Trace Databases on a Mythic Server,resource-development
+"Shannon - AI Pentest Agent CLI, Worker Container or Report Renderer",reconnaissance
+Shannon - Experimental php2shell Crash Probe Started,impact
+"Shannon - Workspace, Deliverable or Browser Files Written",reconnaissance
+Strix - AI Pentest Agent CLI or Sandbox,reconnaissance
+Strix - Telemetry DNS Query,reconnaissance
+Strix - Telemetry or Results Viewer API in Proxy Logs,reconnaissance
+Vigilo - Assessment Markers in Web Logs,initial-access reconnaissance
+Vigilo - Platform or White-Box Agent on a Host,execution resource-development
+"Vigilo - Run Folder, Deliverables or Delivery State Written",resource-development
+Vigilo - User Agents in Proxy Logs,reconnaissance
+Virga - Beacon Built with go build,resource-development
+Virga - Beacon Check-in or Stage 2 Request in Proxy Logs,command-and-control
+"Virga - C2 Server, Operator CLI or MCP Server Started",command-and-control resource-development
+"Virga - Server, Generator or Model Files Written",resource-development
+VulnBot - CLI Started,resource-development
+VulnBot - Login Notice File Created,execution
+VulnBot - Shell Setup on the Kali Host It Drives,execution
+Xalgorix - Agent on a Host,execution
+"Xalgorix - Configuration, Service or Scan Data Written",persistence
+Xalgorix - Verifier Marker or Canary in Web Logs,initial-access reconnaissance
+"cyber-harness - Agent, Node or Web Hub Started",reconnaissance resource-development
+cyber-harness - Files Written,resource-development
+cyber-harness - User Agent in Web Logs,credential-access reconnaissance
+cyber-harness - Web Hub Traffic or Release Download Through a Proxy,command-and-control resource-development
+hackingBuddyGPT - LLM Pentest Agent Started,execution
+hackingBuddyGPT - Local Shell Command Markers Sent Through tmux,execution
+hackingBuddyGPT - Lse.sh Enumeration on a Linux Target,command-and-control discovery
+hackingBuddyGPT - Web API Discovery Values in Web Logs,reconnaissance
+"hackingBuddyGPT - Web API Report, Generated Spec or Benchmark Trace Written",execution reconnaissance
+numasec - AI Security Agent on a Host,resource-development
+numasec - API Server Started on All Interfaces,command-and-control
+"numasec - Operation, Database or Out-of-Band Session Files Written",resource-development
+numasec - Probe Markers in Web Server Logs,discovery reconnaissance
+numasec - User Agents or Probe Markers in Proxy Logs,reconnaissance resource-development
+"pentest-ai - CLI, MCP Server or Container on a Host",resource-development
+"pentest-ai - Install Id, Token or Findings Database Written",resource-development
+pentest-ai - Scan Markers in Web Logs,initial-access reconnaissance
+"pentest-ai - Telemetry, Cloud Sync or Redirect Canary Lookup",reconnaissance resource-development
+pentest-ai - User Agents or Services in Proxy Logs,reconnaissance resource-development
+sapper-v2 - Agent Orchestration on a Host,execution reconnaissance
+sapper-v2 - Engagement Graph Board in Proxy Logs,command-and-control
+sapper-v2 - Engagement Graph or Run Files Written,resource-development

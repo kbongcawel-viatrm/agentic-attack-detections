@@ -1,0 +1,3 @@
+# AutoRedTeam Samba usermap_script Payload Run on a Target
+# Sigma id e1f605f3-27b5-561c-93f6-b38e294f97c9, pipeline ecs
+process.command_line:(*\>\ \/tmp\/art_out* OR *\>\ \/tmp\/art_read*)

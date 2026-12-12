@@ -1,0 +1,9 @@
+`decoys_signin` `decoys_window`
+| eval key=lower(coalesce('properties.userPrincipalName', userPrincipalName)),
+    ip=coalesce('properties.ipAddress', ipAddress, callerIpAddress),
+    result=coalesce('properties.status.errorCode', 'status.errorCode', resultType)." ".coalesce('properties.status.failureReason', 'status.failureReason', resultDescription, ""),
+    app=coalesce('properties.appDisplayName', appDisplayName), ua=coalesce('properties.userAgent', userAgent)
+| `decoys_match(entra_user)`
+| stats count as attempts min(_time) as first_seen max(_time) as last_seen values(result) as results values(app) as apps
+    values(ua) as user_agents by key ip decoy_id chain_id
+| rename key as user

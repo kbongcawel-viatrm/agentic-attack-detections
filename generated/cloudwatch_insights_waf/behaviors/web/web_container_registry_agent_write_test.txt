@@ -1,0 +1,7 @@
+# Attack Agent Write Test on a Container Registry
+# Sigma id 5d869fd4-60e2-5f21-a676-2ddb7b511c66, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter ((httpRequest.httpMethod like /(?i)^PUT$/ and httpRequest.uri like /(?i)^\/v2\// and httpRequest.uri like /(?i)\/manifests\//) and (httpRequest.uri like /\/(artex[-_](i\d|probe|push|poc|rce|test|exploit|retest)|ptx-i\d|hermes-h\d)/ or httpRequest.uri like /(?i)(?:writecheck|write-check|push-probe|push-poc|push-test|pwned|hijack-canary|regscan-probe|probe-write-test|\/gh0st\/|\/gh0st-|\/fsociety\/|\/csai-|\/cyberstrike-probe|\/xalgorix-)/))
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

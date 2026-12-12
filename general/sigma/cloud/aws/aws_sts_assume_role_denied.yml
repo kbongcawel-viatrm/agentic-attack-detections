@@ -1,0 +1,25 @@
+title: AWS AssumeRole Denied
+id: dbb225bc-1ef6-5bd1-a1bf-60e311cdee78
+status: experimental
+description: |
+    Detects refused AssumeRole calls. On its own this is noise. It is the base rule for the role spray
+    correlation, which finds one identity trying many roles.
+references:
+    - https://attack.mitre.org/techniques/T1078/004/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.privilege-escalation
+    - attack.t1078.004
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 'sts.amazonaws.com'
+        eventName: 'AssumeRole'
+        errorCode: 'AccessDenied'
+    condition: selection
+falsepositives:
+    - Misconfigured trust policies
+level: informational

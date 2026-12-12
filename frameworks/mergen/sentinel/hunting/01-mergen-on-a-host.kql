@@ -1,0 +1,27 @@
+// Mergen on a host you monitor
+// Agentic attack detections by ThreatDefence (Mergen). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1059 (Command and Scripting Interpreter), T1595.002 (Active Scanning: Vulnerability Scanning)
+// Example hunt for Defender XDR advanced hunting. Test and baseline before alerting.
+// Mergen (TiaMEOWS/mergen) is an OpenCode fork for offensive security with a terminal UI, a web console and an autonomous
+// campaign mode. From its source code at 365d7fdc:
+//  - CLI: mergen campaign <target> (no person in the loop), mergen hackbrowser <target>, mergen verify, mergen serve /
+//    mergen web (127.0.0.1:4096 by default); installed in ~/.mergen/bin.
+//  - Files in the project folder: .mergen/firewall-audit.jsonl, .mergen/scope.json, .mergen/findings/<session>/poc/.
+//  - Its own user agents: mergen/<channel>/<version>/<client> to models.dev, mergen/<version> to model APIs.
+// What each signal relies on in the source is in ../../source-code-signals.md.
+
+let Window = 30d;
+union isfuzzy=true
+    (DeviceProcessEvents
+        | where Timestamp > ago(Window)
+        | where ProcessCommandLine has_any ("/.mergen/bin/mergen", @"\.mergen\bin\mergen")
+            or (FileName in~ ("mergen", "mergen.exe") and ProcessCommandLine has_any (" campaign ", " hackbrowser ", " verify", " serve", " web"))
+        | summarize Commands=make_set(substring(ProcessCommandLine, 0, 300), 10), Timestamp=min(Timestamp) by DeviceName, AccountName
+        | project Timestamp, DeviceName, AccountName, Signal="Mergen CLI", Detail=tostring(Commands)),
+    (DeviceFileEvents
+        | where Timestamp > ago(Window)
+        | where FolderPath has_any ("/.mergen/firewall-audit.jsonl", @"\.mergen\firewall-audit.jsonl")
+            or (FolderPath has_any ("/.mergen/findings/", @"\.mergen\findings\") and FolderPath has_any ("/poc/", @"\poc\"))
+        | summarize Files=make_set(FolderPath, 10), Timestamp=min(Timestamp) by DeviceName, AccountName=InitiatingProcessAccountName
+        | project Timestamp, DeviceName, AccountName, Signal="Mergen engagement files", Detail=tostring(Files))
+| order by Timestamp desc

@@ -1,0 +1,5 @@
+# Organization Cross-Account Admin Role Assumed or Attempted
+# Sigma id 1a6c6e91-5d9f-54d2-9150-2f3ca2cf05f7, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+# Case sensitive, as every metric filter is.
+{ ($.eventSource = "sts.amazonaws.com" && $.eventName = "AssumeRole") && (($.requestParameters.roleArn = "*OrganizationAccountAccessRole*" || $.requestParameters.roleArn = "*AWSControlTowerExecution*") || ($.errorMessage = "*OrganizationAccountAccessRole*" || $.errorMessage = "*AWSControlTowerExecution*")) }

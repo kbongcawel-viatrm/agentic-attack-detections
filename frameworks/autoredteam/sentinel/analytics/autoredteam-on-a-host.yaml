@@ -1,0 +1,30 @@
+id: d9fd5917-cb82-5cf9-bdff-1387e425d010
+name: AutoRedTeam exploit tooling or Samba payload on a host
+description: |
+  A host ran AutoRedTeam's tools container or exploit scripts (docker exec autoredteam-assessment-tools,
+  /opt/art/exploits/), or a host ran the command its Samba usermap exploit injects, which writes to /tmp/art_out or
+  /tmp/art_read. AutoRedTeam is an LLM-assisted red team platform whose autonomous agent picks and runs exploits.
+  On the operator host, check who ran it and against which targets; on a target, treat it as a compromise.
+  Agentic attack detections by ThreatDefence: https://github.com/ThreatDefence/agentic-attack-detections
+severity: High
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes: []
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Execution
+  - InitialAccess
+relevantTechniques:
+  - T1059
+  - T1190
+query: |
+  DeviceProcessEvents
+  | where ProcessCommandLine has_any ("autoredteam-assessment-tools", "/opt/art/exploits/", "/tmp/dvwa_art_cookies.txt",
+      "/tmp/pma_art_cookies.txt", "> /tmp/art_out", "> /tmp/art_read")
+  | extend Role=iff(ProcessCommandLine has_any ("> /tmp/art_out", "> /tmp/art_read"), "target", "operator")
+  | summarize Events=count(), FirstSeen=min(TimeGenerated), Commands=make_set(substring(ProcessCommandLine, 0, 300), 10) by DeviceName, AccountName, Role
+version: 1.0.0
+kind: Scheduled

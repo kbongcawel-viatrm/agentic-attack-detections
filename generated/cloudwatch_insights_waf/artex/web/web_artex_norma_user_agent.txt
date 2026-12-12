@@ -1,0 +1,7 @@
+# ARTEX Norma WebFetch Code-Default User Agent in Web Logs
+# Sigma id 351508db-04ef-4ce9-bbc4-0034eac43ddb, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter @message like /(?i)"name":\s*"(?i:user\-agent)",\s*"value":\s*"norma\/0\.4"/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

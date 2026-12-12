@@ -1,3 +1,3 @@
 # ARTEX Agentic Attack Framework User Agent in Web Logs
 # Sigma id 9a3d3644-79ed-503c-8927-5a788028bc32, pipeline ecs
-user_agent.original:(*artex\-readonly\/* OR *artex\-pentest\/* OR *artex\-audit\/* OR *artex\-verify\/* OR *artex\-spawn\/* OR *ARTEX\-worker\/* OR *artex\-enrich\/* OR *artex\-i21861\-canary* OR *artex\-agent* OR *artex\-judge\-* OR *ARTeX\-authorized\-pentest* OR *Mozilla\/5.0\ ARTeX* OR *Mozilla\/5.0\ \(ARTEX\)* OR *ArtExVerify\/* OR *ArtEx\/1.0* OR *scopeweaver* OR *spa\-api\-recon*)
+user_agent.original:(*artex\-readonly\/* OR *artex\-pentest\/* OR *artex\-audit\/* OR *artex\-verify\/* OR *artex\-spawn\/* OR *ARTEX\-worker\/* OR *artex\-enrich\/* OR *artex\-i21861\-canary* OR *artex\-canary\-* OR *artex\-agent* OR *artex\-judge\-* OR *artex\-auth\-pentest* OR *ARTeX\-authorized\-pentest* OR *Mozilla\/5.0\ ARTeX* OR *Mozilla\/5.0\ \(ARTEX\)* OR *ArtExVerify\/* OR *ArtEx\/1.0* OR *scopeweaver* OR *spa\-api\-recon*)

@@ -1,0 +1,40 @@
+title: EC2 User Data, Console Output or Password Read With a Key or Instance Role
+id: 80460392-724a-5cfd-978d-5305bda07fe3
+status: experimental
+description: |
+    Detects reads of instance user data, console output, console screenshots and Windows administrator
+    password data by a long-lived IAM user access key or by instance-role credentials. User data and
+    boot output often hold passwords and keys. People normally look at these in the console through SSO
+    or federated roles, which this rule does not match. Seen in a real intrusion: stolen identities read
+    the user data and console output of many instances, and fetched an encrypted Windows password.
+references:
+    - https://attack.mitre.org/techniques/T1552/005/
+    - https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.credential-access
+    - attack.t1552.005
+    - attack.t1552.001
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_user_data:
+        eventSource: 'ec2.amazonaws.com'
+        eventName: 'DescribeInstanceAttribute'
+        requestParameters.attribute: 'userData'
+    selection_console:
+        eventSource: 'ec2.amazonaws.com'
+        eventName:
+            - 'GetConsoleOutput'
+            - 'GetConsoleScreenshot'
+            - 'GetPasswordData'
+    caller_access_key:
+        userIdentity.type: 'IAMUser'
+    caller_instance_role:
+        userIdentity.principalId|re: ':i-[0-9a-f]{8,17}$'
+    condition: 1 of selection_* and 1 of caller_*
+falsepositives:
+    - Configuration management or inventory tools that run as IAM users. Allowlist them by user name
+level: medium

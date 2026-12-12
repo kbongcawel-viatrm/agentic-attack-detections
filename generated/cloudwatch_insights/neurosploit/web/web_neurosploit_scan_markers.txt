@@ -1,0 +1,8 @@
+# NeuroSploit Scan Markers in Web Logs
+# Sigma id 40eb9798-d25b-5238-9307-dcefb97a4d8a, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter (cs_user_agent like /(?i)(?:^NeuroSploit\/|NeuroSploit-WebShell\/)/ or cs_uri_stem like /(?i)(?:nrsplt_baseline_404_check_9x7|NEUROSPLOITsub)/ or cs_uri_query like /(?i)(?:NEUROSPLOITns|neurosploit\.example|oob\.invalid)/)
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

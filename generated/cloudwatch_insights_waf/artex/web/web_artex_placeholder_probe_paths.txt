@@ -1,0 +1,7 @@
+# ARTEX Placeholder Probe Paths
+# Sigma id a3f72892-cf08-5127-acdd-8734b1e8a83b, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter httpRequest.uri like /(?i)(?:zzz-nonexistent|zzz_nonexistent|Notexist-xyz)/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,48 @@
+title: S3 Bucket Access Control Loosened
+id: 6159bc79-5a17-523e-8970-90d8c4c6c883
+status: experimental
+description: |
+    Detects bucket ACL, bucket policy, public access block, ownership and website changes made with a
+    long- lived IAM user key or with instance-role credentials, and public grants and public access
+    block removals by anyone. Seen in a real intrusion: a stolen instance role tried to replace the ACL
+    and policy of a bucket.
+references:
+    - https://attack.mitre.org/techniques/T1530/
+    - https://attack.mitre.org/techniques/T1098/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.collection
+    - attack.t1530
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 's3.amazonaws.com'
+        eventName:
+            - 'PutBucketAcl'
+            - 'PutBucketPolicy'
+            - 'DeleteBucketPolicy'
+            - 'PutBucketPublicAccessBlock'
+            - 'DeleteBucketPublicAccessBlock'
+            - 'PutAccountPublicAccessBlock'
+            - 'DeleteAccountPublicAccessBlock'
+            - 'PutBucketOwnershipControls'
+            - 'PutBucketWebsite'
+    caller_access_key:
+        userIdentity.type: 'IAMUser'
+    caller_instance_role:
+        userIdentity.principalId|re: ':i-[0-9a-f]{8,17}$'
+    public_grant:
+        - requestParameters.x-amz-acl:
+              - 'public-read'
+              - 'public-read-write'
+              - 'authenticated-read'
+        - eventName:
+              - 'DeleteBucketPublicAccessBlock'
+              - 'DeleteAccountPublicAccessBlock'
+    condition: selection and (1 of caller_* or public_grant)
+falsepositives:
+    - Website deploys that set public-read on purpose. Allowlist the deploy identity and bucket together
+level: medium

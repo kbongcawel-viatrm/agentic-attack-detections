@@ -7,8 +7,10 @@ references:
     - https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting
     - https://cloud.google.com/blog/topics/threat-intelligence/artex-and-friends-enter-agentic-offensive-frameworks
     - https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/
+    - https://huggingface.co/datasets/r3nzsec/air-ds-2026-001-artex-mizan-chain
 author: ThreatDefence
 date: 2026-11-20
+modified: 2026-12-09
 tags:
     - attack.execution
     - attack.t1059
@@ -20,6 +22,12 @@ detection:
             - 'artex-probe-'
             - '\\ProgramData\\artx5v\\'
             - 'zzartx0000.php'
+            # AIR-DS-2026-001: the same marker written with an underscore through SQL injection, and the agent's
+            # working folders and ADCS proof files on Windows hosts
+            - 'artex_probe_'
+            - '\\Temp\\artx\\'
+            - '\\Temp\\artex_stage\\'
+            - 'artex_esc1_marker'
     condition: selection
 falsepositives:
     - Authorized penetration tests that use ARTEX

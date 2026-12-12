@@ -1,0 +1,11 @@
+SET unmapped_fields = "nullify";
+FROM logs-azure.signinlogs-*
+| WHERE event.ingested >= NOW() - 15 minutes
+| EVAL decoy_key = TO_LOWER(azure.signinlogs.properties.app_id)
+| LOOKUP JOIN decoy-assets ON decoy_key
+| WHERE decoy_kind == "entra_app"
+| EVAL code = TO_STRING(azure.signinlogs.result_type),
+    result = CONCAT(code, " ", COALESCE(azure.signinlogs.result_description, ""))
+| STATS attempts = COUNT(*), succeeded = COUNT(*) WHERE code == "0", first_seen = MIN(@timestamp), last_seen = MAX(@timestamp),
+    results = VALUES(result), resources = VALUES(azure.signinlogs.properties.resource_display_name)
+    BY service_principal = decoy_name, azure.signinlogs.properties.app_id, source.ip, decoy.id = decoy_id, decoy.chain_id = chain_id

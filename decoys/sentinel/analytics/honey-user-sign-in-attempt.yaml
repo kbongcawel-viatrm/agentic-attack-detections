@@ -1,0 +1,49 @@
+id: f1e6235f-4fa6-55e6-8342-db1039aff4fd
+name: Sign-in attempt on a honey user
+description: |
+  Someone tried to sign in as a honey user planted by decoys/decoy.py. The account is disabled and nothing uses it, so
+  an attempt means its name was taken from the directory or from a honey document. The Results column holds the
+  sign-in result codes. Find what else the source address did, and who opened the honey document.
+  Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes: []
+queryFrequency: 15m
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+  - InitialAccess
+relevantTechniques:
+  - T1110
+  - T1078.004
+  - T1552.001
+query: |
+  let Decoys = _GetWatchlist('DECOY_ASSETS')
+      | extend Kind = tostring(column_ifexists("Kind", "")), DecoyId = tostring(column_ifexists("DecoyId", "")),
+          ChainId = tostring(column_ifexists("ChainId", "")), PlantedOn = todatetime(column_ifexists("PlantedOn", ""))
+      | where Kind == "entra_user"
+      | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn;
+  union isfuzzy=true SigninLogs, AADNonInteractiveUserSignInLogs
+  | where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run
+  | extend Key = tolower(UserPrincipalName)
+  | join kind=inner Decoys on Key
+  | summarize Attempts=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
+      Results=make_set(strcat(ResultType, " ", ResultDescription), 10), Apps=make_set(AppDisplayName, 10),
+      UserAgents=make_set(UserAgent, 5) by UserPrincipalName, IPAddress, DecoyId, ChainId
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: UserPrincipalName
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: IPAddress
+customDetails:
+  DecoyId: DecoyId
+  ChainId: ChainId
+version: 1.1.0
+kind: Scheduled

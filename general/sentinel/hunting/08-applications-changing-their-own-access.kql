@@ -4,6 +4,8 @@
 // Example hunt for Microsoft Sentinel and Defender XDR advanced hunting. Test and baseline before alerting.
 // Storm-0940's agents added credentials to applications and one application assigned itself Global Administrator.
 // Check every row against a change record. Automation accounts will appear here, so build a list of the ones you expect.
+// Reported by: Microsoft (https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/), whose hunt of November 25, 2026 keeps an identity that changes an application's
+// credentials and assigns a role within one hour.
 
 // Example: credential additions and role or permission grants made by an application, not a person
 AuditLogs

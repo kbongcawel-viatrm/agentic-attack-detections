@@ -1,0 +1,35 @@
+title: SNS Topic or Subscription Created With a Key or Instance Role
+id: 5ad5ce43-c65e-550f-a6bb-c8963f4f0585
+status: experimental
+description: |
+    Detects SNS CreateTopic, Subscribe and SetTopicAttributes made with a long-lived IAM user key or
+    with instance-role credentials. A subscription to an outside email or HTTPS endpoint is a quiet way
+    to get data or alerts out of the account. Seen in a real intrusion: a stolen key created a topic in
+    another region and subscribed an outside email address.
+references:
+    - https://attack.mitre.org/techniques/T1537/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.exfiltration
+    - attack.t1537
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 'sns.amazonaws.com'
+        eventName:
+            - 'CreateTopic'
+            - 'Subscribe'
+            - 'SetTopicAttributes'
+    caller_access_key:
+        userIdentity.type: 'IAMUser'
+    caller_instance_role:
+        userIdentity.principalId|re: ':i-[0-9a-f]{8,17}$'
+    filter_cloudformation:
+        sourceIPAddress: 'cloudformation.amazonaws.com'
+    condition: selection and 1 of caller_* and not filter_cloudformation
+falsepositives:
+    - Applications that create topics per tenant or per job. Allowlist by role
+level: medium

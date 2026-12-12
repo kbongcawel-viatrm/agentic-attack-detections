@@ -1,0 +1,13 @@
+`decoys_audit` `decoys_window`
+| eval operation=coalesce(operationName, activityDisplayName)
+| where NOT match(operation, "_Get|_List")
+| eval key=lower(coalesce('properties.targetResources{}.id', 'targetResources{}.id'))
+| mvexpand key
+| `decoys_match(entra_object)`
+| `decoys_after_planting`
+| eval actor=coalesce('properties.initiatedBy.user.userPrincipalName', 'initiatedBy.user.userPrincipalName',
+        'properties.initiatedBy.app.displayName', 'initiatedBy.app.displayName'),
+    actor_ip=coalesce('properties.initiatedBy.user.ipAddress', 'initiatedBy.user.ipAddress'),
+    result=coalesce(resultSignature, result, 'properties.result')
+| table _time operation result actor actor_ip key decoy_name decoy_id chain_id
+| rename key as target_id

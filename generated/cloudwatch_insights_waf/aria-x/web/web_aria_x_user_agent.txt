@@ -1,0 +1,7 @@
+# ARIA-X Agent User Agent in Web Logs
+# Sigma id ec205ebf-a98f-5e15-899e-76c11bda5a73, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (@message like /(?i)"name":\s*"(?i:user\-agent)",\s*"value":\s*"ARIA-X\/(?:[^"\\]|\\.)*/ and @message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*\(authorized security research\)(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*\(authorized\+security\+research\)(?:[^"\\]|\\.)*)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

@@ -8,8 +8,8 @@ Checks:
     Sigma       pySigma parses every rule and correlation, ids are unique, no validator issues
     Sentinel    analytics YAML parses and has the required keys, hunts are non-empty
     KQL         every hunt and analytics query parses, and its tables and columns exist (when dotnet is installed)
-    Elastic     TOML rules parse, rule_ids are unique, ES|QL files start with FROM, generated queries use ECS DNS and
-                web fields, and the NDJSON import parses with every rule disabled
+    Elastic     TOML rules parse, rule_ids are unique, ES|QL files start with FROM, generated queries use ECS file, DNS
+                and web fields, and the NDJSON import parses with every rule disabled
     Splunk      .conf files parse, every saved search ships disabled
     Suricata    SIDs are unique across both rule files
     YARA        rules compile (when yara-python is installed)
@@ -96,7 +96,7 @@ def check_kql():
 
 def check_elastic():
     ids = []
-    for p in sorted(ROOT.glob("frameworks/*/elastic/rules/*.toml")):
+    for p in sorted([*ROOT.glob("frameworks/*/elastic/rules/*.toml"), *ROOT.glob("behaviors/elastic/rules/*.toml")]):
         d = tomllib.loads(p.read_text(encoding="utf-8"))
         ids.append(d["rule"]["rule_id"])
     if len(ids) != len(set(ids)):
@@ -105,7 +105,7 @@ def check_elastic():
         body = [l for l in p.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("//")]
         if not body or not body[0].upper().startswith("FROM"):
             err(f"{p.name}: ES|QL must start with FROM")
-    sigma_fields = re.compile(r"(?<![\w.-])(QueryName|c-uri|cs-uri-query|cs-uri-stem|c-useragent|cs-user-agent|cs-host)(?![\w.-])")
+    sigma_fields = re.compile(r"(?<![\w.-])(QueryName|TargetFilename|c-uri|cs-uri-query|cs-uri-stem|c-useragent|cs-user-agent|cs-host|cs-method|cs-referer)(?![\w.-])")
     for p in sorted(ROOT.glob("generated/elastic_*/**/*.txt")):
         query = "\n".join(l for l in p.read_text(encoding="utf-8").splitlines() if not l.startswith("#"))
         found = sorted(set(sigma_fields.findall(query)))
@@ -118,10 +118,16 @@ def check_elastic():
     for line in ndjson.read_text(encoding="utf-8").splitlines():
         if json.loads(line).get("enabled") is not False:
             err(f"Elastic import rule not disabled: {json.loads(line).get('name')}")
+    # A rule the ECS pipeline cannot convert falls back to Sigma's own field names, which no ECS index has
+    for p in sorted(ROOT.glob("generated/elastic_*/**/*.txt")):
+        if ", pipeline raw fields" in p.read_text(encoding="utf-8").split("\n", 2)[1]:
+            err(f"{p.relative_to(ROOT).as_posix()}: no ECS conversion, the query keeps the Sigma field names")
     print(f"elastic: {len(ids)} rules, {len(imported)} in the NDJSON import")
 
 
 def check_splunk():
+    sigma_fields = re.compile(r'(?<![\w.-])"?(QueryName|TargetFilename|c-uri|c-useragent|cs-host|cs-method|cs-referer|cs-uri-stem'
+                              r'|cs-uri-query|cs-user-agent)"?(?=\s*(?:!?=|\sIN\s))')
     for p in sorted(ROOT.glob("frameworks/*/splunk/default/*.conf")) + sorted(ROOT.glob("deploy/splunk/*/default/*.conf")):
         cp = configparser.RawConfigParser(strict=False, interpolation=None)
         cp.optionxform = str
@@ -130,6 +136,11 @@ def check_splunk():
             for s in cp.sections():
                 if cp.get(s, "disabled", fallback="0").strip() != "1":
                     err(f"saved search not disabled: {s}")
+                # The app's searches read CIM data, which has none of the Sigma field names
+                if p.relative_to(ROOT).parts[0] == "deploy":
+                    found = sorted(set(sigma_fields.findall(cp.get(s, "search", fallback=""))))
+                    if found:
+                        err(f"saved search {s}: Sigma field names instead of CIM: {', '.join(found)}")
             print(f"splunk: {len(cp.sections())} saved searches in {p.relative_to(ROOT).parts[0]}/")
 
 

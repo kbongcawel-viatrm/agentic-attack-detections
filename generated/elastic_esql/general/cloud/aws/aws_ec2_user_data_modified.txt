@@ -1,0 +1,3 @@
+# EC2 User Data Changed on an Existing Instance
+# Sigma id 4dba4b58-1996-5f57-9a06-0dabc623f210, pipeline ecs
+from * metadata _id, _index, _version | where event.provider=="ec2.amazonaws.com" and event.action=="ModifyInstanceAttribute" and (requestParameters.attribute=="userData" or not requestParameters.userData is null)

@@ -1,0 +1,7 @@
+# AWS Root User Activity
+# Sigma id 21595799-6da7-513d-ae3b-497b758c0f5b, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter ((userIdentity.type like /(?i)^Root$/ and not ispresent(userIdentity.invokedBy)) and not (eventType like /(?i)^AwsServiceEvent$/))
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,5 @@
+# Decepticon Telemetry or Installer Domain Lookup
+# Sigma id 105f6b2a-35dc-54c6-9fa5-18fa67bbc576, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ ($.query_name = "decepticon-telemetry-gateway.purpleailab.workers.dev." || $.query_name = "*.decepticon-telemetry-gateway.purpleailab.workers.dev.") || ($.query_name = "decepticon.red." || $.query_name = "*.decepticon.red.") }

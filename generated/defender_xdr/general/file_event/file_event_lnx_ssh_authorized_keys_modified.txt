@@ -1,0 +1,4 @@
+# SSH authorized_keys Written on Linux
+# Sigma id 95b118d7-360d-5ce1-9394-bbaa0c14044a, pipeline microsoft_xdr
+DeviceFileEvents
+| where FolderPath endswith "/.ssh/authorized_keys" or FolderPath endswith "/.ssh/authorized_keys2"

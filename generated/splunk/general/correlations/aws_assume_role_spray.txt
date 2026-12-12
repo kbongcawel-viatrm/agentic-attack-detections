@@ -1,0 +1,8 @@
+# AWS Role Assumption Spray
+# Sigma id eea622ad-6bed-5415-b775-a5bdec142410, pipeline splunk_windows
+eventSource="sts.amazonaws.com" eventName="AssumeRole" errorCode="AccessDenied"
+
+| bin _time span=10m
+| stats dc(errorMessage) as value_count by _time userIdentity.arn
+
+| search value_count >= 3

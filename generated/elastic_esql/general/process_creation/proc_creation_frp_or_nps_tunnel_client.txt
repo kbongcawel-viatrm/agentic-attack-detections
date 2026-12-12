@@ -1,0 +1,3 @@
+# FRP or NPS Reverse Tunnel Client Started
+# Sigma id a76ebfb4-bdf2-53c9-93db-461dccb234dc, pipeline ecs
+from * metadata _id, _index, _version | where ends_with(process.executable, "/frpc") or ends_with(process.executable, "\\frpc.exe") or process.command_line like "*frpc.toml*" or process.command_line like "*frpc.ini*" or process.command_line like "*frpc.yaml*" or process.command_line like "*frpc.yml*" or process.command_line like "*frpc.json*" or process.command_line like "*-server=*" and process.command_line like "*-vkey=*" or (ends_with(process.executable, "/npc") or ends_with(process.executable, "\\npc.exe")) and (process.command_line like "*-server=*" or process.command_line like "*-config=*" or process.command_line like "* install*")

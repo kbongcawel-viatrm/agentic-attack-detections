@@ -1,0 +1,32 @@
+// AutoRedTeam on a host you monitor, and its Samba payload on a target
+// Agentic attack detections by ThreatDefence (AutoRedTeam). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1059.004 (Command and Scripting Interpreter: Unix Shell), T1610 (Deploy Container), T1190 (Exploit Public-Facing Application)
+// Example hunt for Defender XDR advanced hunting. Test and baseline before alerting.
+// AutoRedTeam (Mustafa-Caliskan/AutoRedTeam) is an LLM-assisted red team platform with a deterministic exploit engine and
+// an autonomous agent. From its source code at 262bc8df:
+//  - Operator host: every tool command runs as docker exec autoredteam-assessment-tools <command>; exploit scripts run as
+//    python3 /opt/art/exploits/<name>.py inside that container; curl cookie jars /tmp/dvwa_art_cookies.txt and
+//    /tmp/pma_art_cookies.txt; smbclient reads results back into /tmp/art_readback.
+//  - Consoles: python assessment_ui.py (127.0.0.1:7870) and python chat_ui.py (127.0.0.1:7860), loopback only.
+//  - Targets: its Samba usermap exploit makes smbd run nohup <command> > /tmp/art_out (or /tmp/art_read) 2>&1.
+// What each signal relies on in the source is in ../../source-code-signals.md.
+
+let Window = 30d;
+union isfuzzy=true
+    (DeviceProcessEvents
+        | where Timestamp > ago(Window)
+        | where ProcessCommandLine has_any ("autoredteam-assessment-tools", "/opt/art/exploits/", "/opt/art/wordlists/",
+            "/tmp/dvwa_art_cookies.txt", "/tmp/pma_art_cookies.txt", "/tmp/art_readback")
+        | summarize Commands=make_set(substring(ProcessCommandLine, 0, 300), 10), Timestamp=min(Timestamp) by DeviceName, AccountName
+        | project Timestamp, DeviceName, AccountName, Signal="AutoRedTeam tools container or exploit script", Detail=tostring(Commands)),
+    (DeviceProcessEvents
+        | where Timestamp > ago(Window)
+        | where ProcessCommandLine has_any ("> /tmp/art_out", "> /tmp/art_read")
+        | summarize Commands=make_set(substring(ProcessCommandLine, 0, 300), 10), Timestamp=min(Timestamp) by DeviceName, AccountName
+        | project Timestamp, DeviceName, AccountName, Signal="AutoRedTeam Samba usermap payload ran on this host", Detail=tostring(Commands)),
+    (DeviceFileEvents
+        | where Timestamp > ago(Window)
+        | where FolderPath in ("/tmp/art_out", "/tmp/art_read") or (FileName startswith "autoredteam_rapor_" and FileName endswith ".pdf")
+        | summarize Files=make_set(FolderPath, 10), Timestamp=min(Timestamp) by DeviceName, AccountName=InitiatingProcessAccountName
+        | project Timestamp, DeviceName, AccountName, Signal="AutoRedTeam output file or report", Detail=tostring(Files))
+| order by Timestamp desc

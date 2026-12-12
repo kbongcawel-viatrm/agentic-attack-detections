@@ -1,0 +1,5 @@
+# ARTEX User Agent in AWS CloudTrail
+# Sigma id ea96b8da-687c-502e-b65b-938836e55638, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+# Case sensitive, as every metric filter is.
+{ $.userAgent = "*artex-readonly/*" || $.userAgent = "*artex-pentest/*" || $.userAgent = "*artex-audit/*" || $.userAgent = "*artex-verify/*" || $.userAgent = "*artex-spawn/*" || $.userAgent = "*ARTEX-worker/*" || $.userAgent = "*artex-enrich/*" || $.userAgent = "*artex-i21861-canary*" || $.userAgent = "*artex-canary-*" || $.userAgent = "*artex-agent*" || $.userAgent = "*artex-judge-*" || $.userAgent = "*artex-auth-pentest*" || $.userAgent = "*ARTeX-authorized-pentest*" || $.userAgent = "*Mozilla/5.0 ARTeX*" || $.userAgent = "*Mozilla/5.0 (ARTEX)*" || $.userAgent = "*ArtExVerify/*" || $.userAgent = "*ArtEx/1.0*" || $.userAgent = "*scopeweaver*" || $.userAgent = "*spa-api-recon*" }

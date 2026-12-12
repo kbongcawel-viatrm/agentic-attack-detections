@@ -1,0 +1,5 @@
+# SSM Parameter Store Harvest With an IAM User Key
+# Sigma id 74804ef7-a8b6-54e0-8f63-42309515f8d9, pipeline ecs
+from * metadata _id, _index, _version | where event.provider=="ssm.amazonaws.com" and (event.action in ("GetParameter", "GetParameters", "GetParametersByPath")) and requestParameters.withDecryption==true and userIdentity.type=="IAMUser"
+| eval timebucket=date_trunc(1hours, @timestamp) | stats event_count=count() by timebucket, aws.cloudtrail.user_identity.arn
+| where event_count >= 5

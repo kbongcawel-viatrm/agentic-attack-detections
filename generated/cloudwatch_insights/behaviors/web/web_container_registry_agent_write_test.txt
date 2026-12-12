@@ -1,0 +1,8 @@
+# Attack Agent Write Test on a Container Registry
+# Sigma id 5d869fd4-60e2-5f21-a676-2ddb7b511c66, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter ((cs_method like /(?i)^PUT$/ and cs_uri_stem like /(?i)^\/v2\// and cs_uri_stem like /(?i)\/manifests\//) and (cs_uri_stem like /\/(artex[-_](i\d|probe|push|poc|rce|test|exploit|retest)|ptx-i\d|hermes-h\d)/ or cs_uri_stem like /(?i)(?:writecheck|write-check|push-probe|push-poc|push-test|pwned|hijack-canary|regscan-probe|probe-write-test|\/gh0st\/|\/gh0st-|\/fsociety\/|\/csai-|\/cyberstrike-probe|\/xalgorix-)/))
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

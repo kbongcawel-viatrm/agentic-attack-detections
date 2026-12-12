@@ -1,0 +1,7 @@
+# DNS Query for Reported ARTEX Infrastructure
+# Sigma id 7229e832-84df-55f9-b5bc-3d9591d5abbb, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+filter (query_name like /(?i)(?:^nginxmysql\.com\.?$|^sqlserver-sqlite\.com\.?$|^www\.ddduuuppp\.com\.?$)/ or (query_name like /(?i)(?:^artex\.lol\.?$|^artex\.tokena2b\.top\.?$|^artex\.ok7777\.eu\.cc\.?$|^artex\.noog2infra\.site\.?$)/ or query_name like /(?i)(?:\.artex\.lol\.?$|\.artex\.tokena2b\.top\.?$|\.artex\.ok7777\.eu\.cc\.?$|\.artex\.noog2infra\.site\.?$)/))
+| display @timestamp, @logStream, query_name, query_type, rcode, srcaddr, srcids.instance, vpc_id, @message
+| sort @timestamp desc
+| limit 1000

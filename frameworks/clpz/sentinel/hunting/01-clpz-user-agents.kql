@@ -1,0 +1,26 @@
+// CLPZ kit user agents in web and proxy logs
+// Agentic attack detections by ThreatDefence (CLPZ). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1595.002 (Active Scanning: Vulnerability Scanning), T1190 (Exploit Public-Facing Application)
+// Example hunt for Microsoft Sentinel. Test and baseline before alerting.
+// From the telemetry of one intrusion against a Brazilian government agency (late 2026):
+//  - It names its tools in its user agents: CLPZ-PROF/1.0 (profiling), CLPZ-ESC2/1.0 (escalation), CLPZ-IDOR/1.0
+//    (IDOR testing), clpz-diag/1 (diagnostics), clpz-limpeza/1.0 (cleanup), clpz-estado/1.0 (state), and a
+//    target-named CLPZ-<target>-WEB/2.0 whose exact string is withheld because it carries the victim's name.
+//  - It also sends the bare word "medicao" (Portuguese for measurement) and python-requests; both are too common
+//    to hunt on alone, but worth counting next to other signs from the same address.
+//  - clpzcode, the public agent behind CLPZ, fetches pages with Claude-User (claude-code/99.0.0;
+//    +https://github.com/clpzbug/clpzcode) (src/utils/http.ts:57 at commit 5721e23).
+// A CLPZ user agent on a service means the kit is working it; pull everything the source address did that day.
+
+let Window = 30d;
+union isfuzzy=true
+    (W3CIISLog | where TimeGenerated > ago(Window)
+        | extend UA = replace_string(csUserAgent, "+", " ")
+        | where UA startswith "CLPZ-" or UA startswith "clpz-" or UA contains "github.com/clpzbug/clpzcode"
+        | summarize Requests=count(), UserAgents=make_set(UA, 10), Paths=dcount(csUriStem), Samples=make_set(csUriStem, 10), Timestamp=min(TimeGenerated) by Src=cIP, Target=csHost
+        | project Timestamp, Source="W3CIISLog", Src, Target, Signal="CLPZ user agent", Detail=strcat(Requests, " requests, ", tostring(UserAgents), ", paths ", tostring(Samples))),
+    (CommonSecurityLog | where TimeGenerated > ago(Window)
+        | where RequestClientApplication startswith "CLPZ-" or RequestClientApplication startswith "clpz-" or RequestClientApplication contains "github.com/clpzbug/clpzcode"
+        | summarize Requests=count(), UserAgents=make_set(RequestClientApplication, 10), Timestamp=min(TimeGenerated) by Src=SourceIP, Target=DestinationHostName
+        | project Timestamp, Source="CommonSecurityLog", Src, Target, Signal="CLPZ user agent", Detail=strcat(Requests, " requests, ", tostring(UserAgents)))
+| order by Timestamp desc

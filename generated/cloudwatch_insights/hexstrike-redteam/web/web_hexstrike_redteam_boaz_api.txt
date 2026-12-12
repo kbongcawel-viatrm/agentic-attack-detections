@@ -1,0 +1,8 @@
+# Hexstrike-redteam BOAZ API in Web Server Logs
+# Sigma id 3914c63a-0a6b-50b4-ad2b-7cc6348b4375, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter cs_uri_stem like /(?i)(?:^\/api\/boaz\/generate-payload|^\/api\/boaz\/list-loaders|^\/api\/boaz\/list-encoders|^\/api\/boaz\/analyze-binary|^\/api\/boaz\/validate-options)/
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

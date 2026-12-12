@@ -1,0 +1,4 @@
+# PHP File Executed From an Uploads Folder
+# Sigma id b35adb1f-942d-5f58-9285-b6e6338ba7bd, pipeline splunk_windows
+"sc-status"=200
+| regex cs-uri-stem="(?i)/uploads/.*\\.(?:php[0-9]?|phtml|phar)$"

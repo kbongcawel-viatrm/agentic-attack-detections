@@ -1,0 +1,23 @@
+# Signals CyberStrikeAI leaves behind that the detections rely on.
+# Each string must appear in CyberStrikeAI's own rules (checked by tools/check_signals.py)
+# and, where upstream is true, still be present in the upstream source
+# (checked weekly by tools/check_upstream.py). Set upstream: false for a signal
+# that is generated at runtime rather than written in the source.
+upstream:
+  # The original AIPentest/CyberStrikeAI (first published as Ed1s0nZ/CyberStrikeAI)
+  # is gone; the rules were built from the Sycun mirror, which is what we track.
+  repo: https://github.com/Sycun/CyberStrikeAI
+signals:
+  - string: "CyberStrikeAI-WebShell/"
+    note: webshell manager user agent
+  - string: "OSPROBE_"
+    note: webshell OS probe marker
+  - string: "CSB1"
+    note: TCP implant beacon magic
+  - string: "X-Implant-Token"
+    note: implant check-in header
+  - string: "CyberStrikeAI/"
+    note: implant and console user agent prefix
+  - string: "CN=CyberStrikeAI"
+    upstream: false
+    note: console self-signed certificate, generated at runtime

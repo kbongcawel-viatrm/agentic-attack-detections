@@ -1,0 +1,8 @@
+# Instance Profile Attached or Swapped With a Key or Instance Role
+# Sigma id 192f9a85-97ff-546b-9af6-1e1c9b50e59f, pipeline splunk_windows
+
+| rex field=requestParameters.iamInstanceProfile.name "(?<nameMatch>.)"
+| eval nameCondition=if(isnotnull(nameMatch), "true", "false")
+| rex field=userIdentity.principalId "(?<principalIdMatch>:i-[0-9a-f]{8,17}$)"
+| eval principalIdCondition=if(isnotnull(principalIdMatch), "true", "false")
+| search (eventSource="ec2.amazonaws.com" eventName IN ("AssociateIamInstanceProfile", "ReplaceIamInstanceProfileAssociation")) OR (eventSource="ec2.amazonaws.com" eventName="RunInstances" nameCondition="true") OR (eventSource="iam.amazonaws.com" eventName IN ("CreateInstanceProfile", "AddRoleToInstanceProfile")) userIdentity.type="IAMUser" OR principalIdCondition="true"

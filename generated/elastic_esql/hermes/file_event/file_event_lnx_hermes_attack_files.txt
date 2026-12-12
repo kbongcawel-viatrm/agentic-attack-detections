@@ -1,3 +1,3 @@
 # Hermes Agent Jailbreak, Loot or Carbonato Files Written
 # Sigma id 1d3de3d1-0bc8-5bbf-9c8f-77bd3c9da12a, pipeline ecs
-from * metadata _id, _index, _version | where TargetFilename like "*/.hermes/loot/*" or TargetFilename like "*/.hermes/skills/security/godmode/*" or ends_with(TargetFilename, "/.hermes/prefill.json") or starts_with(TargetFilename, "/opt/gh0st/") or TargetFilename in ("/usr/local/bin/.docker-network-monitor", "/usr/sbin/systemd-logind")
+from * metadata _id, _index, _version | where file.path like "*/.hermes/loot/*" or file.path like "*/.hermes/skills/security/godmode/*" or ends_with(file.path, "/.hermes/prefill.json") or starts_with(file.path, "/opt/gh0st/") or file.path in ("/usr/local/bin/.docker-network-monitor", "/usr/sbin/systemd-logind")

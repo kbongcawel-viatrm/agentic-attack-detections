@@ -1,0 +1,30 @@
+// One client sweeping many paths in a minute
+// Agentic attack detections by ThreatDefence (general intrusion behavior). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1595.003 (Active Scanning: Wordlist Scanning), T1595.002 (Active Scanning: Vulnerability Scanning)
+// Example hunt for Microsoft Sentinel. Test and baseline before alerting.
+// Reported by: Microsoft (https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/).
+// Whatever maps a site, an agent or a wordlist tool, asks for paths far faster than a person and gets a client error for most of them. One
+// client address that asks one site for 100 or more different paths in a minute, 50 or more of them answered with a
+// 4xx status, is the threshold Microsoft published for its ARTEX cases. It reads IIS, App Service and Application
+// Gateway logs. The same numbers fit any content discovery tool (ffuf, gobuster, dirsearch), a vulnerability scanner
+// and a broken crawler: the user agents are in the result for that reason.
+// Behind a CDN or a reverse proxy the client address is the proxy's. Use the forwarded address column of your logs.
+
+let MinPaths = 100;
+let MinClientErrors = 50;
+let Requests = union isfuzzy=true
+    (W3CIISLog | where TimeGenerated > ago(14d)
+        | project TimeGenerated, Source = "IIS", Client = cIP, Site = coalesce(csHost, sSiteName), Path = csUriStem, Status = tostring(scStatus), UserAgent = csUserAgent),
+    (AppServiceHTTPLogs | where TimeGenerated > ago(14d)
+        | project TimeGenerated, Source = "App Service", Client = CIp, Site = CsHost, Path = CsUriStem, Status = tostring(ScStatus), UserAgent),
+    (AGWAccessLogs | where TimeGenerated > ago(14d)
+        | project TimeGenerated, Source = "Application Gateway", Client = ClientIp, Site = Host, Path = RequestUri, Status = tostring(HttpStatus), UserAgent);
+Requests
+| where isnotempty(Client)
+| summarize Requests = count(), Paths = dcount(Path), ClientErrors = countif(Status startswith "4"), Sample = make_set(Path, 10), UserAgents = make_set(UserAgent, 5)
+    by Source, Client, Site, Minute = bin(TimeGenerated, 1m)
+| where Paths >= MinPaths and ClientErrors >= MinClientErrors
+| summarize Minutes = count(), MaxPathsInAMinute = max(Paths), MaxClientErrorsInAMinute = max(ClientErrors), Requests = sum(Requests),
+    FirstSeen = min(Minute), LastSeen = max(Minute), UserAgents = make_set(UserAgents, 5), Sample = make_set(Sample, 10)
+    by Source, Client, Site
+| order by MaxPathsInAMinute desc

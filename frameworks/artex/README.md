@@ -9,10 +9,25 @@ Maintained by [ThreatDefence](https://threatdefence.com). The full advisory, wit
 
 | | |
 |---|---|
-| Actors | Storm-0940, Storm-3358, VAPOR PANDA, an unattributed actor targeting South Korean finance, and financially motivated operators |
+| Actors | Storm-0940, Storm-3358, VAPOR PANDA, an unattributed actor targeting South Korean finance, and financially motivated operators. Microsoft's report of November 25, 2026 adds Onyx Sleet, Pearl Sleet, Crystal Typhoon and Salt Typhoon as actors that have added ARTEX to their tooling, without naming victims |
 | Targets | Microsoft 365 and Entra ID, Okta, AWS, Azure, web applications, Active Directory |
 | Platforms | Sigma, Microsoft Sentinel and Defender XDR, Splunk, Elastic, Zeek, Suricata, YARA, osquery, STIX 2.1 |
 | Status | Experimental. Tested for syntax, conversion and against a synthetic pcap. Baseline every rule on your own data before alerting |
+
+## Microsoft's report of November 25, 2026
+
+Microsoft's [second ARTEX report](https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/) names more actors (the table above), says ThreatBook (微步在线) claimed ownership of ARTEX in November 2026 and sells access to "ARTEX Pro" next to CyberStrikeAI Enterprise Edition, and publishes six hunts with thresholds. Where each one lives here:
+
+| Microsoft's hunt | Threshold it gives | Here |
+|---|---|---|
+| Web server processes running bursts of shell commands | 10 different command lines in 5 minutes | [General hunt 12](../../general/sentinel/hunting/12-web-and-database-services-starting-shells-and-download-tools.kql) (5 in 10 minutes) and the Sigma rules for a web service starting a shell |
+| Script files written to web folders by web or database server processes | Any write by a database process, or 3 files in 10 minutes | [General hunt 13](../../general/sentinel/hunting/13-scripts-written-into-web-directories.kql), and [general hunt 20](../../general/sentinel/hunting/20-short-lived-web-shells-with-numbered-names.kql) for the "short-lived web shells with incrementing names" the report describes |
+| Commands that read several kinds of credential and secret files | 3 kinds in 10 minutes | [General hunt 19](../../general/sentinel/hunting/19-commands-reading-several-kinds-of-secret-files.kql) |
+| Service principal sign-ins for several applications from one IP address | 3 applications in an hour, with failures and a success | [General hunt 07](../../general/sentinel/hunting/07-service-principal-secret-failures-then-success.kql) |
+| Machine-speed web request bursts and default ARTEX user agents | 100 different paths and 50 client errors in a minute | [General hunt 21](../../general/sentinel/hunting/21-one-client-sweeping-many-paths-in-a-minute.kql). The user agents (`artex-enrich/*`, `norma/*`) are in [hunt 23](sentinel/hunting/23-norma-page-reads-and-the-enrichment-probe.kql), the user agent Sigma rules and the indicators |
+| Application credential changes and role assignments by the same identity | Both within an hour | [General hunt 08](../../general/sentinel/hunting/08-applications-changing-their-own-access.kql) and the analytics rule for a service principal assigning itself a role |
+
+The report's own summary is speed: "an AI agent went from searching GitHub for client secrets to taking data from Azure Key Vault in five minutes." The rule for [three ATT&CK tactics on one entity in 15 minutes](../../behaviors/sentinel/analytics/three-attack-tactics-on-one-entity-in-15-minutes.yaml) is built on that. Microsoft Defender Antivirus reports ARTEX activity as `Behavior:Win64/ArtexAI`.
 
 ## AntiFox (added in 2.6.0)
 

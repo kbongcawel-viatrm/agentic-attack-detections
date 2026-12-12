@@ -1,0 +1,760 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "title": "Decoy rules",
+    "description": "Analytics rules (10) and hunting queries (1) that match the DECOY_ASSETS watchlist filled by decoys/decoy.py. Built by decoys/build.py from https://github.com/ThreatDefence/agentic-attack-detections"
+  },
+  "parameters": {
+    "workspace": {
+      "type": "string",
+      "metadata": {
+        "description": "Name of the Log Analytics workspace with Microsoft Sentinel on. It must be in the resource group you deploy to."
+      }
+    },
+    "enableRules": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "Start the analytics rules enabled. On by default: a touch on a decoy needs no baseline."
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspace'))]",
+      "name": "910c2f16-0424-5fff-9207-0b58183e62e6",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Sign-in as a honey application",
+        "description": "A service principal sign-in used a honey application planted by decoys/decoy.py. Its client secret exists only in\nthe honey documents, and the application has no permissions, so a success means someone read a document and used\nwhat was in it. A failure means someone has the client ID and is guessing. Find what else the source address did.\nAgentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+        "severity": "High",
+        "enabled": "[parameters('enableRules')]",
+        "query": "let Decoys = _GetWatchlist('DECOY_ASSETS')\n    | extend Kind = tostring(column_ifexists(\"Kind\", \"\")), DecoyId = tostring(column_ifexists(\"DecoyId\", \"\")),\n        ChainId = tostring(column_ifexists(\"ChainId\", \"\")), PlantedOn = todatetime(column_ifexists(\"PlantedOn\", \"\"))\n    | where Kind == \"entra_app\"\n    | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn;\nAADServicePrincipalSignInLogs\n| where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run\n| extend Key = tolower(AppId)\n| join kind=inner Decoys on Key\n| summarize Attempts=count(), Succeeded=countif(ResultType == \"0\"), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),\n    Results=make_set(strcat(ResultType, \" \", ResultDescription), 10), Resources=make_set(ResourceDisplayName, 10)\n    by ServicePrincipalName, AppId, IPAddress, DecoyId, ChainId",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT5H",
+        "tactics": [
+          "InitialAccess",
+          "CredentialAccess"
+        ],
+        "techniques": [
+          "T1078",
+          "T1552"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "IPAddress"
+              }
+            ]
+          }
+        ],
+        "customDetails": {
+          "DecoyId": "DecoyId",
+          "ChainId": "ChainId"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspace'))]",
+      "name": "77af3fdd-83af-5e8d-93ea-57c44a40b88e",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Use of a honey AWS access key",
+        "description": "A call to AWS was made with a honey access key planted by decoys/decoy.py. The key exists only in the honey documents\nand decoy files, and its user has a policy that denies everything, so every call fails except sts\nget-caller-identity, which key scanners use to test what they found. Any call means someone took the key from where\nit was left. The DecoyId names the key; if each decoy file got its own key, it also names the file that leaked.\nAgentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+        "severity": "High",
+        "enabled": "[parameters('enableRules')]",
+        "query": "let Decoys = _GetWatchlist('DECOY_ASSETS')\n    | extend Kind = tostring(column_ifexists(\"Kind\", \"\")), DecoyId = tostring(column_ifexists(\"DecoyId\", \"\")),\n        ChainId = tostring(column_ifexists(\"ChainId\", \"\")), PlantedOn = todatetime(column_ifexists(\"PlantedOn\", \"\"))\n    | where Kind == \"aws_access_key\"\n    | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn;\nAWSCloudTrail\n| where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run\n| where isnotempty(UserIdentityAccessKeyId)\n| extend Key = tolower(UserIdentityAccessKeyId)\n| join kind=inner Decoys on Key\n| summarize Calls=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),\n    Events=make_set(strcat(EventSource, \" \", EventName), 10), Errors=make_set(ErrorCode, 5), Regions=make_set(AWSRegion, 5),\n    UserAgents=make_set(UserAgent, 5)\n    by UserIdentityAccessKeyId, UserIdentityArn, RecipientAccountId, SourceIpAddress, DecoyId, ChainId",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT5H",
+        "tactics": [
+          "CredentialAccess",
+          "InitialAccess"
+        ],
+        "techniques": [
+          "T1078",
+          "T1552"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          },
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          }
+        ],
+        "customDetails": {
+          "DecoyId": "DecoyId",
+          "ChainId": "ChainId"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspace'))]",
+      "name": "3f3d9696-9133-54d0-9f3a-d7e1f4434c23",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Honey AWS user changed",
+        "description": "An IAM call changed a honey AWS user planted by decoys/decoy.py more than an hour after it was planted: a new access\nkey, a policy attached or removed, a group added, a login profile created, or the user deleted. Nobody has a reason\nto touch this user, and an intruder holding its key may try to lift the deny-all policy or mint a fresh key.\nAgentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+        "severity": "High",
+        "enabled": "[parameters('enableRules')]",
+        "query": "let Decoys = _GetWatchlist('DECOY_ASSETS')\n    | extend Kind = tostring(column_ifexists(\"Kind\", \"\")), DecoyId = tostring(column_ifexists(\"DecoyId\", \"\")),\n        ChainId = tostring(column_ifexists(\"ChainId\", \"\")), PlantedOn = todatetime(column_ifexists(\"PlantedOn\", \"\"))\n    | where Kind == \"aws_iam_user\"\n    | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn;\nAWSCloudTrail\n| where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run\n| where EventSource == \"iam.amazonaws.com\" and not(EventName startswith \"Get\" or EventName startswith \"List\")\n| extend Key = tolower(tostring(parse_json(RequestParameters).userName))\n| where isnotempty(Key)\n| join kind=inner Decoys on Key\n| where isnull(PlantedOn) or TimeGenerated > PlantedOn + 1h\n| project TimeGenerated, EventName, ErrorCode, TargetUser = Key, UserIdentityArn, SourceIpAddress, UserAgent,\n    RecipientAccountId, DecoyId, ChainId",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT5H",
+        "tactics": [
+          "Persistence",
+          "PrivilegeEscalation"
+        ],
+        "techniques": [
+          "T1098"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "customDetails": {
+          "DecoyId": "DecoyId",
+          "ChainId": "ChainId"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspace'))]",
+      "name": "a1601ac7-03e0-56cc-b17f-c64851feac80",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Canary secret read in a key vault",
+        "description": "Someone read, or tried to read, a canary secret that decoys/decoy.py wrote into one of your own key vaults. The\nvault is real and busy, but nothing you run asks for this secret by name: it was added for this alert. A read means\nsomeone listed the vault and pulled secrets that looked useful, which is what an intruder or an attacking agent does\nwith a stolen identity. Caller says which identity it was. Configuration loaders that read every secret in a vault\n(such as AddAzureKeyVault in .NET) also read it; exclude their identities here once you know them.\nAgentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+        "severity": "High",
+        "enabled": "[parameters('enableRules')]",
+        "query": "let Decoys = _GetWatchlist('DECOY_ASSETS')\n    | extend Kind = tostring(column_ifexists(\"Kind\", \"\")), DecoyId = tostring(column_ifexists(\"DecoyId\", \"\")),\n        ChainId = tostring(column_ifexists(\"ChainId\", \"\")), PlantedOn = todatetime(column_ifexists(\"PlantedOn\", \"\")),\n        PlantedBy = tostring(column_ifexists(\"PlantedBy\", \"\"))\n    | where Kind == \"azure_keyvault_secret\"\n    | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn, PlantedBy;\nunion isfuzzy=true\n    (AZKVAuditLogs\n    | where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run\n    | project TimeGenerated, Item = tolower(tostring(Id)), ResourceId = tolower(_ResourceId), OperationName, HttpStatusCode,\n        CallerIpAddress, ClientInfo, Caller = coalesce(tostring(Identity.claim.upn), tostring(Identity.claim.appid),\n        tostring(Identity.claim[\"http://schemas.microsoft.com/identity/claims/objectidentifier\"]))),\n    (AzureDiagnostics\n    | where ResourceProvider == \"MICROSOFT.KEYVAULT\" and Category == \"AuditEvent\"\n    | where ingestion_time() > ago(15m)\n    | project TimeGenerated, Item = tolower(tostring(column_ifexists(\"id_s\", \"\"))), ResourceId = tolower(ResourceId), OperationName,\n        HttpStatusCode = toint(column_ifexists(\"httpStatusCode_d\", real(null))),\n        CallerIpAddress = tostring(column_ifexists(\"CallerIPAddress\", \"\")), ClientInfo = tostring(column_ifexists(\"clientInfo_s\", \"\")),\n        Caller = coalesce(tostring(column_ifexists(\"identity_claim_upn_s\", \"\")), tostring(column_ifexists(\"identity_claim_appid_g\", \"\")),\n        tostring(column_ifexists(\"identity_claim_http_schemas_microsoft_com_identity_claims_objectidentifier_g\", \"\"))))\n| extend Key = extract(@\"^(https://[^/]+/secrets/[^/?]+)\", 1, Item)\n| where isnotempty(Key)\n| join kind=inner Decoys on Key\n| where not(Caller =~ PlantedBy and TimeGenerated < PlantedOn + 1h)  // the planting run writes the secret\n| extend Vault = extract(@\"https://([^.]+)\\.\", 1, Key), Secret = extract(@\"/secrets/([^/]+)$\", 1, Key)\n| summarize Requests=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Operations=make_set(OperationName, 10),\n    Statuses=make_set(HttpStatusCode, 5), Clients=make_set(ClientInfo, 5)\n    by Caller, CallerIpAddress, Vault, Secret, ResourceId, DecoyId, ChainId",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT5H",
+        "tactics": [
+          "CredentialAccess"
+        ],
+        "techniques": [
+          "T1552"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "Caller"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIpAddress"
+              }
+            ]
+          },
+          {
+            "entityType": "AzureResource",
+            "fieldMappings": [
+              {
+                "identifier": "ResourceId",
+                "columnName": "ResourceId"
+              }
+            ]
+          }
+        ],
+        "customDetails": {
+          "DecoyId": "DecoyId",
+          "ChainId": "ChainId"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspace'))]",
+      "name": "a36f44b0-d4f9-5d7d-939b-4bbd782041bd",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Honey user or application changed",
+        "description": "A honey user, application or service principal planted by decoys/decoy.py was changed more than an hour after it\nwas planted: enabled, given a new password or secret, given a role or permission, or deleted. Nobody has a reason\nto touch these objects, and an intruder who found the credentials may try to make them usable.\nAgentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+        "severity": "High",
+        "enabled": "[parameters('enableRules')]",
+        "query": "let Decoys = _GetWatchlist('DECOY_ASSETS')\n    | extend Kind = tostring(column_ifexists(\"Kind\", \"\")), DecoyId = tostring(column_ifexists(\"DecoyId\", \"\")),\n        ChainId = tostring(column_ifexists(\"ChainId\", \"\")), PlantedOn = todatetime(column_ifexists(\"PlantedOn\", \"\"))\n    | where Kind == \"entra_object\"\n    | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn;\nAuditLogs\n| where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run\n| where OperationName !contains \"_Get\" and OperationName !contains \"_List\"\n| mv-expand Target = TargetResources\n| extend Key = tolower(tostring(Target.id))\n| join kind=inner Decoys on Key\n| where isnull(PlantedOn) or TimeGenerated > PlantedOn + 1h\n| project TimeGenerated, OperationName, Result,\n    Actor=coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName)),\n    ActorIP=tostring(InitiatedBy.user.ipAddress), TargetName=tostring(Target.displayName),\n    TargetType=tostring(Target.type), DecoyId, ChainId",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT5H",
+        "tactics": [
+          "Persistence",
+          "PrivilegeEscalation"
+        ],
+        "techniques": [
+          "T1098"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "Actor"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "ActorIP"
+              }
+            ]
+          }
+        ],
+        "customDetails": {
+          "DecoyId": "DecoyId",
+          "ChainId": "ChainId"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspace'))]",
+      "name": "70470a31-8f48-5067-9c08-4ad715950f03",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Honey document opened, downloaded or copied",
+        "description": "A file whose name is a honey document planted by decoys/decoy.py was opened, previewed, downloaded, synced, copied,\nmoved or renamed in SharePoint or OneDrive. The upload is left out. Nothing legitimate reads this file, so treat the\naccount as compromised or misused, then watch for the honey user and honey application that the file names.\nAgentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+        "severity": "High",
+        "enabled": "[parameters('enableRules')]",
+        "query": "let Decoys = _GetWatchlist('DECOY_ASSETS')\n    | extend Kind = tostring(column_ifexists(\"Kind\", \"\")), DecoyId = tostring(column_ifexists(\"DecoyId\", \"\")),\n        ChainId = tostring(column_ifexists(\"ChainId\", \"\")), PlantedOn = todatetime(column_ifexists(\"PlantedOn\", \"\"))\n    | where Kind == \"m365_document\"\n    | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn;\nOfficeActivity\n| where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run\n| where OfficeWorkload in (\"SharePoint\", \"OneDrive\")\n| where Operation != \"FileUploaded\" and UserId !~ \"app@sharepoint\"\n| extend Key = tolower(SourceFileName)\n| join kind=inner Decoys on Key\n| summarize Events=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Operations=make_set(Operation, 10),\n    UserAgents=make_set(UserAgent, 5) by UserId, ClientIP, SourceFileName, Site_Url, DecoyId, ChainId",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT6H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT5H",
+        "tactics": [
+          "Collection",
+          "CredentialAccess"
+        ],
+        "techniques": [
+          "T1213",
+          "T1552"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserId"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "ClientIP"
+              }
+            ]
+          }
+        ],
+        "customDetails": {
+          "DecoyId": "DecoyId",
+          "ChainId": "ChainId"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspace'))]",
+      "name": "ce384769-da15-5306-9ccc-1a925428a97a",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Request to a decoy Key Vault",
+        "description": "A decoy Key Vault planted by decoys/decoy.py received a request for its contents: secrets, keys or certificates\nlisted or read, or a refused attempt. Nothing legitimate uses this vault. The honey application is the only identity with read access, and its\nsecret exists only in the honey documents, so a request as that application means someone took the secret from a\ndocument and followed it here. A request from any other identity means someone is browsing vaults they found.\nThe Secrets column lists which made-up secrets were read; treat their names as seen by the intruder.\nAgentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+        "severity": "High",
+        "enabled": "[parameters('enableRules')]",
+        "query": "let Decoys = _GetWatchlist('DECOY_ASSETS')\n    | extend Kind = tostring(column_ifexists(\"Kind\", \"\")), DecoyId = tostring(column_ifexists(\"DecoyId\", \"\")),\n        ChainId = tostring(column_ifexists(\"ChainId\", \"\")), PlantedOn = todatetime(column_ifexists(\"PlantedOn\", \"\")),\n        PlantedBy = tostring(column_ifexists(\"PlantedBy\", \"\"))\n    | where Kind == \"azure_keyvault\"\n    | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn, PlantedBy;\nunion isfuzzy=true\n    (AZKVAuditLogs\n    | where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run\n    | project TimeGenerated, Key = tolower(_ResourceId), OperationName, HttpStatusCode, CallerIpAddress, ClientInfo,\n        Item = tostring(Id), Caller = coalesce(tostring(Identity.claim.upn), tostring(Identity.claim.appid),\n        tostring(Identity.claim[\"http://schemas.microsoft.com/identity/claims/objectidentifier\"]))),\n    (AzureDiagnostics\n    | where ResourceProvider == \"MICROSOFT.KEYVAULT\" and Category == \"AuditEvent\"\n    | where ingestion_time() > ago(15m)\n    | project TimeGenerated, Key = tolower(ResourceId), OperationName,\n        HttpStatusCode = toint(column_ifexists(\"httpStatusCode_d\", real(null))),\n        CallerIpAddress = tostring(column_ifexists(\"CallerIPAddress\", \"\")), ClientInfo = tostring(column_ifexists(\"clientInfo_s\", \"\")),\n        Item = tostring(column_ifexists(\"id_s\", \"\")),\n        Caller = coalesce(tostring(column_ifexists(\"identity_claim_upn_s\", \"\")), tostring(column_ifexists(\"identity_claim_appid_g\", \"\")),\n        tostring(column_ifexists(\"identity_claim_http_schemas_microsoft_com_identity_claims_objectidentifier_g\", \"\"))))\n| join kind=inner Decoys on Key\n// Secret, key and certificate requests only. Vault* calls come from Azure itself (resource manager, Defender, policy)\n// and Authentication is the anonymous 401 challenge every client gets first.\n| where OperationName !startswith \"Vault\" and OperationName != \"Authentication\"\n| where not(Caller =~ PlantedBy and TimeGenerated < PlantedOn + 1h)  // the planting run writes the secrets\n| extend Secret = extract(@\"/secrets/([^/?]+)\", 1, Item), Vault = extract(@\"/vaults/([^/]+)$\", 1, Key), ResourceId = Key\n| summarize Requests=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Operations=make_set(OperationName, 10),\n    Secrets=make_set_if(Secret, isnotempty(Secret), 10), Statuses=make_set(HttpStatusCode, 5), Clients=make_set(ClientInfo, 5)\n    by Caller, CallerIpAddress, Vault, ResourceId, DecoyId, ChainId",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT5H",
+        "tactics": [
+          "Discovery",
+          "InitialAccess"
+        ],
+        "techniques": [
+          "T1078",
+          "T1580"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "Caller"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIpAddress"
+              }
+            ]
+          },
+          {
+            "entityType": "AzureResource",
+            "fieldMappings": [
+              {
+                "identifier": "ResourceId",
+                "columnName": "ResourceId"
+              }
+            ]
+          }
+        ],
+        "customDetails": {
+          "DecoyId": "DecoyId",
+          "ChainId": "ChainId"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspace'))]",
+      "name": "35176e79-6124-5875-bca1-026b13508ca8",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Login attempt on a decoy SQL server",
+        "description": "Someone tried to log in to a decoy Azure SQL server planted by decoys/decoy.py, or tried its bait login on any audited\nSQL server. Nothing legitimate connects to the decoy server, and the bait login exists only in the decoy Key Vault, the\nhoney documents and the decoy files, so a try with it means someone took a connection string and followed it. The\nbait login does not work, so these are failed logins; a successful one would mean someone has the server's admin\ncredentials. Logins and ClientIp say who tried and from where.\nAgentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+        "severity": "High",
+        "enabled": "[parameters('enableRules')]",
+        "query": "let Decoys = _GetWatchlist('DECOY_ASSETS')\n    | extend Kind = tostring(column_ifexists(\"Kind\", \"\")), DecoyId = tostring(column_ifexists(\"DecoyId\", \"\")),\n        ChainId = tostring(column_ifexists(\"ChainId\", \"\"))\n    | where Kind in (\"azure_sql\", \"sql_login\")\n    | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId;\nAzureDiagnostics\n| where Category == \"SQLSecurityAuditEvents\"\n| where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run\n| extend Action = tostring(column_ifexists(\"action_id_s\", \"\")), Login = tostring(column_ifexists(\"server_principal_name_s\", \"\")),\n    ClientIp = tostring(column_ifexists(\"client_ip_s\", \"\")), Application = tostring(column_ifexists(\"application_name_s\", \"\")),\n    Database = tostring(column_ifexists(\"database_name_s\", \"\")), Detail = tostring(column_ifexists(\"additional_information_s\", \"\"))\n| where Action in (\"DBAF\", \"DBAS\")  // database authentication failed or succeeded\n| extend ServerId = extract(@\"^(/subscriptions/[^/]+/resourcegroups/[^/]+/providers/microsoft\\.sql/servers/[^/]+)\", 1, tolower(ResourceId))\n| extend Keys = pack_array(ServerId, tolower(Login))\n| mv-expand Key = Keys to typeof(string)\n| join kind=inner Decoys on Key\n| extend Server = extract(@\"/servers/([^/]+)$\", 1, ServerId), Result = iff(Action == \"DBAS\", \"succeeded\", \"failed\"),\n    Error = extract(@\"<error_code>(\\d+)</error_code>\", 1, Detail)\n| summarize Attempts=dcount(strcat(TimeGenerated, ClientIp, Login, Database)), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),\n    Results=make_set(Result, 2), Logins=make_set(Login, 10), Databases=make_set(Database, 10), Applications=make_set(Application, 5),\n    Errors=make_set_if(Error, isnotempty(Error), 5)\n    by ClientIp, Server, ServerId, DecoyId, ChainId\n| extend Account = tostring(Logins[0])",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT5H",
+        "tactics": [
+          "CredentialAccess",
+          "InitialAccess"
+        ],
+        "techniques": [
+          "T1078",
+          "T1552"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "Name",
+                "columnName": "Account"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "ClientIp"
+              }
+            ]
+          },
+          {
+            "entityType": "AzureResource",
+            "fieldMappings": [
+              {
+                "identifier": "ResourceId",
+                "columnName": "ServerId"
+              }
+            ]
+          }
+        ],
+        "customDetails": {
+          "DecoyId": "DecoyId",
+          "ChainId": "ChainId"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspace'))]",
+      "name": "8b076a1b-63da-5ab4-b788-646ea6afa23d",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Request to a decoy storage account",
+        "description": "A decoy storage account planted by decoys/decoy.py received a blob request (a listing, a read, or a refused attempt), or\nsomeone listed its account keys or made a SAS for it. Nothing legitimate uses this account. Its key exists only in the\ndecoy Key Vault, the honey documents and the decoy files, and the honey application is the only identity with read\naccess. A request with the account key, or as the honey application, means someone followed a stolen secret here. A\nrequest as any other identity means someone is browsing storage they found. The Items column lists which decoy blobs\nwere touched.\nAgentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+        "severity": "High",
+        "enabled": "[parameters('enableRules')]",
+        "query": "let Decoys = _GetWatchlist('DECOY_ASSETS')\n    | extend Kind = tostring(column_ifexists(\"Kind\", \"\")), DecoyId = tostring(column_ifexists(\"DecoyId\", \"\")),\n        ChainId = tostring(column_ifexists(\"ChainId\", \"\")), PlantedOn = todatetime(column_ifexists(\"PlantedOn\", \"\")),\n        PlantedBy = tostring(column_ifexists(\"PlantedBy\", \"\"))\n    | where Kind == \"azure_storage\"\n    | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn, PlantedBy;\nunion isfuzzy=true\n    (StorageBlobLogs\n    | where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run\n    | extend Key = extract(@\"^(/subscriptions/[^/]+/resourcegroups/[^/]+/providers/microsoft\\.storage/storageaccounts/[^/]+)\", 1,\n        tolower(_ResourceId))\n    | project TimeGenerated, Key, OperationName, Status = tostring(StatusCode), Auth = AuthenticationType,\n        CallerIpAddress = coalesce(extract(@\"^(.+):\\d+$\", 1, CallerIpAddress), CallerIpAddress),\n        Caller = coalesce(RequesterUpn, RequesterAppId, RequesterObjectId, strcat(\"(\", AuthenticationType, \")\")),\n        Item = extract(@\"^/[^/]+/(.+)$\", 1, ObjectKey), UserAgent = UserAgentHeader),  // container/blob\n    (AzureActivity\n    | where ingestion_time() > ago(15m)\n    | where OperationNameValue has_any (\"STORAGEACCOUNTS/LISTKEYS\", \"STORAGEACCOUNTS/REGENERATEKEY\", \"STORAGEACCOUNTS/LISTACCOUNTSAS\",\n        \"STORAGEACCOUNTS/LISTSERVICESAS\")\n    | summarize arg_max(TimeGenerated, *) by CorrelationId\n    | project TimeGenerated, Key = tolower(_ResourceId), OperationName = OperationNameValue, Status = ActivityStatusValue,\n        Auth = \"Azure RBAC\", CallerIpAddress, Caller, Item = \"\", UserAgent = \"\")\n| join kind=inner Decoys on Key\n| where not(Caller =~ PlantedBy and TimeGenerated < PlantedOn + 1h)  // the planting run uploads the blobs and reads the key\n| extend Account = extract(@\"/storageaccounts/([^/]+)$\", 1, Key), ResourceId = Key\n| summarize Requests=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Operations=make_set(OperationName, 10),\n    Items=make_set_if(Item, isnotempty(Item), 10), Statuses=make_set(Status, 5), AuthTypes=make_set(Auth, 3),\n    Clients=make_set(UserAgent, 5)\n    by Caller, CallerIpAddress, Account, ResourceId, DecoyId, ChainId",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT5H",
+        "tactics": [
+          "Discovery",
+          "CredentialAccess",
+          "InitialAccess"
+        ],
+        "techniques": [
+          "T1078",
+          "T1552",
+          "T1580"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "Caller"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIpAddress"
+              }
+            ]
+          },
+          {
+            "entityType": "AzureResource",
+            "fieldMappings": [
+              {
+                "identifier": "ResourceId",
+                "columnName": "ResourceId"
+              }
+            ]
+          }
+        ],
+        "customDetails": {
+          "DecoyId": "DecoyId",
+          "ChainId": "ChainId"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2024-03-01",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspace'))]",
+      "name": "f1e6235f-4fa6-55e6-8342-db1039aff4fd",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Sign-in attempt on a honey user",
+        "description": "Someone tried to sign in as a honey user planted by decoys/decoy.py. The account is disabled and nothing uses it, so\nan attempt means its name was taken from the directory or from a honey document. The Results column holds the\nsign-in result codes. Find what else the source address did, and who opened the honey document.\nAgentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys",
+        "severity": "High",
+        "enabled": "[parameters('enableRules')]",
+        "query": "let Decoys = _GetWatchlist('DECOY_ASSETS')\n    | extend Kind = tostring(column_ifexists(\"Kind\", \"\")), DecoyId = tostring(column_ifexists(\"DecoyId\", \"\")),\n        ChainId = tostring(column_ifexists(\"ChainId\", \"\")), PlantedOn = todatetime(column_ifexists(\"PlantedOn\", \"\"))\n    | where Kind == \"entra_user\"\n    | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn;\nunion isfuzzy=true SigninLogs, AADNonInteractiveUserSignInLogs\n| where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run\n| extend Key = tolower(UserPrincipalName)\n| join kind=inner Decoys on Key\n| summarize Attempts=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),\n    Results=make_set(strcat(ResultType, \" \", ResultDescription), 10), Apps=make_set(AppDisplayName, 10),\n    UserAgents=make_set(UserAgent, 5) by UserPrincipalName, IPAddress, DecoyId, ChainId",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT5H",
+        "tactics": [
+          "CredentialAccess",
+          "InitialAccess"
+        ],
+        "techniques": [
+          "T1078",
+          "T1110",
+          "T1552"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserPrincipalName"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "IPAddress"
+              }
+            ]
+          }
+        ],
+        "customDetails": {
+          "DecoyId": "DecoyId",
+          "ChainId": "ChainId"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/savedSearches",
+      "apiVersion": "2020-08-01",
+      "name": "[concat(parameters('workspace'), '/8f5e3f62-f232-5322-91a5-0e4820efbf29')]",
+      "properties": {
+        "category": "Hunting Queries",
+        "displayName": "Microsoft Graph reads of honey users and applications (decoys)",
+        "query": "// Microsoft Graph reads of honey users and applications\n// Agentic attack detections by ThreatDefence (decoys). Source: https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys\n// ATT&CK: T1087.004 (Account Discovery: Cloud Account), T1526 (Cloud Service Discovery)\n// Example hunt for Microsoft Sentinel. It needs Microsoft Graph activity logs, which many tenants do not collect.\n// A sign-in attempt on a honey user raises an alert by itself. This hunt shows the step before it: who asked Microsoft\n// Graph for the honey objects by ID. Listing every user also returns them and does not show here, because the ID is\n// not in the request. Portal views by administrators show up too, so read the caller before judging.\n\nlet Ids = toscalar(_GetWatchlist('DECOY_ASSETS')\n    | extend Kind = tostring(column_ifexists(\"Kind\", \"\"))\n    | where Kind == \"entra_object\"\n    | summarize make_list(tolower(tostring(SearchKey))));\nMicrosoftGraphActivityLogs\n| where TimeGenerated > ago(14d)\n| where tolower(RequestUri) has_any (Ids)\n| summarize Requests=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Methods=make_set(RequestMethod, 5),\n    Uris=make_set(RequestUri, 10), UserAgents=make_set(UserAgent, 5) by UserId, ServicePrincipalId, AppId, IPAddress\n| order by FirstSeen asc",
+        "version": 2,
+        "tags": [
+          {
+            "name": "description",
+            "value": "Example hunt for Microsoft Sentinel. It needs Microsoft Graph activity logs, which many tenants do not collect. A sign-in attempt on a honey user raises an alert by itself. This hunt shows the step before it: who asked Microsoft Graph for the honey…"
+          },
+          {
+            "name": "tactics",
+            "value": "Discovery"
+          },
+          {
+            "name": "techniques",
+            "value": "T1087,T1526"
+          },
+          {
+            "name": "source",
+            "value": "https://github.com/ThreatDefence/agentic-attack-detections/blob/main/decoys/sentinel/hunting/01-reads-of-honey-users-and-applications.kql"
+          }
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "analyticsRules": {
+      "type": "int",
+      "value": 10
+    },
+    "huntingQueries": {
+      "type": "int",
+      "value": 1
+    }
+  }
+}

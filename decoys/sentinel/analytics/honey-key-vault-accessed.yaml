@@ -1,0 +1,72 @@
+id: ce384769-da15-5306-9ccc-1a925428a97a
+name: Request to a decoy Key Vault
+description: |
+  A decoy Key Vault planted by decoys/decoy.py received a request for its contents: secrets, keys or certificates
+  listed or read, or a refused attempt. Nothing legitimate uses this vault. The honey application is the only identity with read access, and its
+  secret exists only in the honey documents, so a request as that application means someone took the secret from a
+  document and followed it here. A request from any other identity means someone is browsing vaults they found.
+  The Secrets column lists which made-up secrets were read; treat their names as seen by the intruder.
+  Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureKeyVault
+    dataTypes: []
+queryFrequency: 15m
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Discovery
+  - InitialAccess
+relevantTechniques:
+  - T1580
+  - T1078.004
+query: |
+  let Decoys = _GetWatchlist('DECOY_ASSETS')
+      | extend Kind = tostring(column_ifexists("Kind", "")), DecoyId = tostring(column_ifexists("DecoyId", "")),
+          ChainId = tostring(column_ifexists("ChainId", "")), PlantedOn = todatetime(column_ifexists("PlantedOn", "")),
+          PlantedBy = tostring(column_ifexists("PlantedBy", ""))
+      | where Kind == "azure_keyvault"
+      | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn, PlantedBy;
+  union isfuzzy=true
+      (AZKVAuditLogs
+      | where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run
+      | project TimeGenerated, Key = tolower(_ResourceId), OperationName, HttpStatusCode, CallerIpAddress, ClientInfo,
+          Item = tostring(Id), Caller = coalesce(tostring(Identity.claim.upn), tostring(Identity.claim.appid),
+          tostring(Identity.claim["http://schemas.microsoft.com/identity/claims/objectidentifier"]))),
+      (AzureDiagnostics
+      | where ResourceProvider == "MICROSOFT.KEYVAULT" and Category == "AuditEvent"
+      | where ingestion_time() > ago(15m)
+      | project TimeGenerated, Key = tolower(ResourceId), OperationName,
+          HttpStatusCode = toint(column_ifexists("httpStatusCode_d", real(null))),
+          CallerIpAddress = tostring(column_ifexists("CallerIPAddress", "")), ClientInfo = tostring(column_ifexists("clientInfo_s", "")),
+          Item = tostring(column_ifexists("id_s", "")),
+          Caller = coalesce(tostring(column_ifexists("identity_claim_upn_s", "")), tostring(column_ifexists("identity_claim_appid_g", "")),
+          tostring(column_ifexists("identity_claim_http_schemas_microsoft_com_identity_claims_objectidentifier_g", ""))))
+  | join kind=inner Decoys on Key
+  // Secret, key and certificate requests only. Vault* calls come from Azure itself (resource manager, Defender, policy)
+  // and Authentication is the anonymous 401 challenge every client gets first.
+  | where OperationName !startswith "Vault" and OperationName != "Authentication"
+  | where not(Caller =~ PlantedBy and TimeGenerated < PlantedOn + 1h)  // the planting run writes the secrets
+  | extend Secret = extract(@"/secrets/([^/?]+)", 1, Item), Vault = extract(@"/vaults/([^/]+)$", 1, Key), ResourceId = Key
+  | summarize Requests=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Operations=make_set(OperationName, 10),
+      Secrets=make_set_if(Secret, isnotempty(Secret), 10), Statuses=make_set(HttpStatusCode, 5), Clients=make_set(ClientInfo, 5)
+      by Caller, CallerIpAddress, Vault, ResourceId, DecoyId, ChainId
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Caller
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: CallerIpAddress
+  - entityType: AzureResource
+    fieldMappings:
+      - identifier: ResourceId
+        columnName: ResourceId
+customDetails:
+  DecoyId: DecoyId
+  ChainId: ChainId
+version: 1.2.0
+kind: Scheduled

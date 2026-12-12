@@ -1,5 +1,5 @@
 {
- "description": "25 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "description": "24 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
  "domain": "enterprise-attack",
  "gradient": {
   "colors": [
@@ -55,13 +55,6 @@
    "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1071.004"
-  },
-  {
-   "comment": "Suricata: 3802030 TD Outbound connection to PentAGI worker port range 28000-29999",
-   "enabled": true,
-   "score": 1,
-   "showSubtechniques": true,
-   "techniqueID": "T1571"
   },
   {
    "comment": "Suricata: 3802001 TD PentAGI console self-signed certificate (PentAGI CA); Suricata: 3802002 TD PentAGI console certificate subject O=PentAGI",

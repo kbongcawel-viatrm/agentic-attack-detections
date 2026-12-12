@@ -1,0 +1,29 @@
+title: AutoRedTeam Samba usermap_script Payload Run on a Target
+id: e1f605f3-27b5-561c-93f6-b38e294f97c9
+status: experimental
+description: |
+    Detects the command AutoRedTeam's Samba exploit (CVE-2007-2447, usermap script) makes a vulnerable smbd run:
+    nohup <command> with its output redirected to /tmp/art_out or /tmp/art_read, which the tool then fetches back
+    over the tmp share with smbclient. The file names are fixed in the exploit script.
+references:
+    - https://github.com/Mustafa-Caliskan/AutoRedTeam/blob/262bc8df4b5f8dfa5e23bd5b4cef30d69823fb92/scripts/exploits/samba_usermap.py
+    - https://github.com/ThreatDefence/agentic-attack-detections
+author: ThreatDefence
+date: 2026-12-12
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - attack.execution
+    - attack.t1059.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        CommandLine|contains:
+            - '> /tmp/art_out'
+            - '> /tmp/art_read'
+    condition: selection
+falsepositives:
+    - Unlikely. Another script that writes to /tmp/art_out
+level: high

@@ -43,4 +43,5 @@ A row marked shared has its rules in [`behaviors/`](../../behaviors) (AI agent b
 | ARTEX agent shells, recording proxy, resolver fan-out, S3 archives | EDR, Defender TVM, CloudTrail | | N | | | | |
 | Console, update check and chat-ops alerts in proxy logs | Outbound proxy | | N | | | | |
 | Bracketed-paste bytes in shell input | Syslog, auditd, EDR | | N | | | | |
+| Global Edition output-language directive in model requests | AI gateway, TLS-inspecting proxy | | | | | | N, I |
 | Files on disk | Disk, container layers | | | | | | YARA, osquery |

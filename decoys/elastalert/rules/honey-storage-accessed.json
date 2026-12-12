@@ -1,0 +1,11 @@
+{
+  "_why": "Blob requests with the key or as any identity, and listing the account's keys or making a SAS in the activity log.",
+  "sources": ["resource", "activity"],
+  "where": [{"or": [
+    {"is": ["category", "StorageRead", "StorageWrite", "StorageDelete"]},
+    {"is": ["operation", "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION", "MICROSOFT.STORAGE/STORAGEACCOUNTS/REGENERATEKEY/ACTION",
+            "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTACCOUNTSAS/ACTION", "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTSERVICESAS/ACTION"]}]}],
+  "decoys": [{"kind": "azure_storage", "field": "resource_id", "below": true}],
+  "planter": "not_planter",
+  "query_key": "azure_ip"
+}

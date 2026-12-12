@@ -1,0 +1,7 @@
+# NyxStrike User Agent or Probe Marker in Web Logs
+# Sigma id d5a3cdd4-f7ef-5aac-9e9c-e5c4192c5c1f, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (@message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"NyxStrike\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"Security-HTTP-Framework\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"Security-BrowserAgent\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"commonhuman-core\/openapi-discover(?:[^"\\]|\\.)*)/ or httpRequest.args like /(?i)(?:xssTest123|StingXSS_|BreachSQL_|stingxss_redir_marker|stingxss_jsonp_probe|stingxss-crlf-detected)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

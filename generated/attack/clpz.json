@@ -1,0 +1,65 @@
+{
+ "description": "44 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "domain": "enterprise-attack",
+ "gradient": {
+  "colors": [
+   "#ffe9e9",
+   "#dc2626"
+  ],
+  "maxValue": 19,
+  "minValue": 0
+ },
+ "hideDisabled": false,
+ "legendItems": [],
+ "links": [
+  {
+   "label": "Rules",
+   "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+  }
+ ],
+ "name": "clpz",
+ "selectTechniquesAcrossTactics": true,
+ "showTacticsRow": true,
+ "techniques": [
+  {
+   "comment": "Suricata: 3813480 TD CLPZ reported address, CLPZ operators, Address in the campaign's DataCamp range seen probing the file-inclusion endpoint (outbound); Suricata: 3813482 TD CLPZ reported address, CLPZ operators, Earliest source of the campaign's authenticated fraud automation, active from mid-October 2026 (DataCamp/CDN77) (outbound); Suricata: 3813484 TD CLPZ reported address, CLPZ operators, Highest-volume source of file-inclusion collection requests (M247) (outbound); Suricata: 3813486 TD CLPZ reported address, CLPZ operators, Highest-volume source of mass fraud requests against the public service (M247/CDN77) (outbound); Suricata: 3813488 TD CLPZ reported address, CLPZ operators, Highest-volume source of the kit's requests against the public service (Materialism s.r.l.) (outbound); Suricata: 3813490 TD CLPZ reported address, CLPZ operators, Source of a full reconnaissance sweep of the public service weeks before the intrusion (VPS, Europe) (outbound); Suricata: 3813492 TD CLPZ reported address, CLPZ operators, Source of a single automated kit login seen in application server logs (outbound); Suricata: 3813494 TD CLPZ reported address, CLPZ operators, Source of authenticated automation carrying the kit's target-named user agent (Materialism s.r.l.) (outbound); Suricata: 3813496 TD CLPZ reported address, CLPZ operators, Source of config re-imports and of exfiltration through a route the kit planted (Materialism s.r.l.) (outbound); Suricata: 3813498 TD CLPZ reported address, CLPZ operators, Source of file-inclusion probing (DataCamp/CDN77) (outbound); Suricata: 3813500 TD CLPZ reported address, CLPZ operators, Source of gateway enumeration, config POSTs and a route deletion attempt, sent the kit's tool-named user agents (HostRoyale) (outbound); Suricata: 3813502 TD CLPZ reported address, CLPZ operators, Source of login-path fuzzing during the intrusion (M247) (outbound); Suricata: 3813504 TD CLPZ reported address, CLPZ operators, Source of mass fraud requests against the public service (M247) (outbound); Suricata: 3813506 TD CLPZ reported address, CLPZ operators, Source of reconnaissance of the public service (TechOff) (outbound); Suricata: 3813508 TD CLPZ reported address, CLPZ operators, Source of requests carrying the kit's medicao user agent (Altafiber) (outbound); Suricata: 3813510 TD CLPZ reported address, CLPZ operators, Source of the forged-Host fraud battery against the public service (outbound); Suricata: 3813512 TD CLPZ reported address, CLPZ operators, Source of the kit's authenticated fraud automation (Materialism s.r.l.) (outbound); Suricata: 3813514 TD CLPZ reported address, CLPZ operators, Source of the kit's gateway configuration driver: the address that POSTed declarative config to the exposed gateway admin API (Materialism s.r.l. range) (outbound); Suricata: 3813516 TD CLPZ reported address, CLPZ operators, Source of the kit's return traffic after the gateway vector was closed (Net2Atlanta) (outbound)",
+   "enabled": true,
+   "score": 19,
+   "showSubtechniques": true,
+   "techniqueID": "T1071"
+  },
+  {
+   "comment": "KQL hunt: CLPZ kit URI and route markers in web and proxy logs",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1078"
+  },
+  {
+   "comment": "KQL hunt: CLPZ kit URI and route markers in web and proxy logs; KQL hunt: CLPZ kit user agents in web and proxy logs; Sentinel analytics: CLPZ kit user agent or route markers reached a web server; Sigma: CLPZ Kit URI Markers in Web Server Logs",
+   "enabled": true,
+   "score": 4,
+   "showSubtechniques": true,
+   "techniqueID": "T1190"
+  },
+  {
+   "comment": "Suricata: 3813481 TD CLPZ reported address, CLPZ operators, Address in the campaign's DataCamp range seen probing the file-inclusion endpoint (inbound); Suricata: 3813483 TD CLPZ reported address, CLPZ operators, Earliest source of the campaign's authenticated fraud automation, active from mid-October 2026 (DataCamp/CDN77) (inbound); Suricata: 3813485 TD CLPZ reported address, CLPZ operators, Highest-volume source of file-inclusion collection requests (M247) (inbound); Suricata: 3813487 TD CLPZ reported address, CLPZ operators, Highest-volume source of mass fraud requests against the public service (M247/CDN77) (inbound); Suricata: 3813489 TD CLPZ reported address, CLPZ operators, Highest-volume source of the kit's requests against the public service (Materialism s.r.l.) (inbound); Suricata: 3813491 TD CLPZ reported address, CLPZ operators, Source of a full reconnaissance sweep of the public service weeks before the intrusion (VPS, Europe) (inbound); Suricata: 3813493 TD CLPZ reported address, CLPZ operators, Source of a single automated kit login seen in application server logs (inbound); Suricata: 3813495 TD CLPZ reported address, CLPZ operators, Source of authenticated automation carrying the kit's target-named user agent (Materialism s.r.l.) (inbound); Suricata: 3813497 TD CLPZ reported address, CLPZ operators, Source of config re-imports and of exfiltration through a route the kit planted (Materialism s.r.l.) (inbound); Suricata: 3813499 TD CLPZ reported address, CLPZ operators, Source of file-inclusion probing (DataCamp/CDN77) (inbound); Suricata: 3813501 TD CLPZ reported address, CLPZ operators, Source of gateway enumeration, config POSTs and a route deletion attempt, sent the kit's tool-named user agents (HostRoyale) (inbound); Suricata: 3813503 TD CLPZ reported address, CLPZ operators, Source of login-path fuzzing during the intrusion (M247) (inbound); Suricata: 3813505 TD CLPZ reported address, CLPZ operators, Source of mass fraud requests against the public service (M247) (inbound); Suricata: 3813507 TD CLPZ reported address, CLPZ operators, Source of reconnaissance of the public service (TechOff) (inbound); Suricata: 3813509 TD CLPZ reported address, CLPZ operators, Source of requests carrying the kit's medicao user agent (Altafiber) (inbound); Suricata: 3813511 TD CLPZ reported address, CLPZ operators, Source of the forged-Host fraud battery against the public service (inbound); Suricata: 3813513 TD CLPZ reported address, CLPZ operators, Source of the kit's authenticated fraud automation (Materialism s.r.l.) (inbound); Suricata: 3813515 TD CLPZ reported address, CLPZ operators, Source of the kit's gateway configuration driver: the address that POSTed declarative config to the exposed gateway admin API (Materialism s.r.l. range) (inbound); Suricata: 3813517 TD CLPZ reported address, CLPZ operators, Source of the kit's return traffic after the gateway vector was closed (Net2Atlanta) (inbound)",
+   "enabled": true,
+   "score": 19,
+   "showSubtechniques": true,
+   "techniqueID": "T1595"
+  },
+  {
+   "comment": "KQL hunt: CLPZ kit user agents in web and proxy logs; Sentinel analytics: CLPZ kit user agent or route markers reached a web server; Sigma: CLPZ Kit User Agents in Web Server Logs; Sigma: clpzcode Probe Markers in Web Server Logs",
+   "enabled": true,
+   "score": 4,
+   "showSubtechniques": true,
+   "techniqueID": "T1595.002"
+  }
+ ],
+ "versions": {
+  "attack": "20",
+  "layer": "4.5",
+  "navigator": "5.1.0"
+ }
+}

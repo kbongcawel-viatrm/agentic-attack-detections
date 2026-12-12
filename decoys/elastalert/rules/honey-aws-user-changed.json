@@ -1,0 +1,7 @@
+{
+  "sources": ["cloudtrail"],
+  "where": [{"is": ["aws_service", "iam.amazonaws.com"]}, {"not": {"starts": ["aws_action", "Get", "List"]}}],
+  "decoys": [{"kind": "aws_iam_user", "field": "aws_target_user"}],
+  "planter": "after_planting",
+  "query_key": "aws_ip"
+}

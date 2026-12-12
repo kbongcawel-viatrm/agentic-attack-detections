@@ -1,0 +1,3 @@
+# Organization Cross-Account Admin Role Assumed or Attempted
+# Sigma id 1a6c6e91-5d9f-54d2-9150-2f3ca2cf05f7, pipeline ecs
+from * metadata _id, _index, _version | where event.provider=="sts.amazonaws.com" and event.action=="AssumeRole" and (requestParameters.roleArn like "*OrganizationAccountAccessRole*" or requestParameters.roleArn like "*AWSControlTowerExecution*" or aws.cloudtrail.error_message like "*OrganizationAccountAccessRole*" or aws.cloudtrail.error_message like "*AWSControlTowerExecution*")

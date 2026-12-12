@@ -1,0 +1,18 @@
+`decoys_sql` `decoys_window`
+| eval action=trim('properties.action_id')
+``` database authentication failed or succeeded ```
+| where action IN ("DBAF", "DBAS")
+| eval login='properties.server_principal_name', client_ip='properties.client_ip', database='properties.database_name',
+    application='properties.application_name',
+    server_id=lower(replace(resourceId, "(?i)^(/subscriptions/[^/]+/resourcegroups/[^/]+/providers/microsoft\.sql/servers/[^/]+).*$", "\1")),
+    key=mvappend(server_id, lower(login))
+| mvexpand key
+| eval decoy_kind=if(key==server_id, "azure_sql", "sql_login")
+| lookup decoy_assets decoy_key AS key decoy_kind OUTPUT decoy_id chain_id
+| where isnotnull(decoy_id)
+| rex field=server_id "/servers/(?<server>[^/]+)$"
+| rex field=properties.additional_information "<error_code>(?<error>\d+)</error_code>"
+| eval result=if(action="DBAS", "succeeded", "failed"), attempt=_time.client_ip.login.database
+| stats dc(attempt) as attempts min(_time) as first_seen max(_time) as last_seen values(result) as results values(login) as logins
+    values(database) as databases values(application) as applications values(error) as errors by client_ip server server_id decoy_id chain_id
+| eval account=mvindex(logins, 0)

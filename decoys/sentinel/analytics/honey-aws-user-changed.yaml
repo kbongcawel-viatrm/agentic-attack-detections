@@ -1,0 +1,49 @@
+id: 3f3d9696-9133-54d0-9f3a-d7e1f4434c23
+name: Honey AWS user changed
+description: |
+  An IAM call changed a honey AWS user planted by decoys/decoy.py more than an hour after it was planted: a new access
+  key, a policy attached or removed, a group added, a login profile created, or the user deleted. Nobody has a reason
+  to touch this user, and an intruder holding its key may try to lift the deny-all policy or mint a fresh key.
+  Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys
+severity: High
+requiredDataConnectors:
+  - connectorId: AWS
+    dataTypes: []
+queryFrequency: 15m
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Persistence
+  - PrivilegeEscalation
+relevantTechniques:
+  - T1098.001
+query: |
+  let Decoys = _GetWatchlist('DECOY_ASSETS')
+      | extend Kind = tostring(column_ifexists("Kind", "")), DecoyId = tostring(column_ifexists("DecoyId", "")),
+          ChainId = tostring(column_ifexists("ChainId", "")), PlantedOn = todatetime(column_ifexists("PlantedOn", ""))
+      | where Kind == "aws_iam_user"
+      | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn;
+  AWSCloudTrail
+  | where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run
+  | where EventSource == "iam.amazonaws.com" and not(EventName startswith "Get" or EventName startswith "List")
+  | extend Key = tolower(tostring(parse_json(RequestParameters).userName))
+  | where isnotempty(Key)
+  | join kind=inner Decoys on Key
+  | where isnull(PlantedOn) or TimeGenerated > PlantedOn + 1h
+  | project TimeGenerated, EventName, ErrorCode, TargetUser = Key, UserIdentityArn, SourceIpAddress, UserAgent,
+      RecipientAccountId, DecoyId, ChainId
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: UserIdentityArn
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: SourceIpAddress
+customDetails:
+  DecoyId: DecoyId
+  ChainId: ChainId
+version: 1.0.0
+kind: Scheduled

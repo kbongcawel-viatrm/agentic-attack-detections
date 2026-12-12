@@ -1,0 +1,8 @@
+# AI Agent Page Reader User Agent in Web Server Logs
+# Sigma id 4577e6ef-bed6-54e3-8414-5970cd3a36da, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter (cs_user_agent like /(?i)Claude-User \(claude-code\// or cs_user_agent like /(?i)(?:^QwenCode\/|^KimiCLI\/|^opencode\/)/)
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

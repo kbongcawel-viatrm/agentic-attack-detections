@@ -1,0 +1,51 @@
+id: a36f44b0-d4f9-5d7d-939b-4bbd782041bd
+name: Honey user or application changed
+description: |
+  A honey user, application or service principal planted by decoys/decoy.py was changed more than an hour after it
+  was planted: enabled, given a new password or secret, given a role or permission, or deleted. Nobody has a reason
+  to touch these objects, and an intruder who found the credentials may try to make them usable.
+  Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes: []
+queryFrequency: 15m
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Persistence
+  - PrivilegeEscalation
+relevantTechniques:
+  - T1098.001
+query: |
+  let Decoys = _GetWatchlist('DECOY_ASSETS')
+      | extend Kind = tostring(column_ifexists("Kind", "")), DecoyId = tostring(column_ifexists("DecoyId", "")),
+          ChainId = tostring(column_ifexists("ChainId", "")), PlantedOn = todatetime(column_ifexists("PlantedOn", ""))
+      | where Kind == "entra_object"
+      | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn;
+  AuditLogs
+  | where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run
+  | where OperationName !contains "_Get" and OperationName !contains "_List"
+  | mv-expand Target = TargetResources
+  | extend Key = tolower(tostring(Target.id))
+  | join kind=inner Decoys on Key
+  | where isnull(PlantedOn) or TimeGenerated > PlantedOn + 1h
+  | project TimeGenerated, OperationName, Result,
+      Actor=coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName)),
+      ActorIP=tostring(InitiatedBy.user.ipAddress), TargetName=tostring(Target.displayName),
+      TargetType=tostring(Target.type), DecoyId, ChainId
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Actor
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: ActorIP
+customDetails:
+  DecoyId: DecoyId
+  ChainId: ChainId
+version: 1.1.0
+kind: Scheduled

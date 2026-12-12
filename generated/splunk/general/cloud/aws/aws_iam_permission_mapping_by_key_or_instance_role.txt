@@ -1,0 +1,6 @@
+# IAM Permission Mapping With a Key or Instance Role
+# Sigma id 6b570673-5ece-5ef3-84d2-509cbb6ce452, pipeline splunk_windows
+eventSource="iam.amazonaws.com"
+| rex field=userIdentity.principalId "(?<principalIdMatch>:i-[0-9a-f]{8,17}$)"
+| eval principalIdCondition=if(isnotnull(principalIdMatch), "true", "false")
+| search eventName IN ("SimulatePrincipalPolicy", "GetAccountAuthorizationDetails") userIdentity.type="IAMUser" OR principalIdCondition="true"

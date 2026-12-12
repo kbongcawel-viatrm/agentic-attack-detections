@@ -1,0 +1,3 @@
+# Audit Logs or Security Findings Read With a Key or Instance Role
+# Sigma id 48f3ab07-ee6f-5b21-bd34-b0596105f3d9, pipeline ecs
+((event.provider:cloudtrail.amazonaws.com AND event.action:LookupEvents) OR ((event.provider:logs.amazonaws.com AND (event.action:(FilterLogEvents OR GetLogEvents OR StartQuery OR StartLiveTail))) AND ((requestParameters.logGroupName:(*cloudtrail* OR *guardduty* OR *flowlog* OR *flow\-log*)) OR (requestParameters.logGroupIdentifier:(*cloudtrail* OR *guardduty* OR *flowlog* OR *flow\-log*)))) OR ((event.provider:(guardduty.amazonaws.com OR securityhub.amazonaws.com)) AND (event.action:(ListFindings OR GetFindings OR GetFindingsStatistics)))) AND (userIdentity.type:IAMUser OR userIdentity.principalId:/.*:i-[0-9a-f]{8,17}/)

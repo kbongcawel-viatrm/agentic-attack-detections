@@ -1,0 +1,10 @@
+{"QueryName": "www.google.com", "Computer": "dev-box", "User": "dev"}
+{"QueryName": "registry.npmjs.org", "Computer": "runner-7", "User": "ci"}
+{"QueryName": "github.com", "Computer": "dev-box", "User": "dev"}
+{"QueryName": "s3.amazonaws.com", "Computer": "app-01", "User": "app"}
+{"QueryName": "outlook.office365.com", "Computer": "WS-FINANCE-04", "User": "jsmith"}
+{"QueryName": "pypi.org", "Computer": "dev-box", "User": "dev"}
+{"QueryName": "registry-1.docker.io", "Computer": "app-01", "User": "ops"}
+{"QueryName": "telemetry.acme.com", "Computer": "app-01", "User": "app"}
+{"QueryName": "ping.datadoghq.com", "Computer": "app-01", "User": "root"}
+{"QueryName": "update.code.visualstudio.com", "Computer": "dev-box", "User": "dev"}

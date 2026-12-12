@@ -1,0 +1,7 @@
+# SNS Topic or Subscription Created With a Key or Instance Role
+# Sigma id 5ad5ce43-c65e-550f-a6bb-c8963f4f0585, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter ((eventSource like /(?i)^sns\.amazonaws\.com$/ and eventName like /(?i)(?:^CreateTopic$|^Subscribe$|^SetTopicAttributes$)/) and (userIdentity.type like /(?i)^IAMUser$/ or userIdentity.principalId like /:i-[0-9a-f]{8,17}$/) and not (sourceIPAddress like /(?i)^cloudformation\.amazonaws\.com$/))
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

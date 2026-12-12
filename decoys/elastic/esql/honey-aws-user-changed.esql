@@ -1,0 +1,13 @@
+SET unmapped_fields = "nullify";
+FROM logs-aws.cloudtrail-*
+| WHERE event.ingested >= NOW() - 15 minutes
+| WHERE event.provider == "iam.amazonaws.com" AND NOT (event.action LIKE "Get*" OR event.action LIKE "List*")
+// The integration puts the userName request parameter in user.target.name.
+| EVAL decoy_key = TO_LOWER(user.target.name)
+| WHERE decoy_key IS NOT NULL
+| LOOKUP JOIN decoy-assets ON decoy_key
+| WHERE decoy_kind == "aws_iam_user"
+| WHERE planted_on IS NULL OR @timestamp > planted_on + 1 hour
+| KEEP @timestamp, event.action, aws.cloudtrail.error_code, decoy_key, aws.cloudtrail.user_identity.arn, source.ip,
+    user_agent.original, cloud.account.id, decoy_id, chain_id
+| RENAME decoy_key AS user.target.name, decoy_id AS decoy.id, chain_id AS decoy.chain_id

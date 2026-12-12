@@ -1,0 +1,9 @@
+# Blitz Strike Scan Markers in Web Logs
+# Sigma id 83ba063b-98da-53ee-9f54-9c7e42f01b9d, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+# Not covered here: field cs-host is not in web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter (cs_user_agent like /(?i)^Mozilla\/5\.0 \(recon-agent\)$/ or cs_user_agent like /(?i)(?:blitzstrike|BlitzStrike)/ or cs_uri_query like /(?i)(?:evil-blitz\.example\.com|blitzstrike-ssrf-canary|X-BlitzStrike|bs-nonexistent-|__blitz_xss__|zzblitz)/)
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

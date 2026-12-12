@@ -1,0 +1,3 @@
+# Echidna Pentest Server Helper Commands
+# Sigma id 69331cb2-88e3-5f0b-bfe9-004d73474348, pipeline ecs
+(process.command_line:*pstree\ \-p\ * AND process.command_line:*\(?\=\\\)\)* AND process.command_line:*do\ lsof\ \-i\ \-a\ \-p\ $pid*) OR (process.command_line:*lsof\ \-a\ \-p\ `\(pgrep\ \-P\ * AND process.command_line:*\|\ grep\ metasploit\ \|\ wc\ \-l*) OR (process.command_line:(*\/commands\/agent_react.py* OR *\/commands\/agent_validation.py*))

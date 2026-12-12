@@ -1,12 +1,12 @@
 {
- "description": "35 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "description": "93 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
  "domain": "enterprise-attack",
  "gradient": {
   "colors": [
    "#ffe9e9",
    "#dc2626"
   ],
-  "maxValue": 7,
+  "maxValue": 10,
   "minValue": 0
  },
  "hideDisabled": false,
@@ -29,6 +29,13 @@
    "techniqueID": "T1003.006"
   },
   {
+   "comment": "KQL hunt: Commands reading several kinds of secret files",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1003.008"
+  },
+  {
    "comment": "KQL hunt: Kerberos user enumeration and SMB or WinRM fan-out from one address",
    "enabled": true,
    "score": 1,
@@ -43,11 +50,39 @@
    "techniqueID": "T1021.006"
   },
   {
+   "comment": "Sentinel analytics: VShell SNOWLIGHT stager request, or a Linux process run from memory as a kernel worker; Sigma: Process Started From Memory or Posing as a Kernel Worker on Linux",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1036.004"
+  },
+  {
    "comment": "Sigma: Svchost Running Outside the Windows System Folder; Sigma: Windows System Binary Name Running From the Wrong Folder",
    "enabled": true,
    "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1036.005"
+  },
+  {
+   "comment": "Sigma: EC2 User Data Changed on an Existing Instance; Sigma: cloud-init Boothook or Per-Instance Script Written",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1037"
+  },
+  {
+   "comment": "KQL hunt: Outbound volume far above a host's own baseline",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1041"
+  },
+  {
+   "comment": "KQL hunt: Outbound volume far above a host's own baseline",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1048"
   },
   {
    "comment": "Sigma: Remote Process Listing With tasklist; Sigma: Remote tasklist Fan-Out From One Host",
@@ -64,9 +99,9 @@
    "techniqueID": "T1059"
   },
   {
-   "comment": "Sigma: Web or Database Service Spawns a Shell or Download Tool on Windows",
+   "comment": "Sigma: Run Key Named Updater That Starts PowerShell; Sigma: Web or Database Service Spawns a Shell or Download Tool on Windows",
    "enabled": true,
-   "score": 1,
+   "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1059.001"
   },
@@ -85,18 +120,32 @@
    "techniqueID": "T1059.004"
   },
   {
-   "comment": "KQL hunt: Scripted Microsoft Graph bursts by an application",
+   "comment": "KQL hunt: Scripted Microsoft Graph bursts by an application; Sigma: IAM Permission Mapping With a Key or Instance Role",
    "enabled": true,
-   "score": 1,
+   "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1069.003"
   },
   {
-   "comment": "KQL hunt: A server calls back to the address that was probing it",
+   "comment": "KQL hunt: Short-lived web shells with numbered names",
    "enabled": true,
    "score": 1,
    "showSubtechniques": true,
+   "techniqueID": "T1070.004"
+  },
+  {
+   "comment": "KQL hunt: A server calls back to the address that was probing it; KQL hunt: One host calling one outside server at a steady interval",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
    "techniqueID": "T1071"
+  },
+  {
+   "comment": "Sentinel analytics: AdaptixC2 default beacon user agent or persistence on a host; Sigma: AdaptixC2 Beacon With the Default HTTP Profile User Agent",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1071.001"
   },
   {
    "comment": "KQL hunt: Servers resolving out-of-band testing domains: blind bugs being confirmed against you",
@@ -106,11 +155,18 @@
    "techniqueID": "T1071.004"
   },
   {
-   "comment": "KQL hunt: A spray that ends in a successful sign-in; KQL hunt: CloudWatch log searches with a stolen AWS key; KQL hunt: Service principal secret guessing followed by a success",
+   "comment": "KQL hunt: A spray that ends in a successful sign-in; KQL hunt: CloudWatch log searches with a stolen AWS key; KQL hunt: Service principal secret guessing followed by a success; Sigma: AWS AssumeRole Denied; Sigma: AWS Role Assumption Spray; Sigma: AWS Root User Activity; Sigma: Organization Cross-Account Admin Role Assumed or Attempted; Sigma: Session or Sign-in Token Minted From a Key",
    "enabled": true,
-   "score": 3,
+   "score": 8,
    "showSubtechniques": true,
    "techniqueID": "T1078.004"
+  },
+  {
+   "comment": "Sigma: Double-Encoded or Backslash Path Traversal in a Request",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1083"
   },
   {
    "comment": "KQL hunt: Kerberos user enumeration and SMB or WinRM fan-out from one address",
@@ -120,16 +176,16 @@
    "techniqueID": "T1087.002"
   },
   {
-   "comment": "KQL hunt: Scripted Microsoft Graph bursts by an application",
+   "comment": "KQL hunt: Scripted Microsoft Graph bursts by an application; Sigma: IAM Permission Mapping With a Key or Instance Role",
    "enabled": true,
-   "score": 1,
+   "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1087.004"
   },
   {
-   "comment": "KQL hunt: One site probed through hundreds of rotating proxy addresses",
+   "comment": "KQL hunt: One site probed through hundreds of rotating proxy addresses; Sentinel analytics: FRP or NPS reverse tunnel client started on a host; Sigma: FRP or NPS Reverse Tunnel Client Started",
    "enabled": true,
-   "score": 1,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1090.002"
   },
@@ -141,18 +197,25 @@
    "techniqueID": "T1098"
   },
   {
-   "comment": "KQL hunt: Applications changing their own access; Sigma: Credential Added to an Entra ID Application",
+   "comment": "KQL hunt: Applications changing their own access; Sigma: Credential Added to an Entra ID Application; Sigma: IAM Persistence or Privilege Change With a Key or Instance Role",
    "enabled": true,
-   "score": 2,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1098.001"
   },
   {
-   "comment": "KQL hunt: Applications changing their own access; Sigma: App Role or Directory Role Assigned to a Service Principal",
+   "comment": "KQL hunt: Applications changing their own access; Sigma: App Role or Directory Role Assigned to a Service Principal; Sigma: Instance Profile Attached or Swapped With a Key or Instance Role",
    "enabled": true,
-   "score": 2,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1098.003"
+  },
+  {
+   "comment": "Sigma: EC2 Instance Connect SSH Key Pushed; Sigma: EC2 User Data Changed on an Existing Instance; Sigma: SSH authorized_keys Written on Linux",
+   "enabled": true,
+   "score": 3,
+   "showSubtechniques": true,
+   "techniqueID": "T1098.004"
   },
   {
    "comment": "Sigma: DNS Query to Request Collection or DNS Callback Services",
@@ -162,9 +225,9 @@
    "techniqueID": "T1102"
   },
   {
-   "comment": "KQL hunt: Servers calling webhook and tunnel services, or downloading from a bare address",
+   "comment": "KQL hunt: Servers calling webhook and tunnel services, or downloading from a bare address; Sentinel analytics: VShell SNOWLIGHT stager request, or a Linux process run from memory as a kernel worker; Sigma: SNOWLIGHT Stager Fetching a VShell Payload",
    "enabled": true,
-   "score": 1,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1105"
   },
@@ -183,16 +246,16 @@
    "techniqueID": "T1110.003"
   },
   {
-   "comment": "KQL hunt: Cognito sign-up abuse and the discovery sweep after it",
+   "comment": "KQL hunt: Cognito sign-up abuse and the discovery sweep after it; Sigma: IAM Persistence or Privilege Change With a Key or Instance Role",
    "enabled": true,
-   "score": 1,
+   "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1136.003"
   },
   {
-   "comment": "KQL hunt: A server calls back to the address that was probing it; KQL hunt: Configuration and backup file theft, and probes of internet-facing WSUS servers; KQL hunt: Servers resolving out-of-band testing domains: blind bugs being confirmed against you; KQL hunt: Web and database services starting shells and download tools; Sigma: DNS Query for an Out-of-Band Testing Domain; Sigma: Unsigned JWT With alg none Sent to a Web Application; Sigma: WSUS Administration or Sync API Requested",
+   "comment": "KQL hunt: A server calls back to the address that was probing it; KQL hunt: Configuration and backup file theft, and probes of internet-facing WSUS servers; KQL hunt: Servers resolving out-of-band testing domains: blind bugs being confirmed against you; KQL hunt: Web and database services starting shells and download tools; Sigma: Cloud Metadata or Loopback Address in a Request Parameter; Sigma: DNS Query for an Out-of-Band Testing Domain; Sigma: Double-Encoded or Backslash Path Traversal in a Request; Sigma: Next.js Revalidate or Draft API Called From Outside; Sigma: Unsigned JWT With alg none Sent to a Web Application; Sigma: WSUS Administration or Sync API Requested",
    "enabled": true,
-   "score": 7,
+   "score": 10,
    "showSubtechniques": true,
    "techniqueID": "T1190"
   },
@@ -211,44 +274,79 @@
    "techniqueID": "T1505.001"
   },
   {
-   "comment": "KQL hunt: Scripts written into web directories; KQL hunt: Web and database services starting shells and download tools; Sigma: Web or Database Service Spawns a Shell or Download Tool on Linux; Sigma: Web or Database Service Spawns a Shell or Download Tool on Windows",
+   "comment": "KQL hunt: Scripts written into web directories; KQL hunt: Short-lived web shells with numbered names; KQL hunt: Web and database services starting shells and download tools; Sigma: PHP File Executed From an Uploads Folder; Sigma: Web or Database Service Spawns a Shell or Download Tool on Linux; Sigma: Web or Database Service Spawns a Shell or Download Tool on Windows",
    "enabled": true,
-   "score": 4,
+   "score": 6,
    "showSubtechniques": true,
    "techniqueID": "T1505.003"
   },
   {
-   "comment": "Sigma: Remote Process Listing With tasklist; Sigma: Remote tasklist Fan-Out From One Host",
+   "comment": "Sigma: Audit Logs or Security Findings Read With a Key or Instance Role; Sigma: Remote Process Listing With tasklist; Sigma: Remote tasklist Fan-Out From One Host",
    "enabled": true,
-   "score": 2,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1518.001"
   },
   {
-   "comment": "KQL hunt: Cognito sign-up abuse and the discovery sweep after it",
+   "comment": "KQL hunt: Cognito sign-up abuse and the discovery sweep after it; Sigma: RDS Snapshot Restored, Shared or Database Made Public; Sigma: S3 Bucket Access Control Loosened; Sigma: Terraform State Read by a Client Other Than Terraform",
    "enabled": true,
-   "score": 1,
+   "score": 4,
    "showSubtechniques": true,
    "techniqueID": "T1530"
   },
   {
-   "comment": "Sentinel analytics: CloudWatch logs searched for secrets; Sigma: CloudWatch Logs Searched for Secrets",
+   "comment": "Sigma: SNS Topic or Subscription Created With a Key or Instance Role; Sigma: Snapshot, Volume, Image or Table Export With a Key or Instance Role",
    "enabled": true,
    "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1537"
+  },
+  {
+   "comment": "Sentinel analytics: AdaptixC2 default beacon user agent or persistence on a host; Sigma: Run Key Named Updater That Starts PowerShell",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1547.001"
+  },
+  {
+   "comment": "Sigma: Organization Cross-Account Admin Role Assumed or Attempted; Sigma: Session or Sign-in Token Minted From a Key",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1550.001"
+  },
+  {
+   "comment": "Sentinel analytics: CloudWatch logs searched for secrets; Sigma: CloudWatch Logs Searched for Secrets; Sigma: Storage Account Keys or SAS Listed by an Application Identity",
+   "enabled": true,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1552"
   },
   {
-   "comment": "KQL hunt: Configuration and backup file theft, and probes of internet-facing WSUS servers; Sentinel analytics: Configuration or backup file served to an external address during probing",
+   "comment": "KQL hunt: Commands reading several kinds of secret files; KQL hunt: Configuration and backup file theft, and probes of internet-facing WSUS servers; Sentinel analytics: Configuration or backup file served to an external address during probing; Sigma: App Service Publishing Credentials or Settings Listed by an Application Identity; Sigma: EC2 User Data, Console Output or Password Read With a Key or Instance Role; Sigma: Linux Search for Cloud Keys, SSH Keys or Application Secrets; Sigma: Terraform State Read by a Client Other Than Terraform; Sigma: Web Server User Reads Cloud Credentials or Instance Metadata Credentials",
    "enabled": true,
-   "score": 2,
+   "score": 8,
    "showSubtechniques": true,
    "techniqueID": "T1552.001"
   },
   {
-   "comment": "KQL hunt: Bulk Key Vault secret reads",
+   "comment": "KQL hunt: Commands reading several kinds of secret files; Sigma: Linux Search for Cloud Keys, SSH Keys or Application Secrets",
    "enabled": true,
-   "score": 1,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1552.004"
+  },
+  {
+   "comment": "Sigma: Cloud Metadata or Loopback Address in a Request Parameter; Sigma: EC2 User Data or Console Output Harvested Across Instances; Sigma: EC2 User Data, Console Output or Password Read With a Key or Instance Role; Sigma: Web Server User Reads Cloud Credentials or Instance Metadata Credentials",
+   "enabled": true,
+   "score": 4,
+   "showSubtechniques": true,
+   "techniqueID": "T1552.005"
+  },
+  {
+   "comment": "KQL hunt: Bulk Key Vault secret reads; Sigma: Key Vault Called by a Scripted HTTP Client; Sigma: Key Vault Secret Harvest by One Application Identity; Sigma: Key Vault Secret Read by an Application Identity; Sigma: SSM Parameter Read With Decryption Using an IAM User Key; Sigma: SSM Parameter Store Harvest With an IAM User Key; Sigma: Secrets Manager Harvest; Sigma: Secrets Manager Secret Read With a Key or Instance Role",
+   "enabled": true,
+   "score": 8,
    "showSubtechniques": true,
    "techniqueID": "T1555.006"
   },
@@ -274,37 +372,51 @@
    "techniqueID": "T1567.004"
   },
   {
-   "comment": "KQL hunt: Servers calling webhook and tunnel services, or downloading from a bare address",
+   "comment": "KQL hunt: Servers calling webhook and tunnel services, or downloading from a bare address; Sentinel analytics: FRP or NPS reverse tunnel client started on a host; Sigma: FRP or NPS Reverse Tunnel Client Started",
    "enabled": true,
-   "score": 1,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1572"
   },
   {
-   "comment": "Sigma: Svchost Running Outside the Windows System Folder",
+   "comment": "KQL hunt: One host calling one outside server at a steady interval",
    "enabled": true,
    "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1573"
+  },
+  {
+   "comment": "Sentinel analytics: AdaptixC2 default beacon user agent or persistence on a host; Sigma: Svchost Running Outside the Windows System Folder; Sigma: msimg32.dll Written to the User Templates Folder",
+   "enabled": true,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1574.001"
   },
   {
-   "comment": "KQL hunt: Cognito sign-up abuse and the discovery sweep after it",
+   "comment": "Sigma: RDS Snapshot Restored, Shared or Database Made Public",
    "enabled": true,
    "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1578.002"
+  },
+  {
+   "comment": "KQL hunt: Cognito sign-up abuse and the discovery sweep after it; Sigma: Key Vault Request Refused for an Application Identity; Sigma: One Application Identity Refused on Several Key Vaults",
+   "enabled": true,
+   "score": 3,
    "showSubtechniques": true,
    "techniqueID": "T1580"
   },
   {
-   "comment": "KQL hunt: One site probed through hundreds of rotating proxy addresses",
+   "comment": "KQL hunt: One client sweeping many paths in a minute; KQL hunt: One site probed through hundreds of rotating proxy addresses",
    "enabled": true,
-   "score": 1,
+   "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1595.002"
   },
   {
-   "comment": "KQL hunt: Configuration and backup file theft, and probes of internet-facing WSUS servers",
+   "comment": "KQL hunt: Configuration and backup file theft, and probes of internet-facing WSUS servers; KQL hunt: One client sweeping many paths in a minute",
    "enabled": true,
-   "score": 1,
+   "score": 2,
    "showSubtechniques": true,
    "techniqueID": "T1595.003"
   },
@@ -314,6 +426,41 @@
    "score": 1,
    "showSubtechniques": true,
    "techniqueID": "T1606.001"
+  },
+  {
+   "comment": "Sentinel analytics: VShell SNOWLIGHT stager request, or a Linux process run from memory as a kernel worker; Sigma: Process Started From Memory or Posing as a Kernel Worker on Linux",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1620"
+  },
+  {
+   "comment": "Sigma: SSM Command Labelled as a Pentest or With an Iteration Number; Sigma: SSM Command or Session Started With a Key or Instance Role; Sigma: VM Run Command by an Application Identity",
+   "enabled": true,
+   "score": 3,
+   "showSubtechniques": true,
+   "techniqueID": "T1651"
+  },
+  {
+   "comment": "Sigma: Audit Logs or Security Findings Read With a Key or Instance Role",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1654"
+  },
+  {
+   "comment": "Sigma: Azure Diagnostic Setting Deleted; Sigma: CloudTrail, CloudWatch Logs or GuardDuty Tampered With",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1685.002"
+  },
+  {
+   "comment": "Sigma: Firewall or Network Security Rule Written by an Application Identity; Sigma: Network Exposure or Egress Path Changed With a Key or Instance Role",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1686.001"
   }
  ],
  "versions": {

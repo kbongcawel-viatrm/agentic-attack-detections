@@ -29,10 +29,13 @@ Run these and commit everything they regenerate:
 ```bash
 python3 tools/build_feeds.py           # rebuild feeds/ and the per-framework lists from iocs/indicators.csv
 python3 tools/convert.py               # rebuild generated/ from the Sigma rules
+python3 tools/build_cloudwatch.py      # rebuild the CloudWatch CloudFormation template from generated/cloudwatch_*
 python3 tools/build_attack.py          # rebuild the ATT&CK coverage page and Navigator layers
+python3 tools/build_zeek_package.py    # copy the framework Zeek scripts into the Zeek package
 python3 tools/validate.py              # Sigma, KQL, Elastic, Splunk, Suricata, YARA, Zeek, feeds
 python3 tests/suricata/run_tests.py    # one flow per Suricata rule
 python3 tests/sigma/run_tests.py       # Sigma rules against test events in tests/sigma/fixtures
+python3 tests/cloudwatch/run_tests.py  # CloudWatch Logs Insights queries and metric filters against the same events
 python3 tests/kql/run_tests.py         # hunts and analytics against sample rows; needs the Kusto emulator, see tests/kql/README.md
 python3 tools/build_waf.py             # rebuild waf/ from waf/signatures.yaml and iocs/indicators.csv
 python3 tests/waf/run_tests.py         # every WAF signature on Cloudflare, AWS WAF and Azure WAF

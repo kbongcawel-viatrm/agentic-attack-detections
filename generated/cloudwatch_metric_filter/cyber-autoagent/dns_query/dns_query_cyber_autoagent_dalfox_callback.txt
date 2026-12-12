@@ -1,0 +1,5 @@
+# Cyber-AutoAgent Dalfox Blind XSS Callback DNS Query
+# Sigma id 4f00c370-3800-5551-81ed-ff487e16c2bb, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ $.query_name = "dalfox-xss-test.com." || $.query_name = "*.dalfox-xss-test.com." }

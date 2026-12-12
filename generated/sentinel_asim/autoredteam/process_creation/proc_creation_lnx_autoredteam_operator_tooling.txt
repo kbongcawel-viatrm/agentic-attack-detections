@@ -1,0 +1,4 @@
+# AutoRedTeam Exploit Tooling Run on an Operator Host
+# Sigma id c0d5c605-249d-5498-a68c-49e9da827375, pipeline sentinel_asim
+imProcessCreate
+| where TargetProcessCommandLine contains "autoredteam-assessment-tools" or TargetProcessCommandLine contains "/opt/art/exploits/" or TargetProcessCommandLine contains "/opt/art/wordlists/" or TargetProcessCommandLine contains "/tmp/dvwa_art_cookies.txt" or TargetProcessCommandLine contains "/tmp/pma_art_cookies.txt" or TargetProcessCommandLine contains "/tmp/art_readback"

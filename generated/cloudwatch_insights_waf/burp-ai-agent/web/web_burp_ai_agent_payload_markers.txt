@@ -1,0 +1,7 @@
+# Custom AI Agent (burp-ai-agent) Active Scanner Payload Markers in Web Logs
+# Sigma id 09ef5599-3eed-5e0a-aaf8-2820d637992f, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (httpRequest.args like /(?i)(?:XSS-BURP-AI|burp-ai-test|evil-burp-ai)/ or httpRequest.uri like /(?i)(?:XSS-BURP-AI|evil-burp-ai)/ or @message like /(?i)(?:"name":\s*"(?i:referer)",\s*"value":\s*"(?:[^"\\]|\\.)*XSS-BURP-AI(?:[^"\\]|\\.)*|"name":\s*"(?i:referer)",\s*"value":\s*"(?:[^"\\]|\\.)*evil-burp-ai(?:[^"\\]|\\.)*)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

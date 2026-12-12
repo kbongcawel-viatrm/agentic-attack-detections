@@ -1,0 +1,7 @@
+# DNS Query for the PentAGI Update Service
+# Sigma id 54c4cc35-919a-53c8-85b0-0dba9584867c, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+filter query_name like /(?i)(?:^update\.pentagi\.com\.?$|^support\.pentagi\.com\.?$)/
+| display @timestamp, @logStream, query_name, query_type, rcode, srcaddr, srcids.instance, vpc_id, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,27 @@
+id: 5fc72448-8490-5b71-815c-5adffb1752dd
+name: Echidna pentest server running on a host
+description: |
+  A host runs the Echidna API server: its fixed session and Metasploit checks after each shell command, or its LLM agent
+  scripts. Echidna holds testers' shells on the host and its API on 8888 has no authentication, so anyone who reaches
+  the port can run commands. Check who runs it, and that 8888 and 8889 are not reachable from untrusted networks.
+  Agentic attack detections by ThreatDefence: https://github.com/ThreatDefence/agentic-attack-detections
+severity: Medium
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes: []
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Execution
+relevantTechniques:
+  - T1059
+query: |
+  DeviceProcessEvents
+  | where (ProcessCommandLine has "pstree -p" and ProcessCommandLine has "do lsof -i -a -p $pid")
+      or (ProcessCommandLine has "lsof -a -p `(pgrep -P" and ProcessCommandLine has "grep metasploit")
+      or ProcessCommandLine has_any ("/commands/agent_react.py", "/commands/agent_validation.py")
+  | summarize Events=count(), FirstSeen=min(TimeGenerated), Commands=make_set(substring(ProcessCommandLine, 0, 300), 5) by DeviceName, AccountName
+version: 1.0.0
+kind: Scheduled

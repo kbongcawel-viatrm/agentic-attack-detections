@@ -1,0 +1,6 @@
+# SNS Topic or Subscription Created With a Key or Instance Role
+# Sigma id 5ad5ce43-c65e-550f-a6bb-c8963f4f0585, pipeline splunk_windows
+eventSource="sns.amazonaws.com"
+| rex field=userIdentity.principalId "(?<principalIdMatch>:i-[0-9a-f]{8,17}$)"
+| eval principalIdCondition=if(isnotnull(principalIdMatch), "true", "false")
+| search eventName IN ("CreateTopic", "Subscribe", "SetTopicAttributes") userIdentity.type="IAMUser" OR principalIdCondition="true" NOT sourceIPAddress="cloudformation.amazonaws.com"

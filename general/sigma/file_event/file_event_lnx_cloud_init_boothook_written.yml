@@ -1,0 +1,25 @@
+title: cloud-init Boothook or Per-Instance Script Written
+id: 5c63fdc0-5e4c-527e-93a4-b4d4b0331083
+status: experimental
+description: |
+    Detects files written to the boothooks or scripts folders under /var/lib/cloud/instances. cloud-init
+    writes these from user data at boot. A new one on an instance that was launched long ago means its
+    user data was changed. Seen in a real intrusion: a boothook added an attacker SSH key for root.
+references:
+    - https://attack.mitre.org/techniques/T1037/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.persistence
+    - attack.t1037
+logsource:
+    product: linux
+    category: file_event
+detection:
+    selection:
+        TargetFilename|contains: '/var/lib/cloud/instances/'
+        TargetFilename|re: '/(boothooks|scripts)/'
+    condition: selection
+falsepositives:
+    - First boot of a new instance writes these. Alert only when the instance launched more than an hour earlier
+level: medium

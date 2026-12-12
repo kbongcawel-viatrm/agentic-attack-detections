@@ -1,0 +1,31 @@
+title: Storage Account Keys or SAS Listed by an Application Identity
+id: 075ca7de-b2cb-5668-ad47-86c8200cba88
+status: experimental
+description: |
+    Detects listKeys, listAccountSas and listServiceSas on a storage account by an app-only token. Any of them hands
+    over data access that no identity-based control sees afterwards. Seen in a real intrusion: an attacker stole a deployment service principal's secret from infrastructure-as-code
+    state and used it from hosts outside the organization's network. Its first call was listKeys on the storage
+    account whose keys the defenders had just rotated, which undid the rotation.
+references:
+    - https://attack.mitre.org/techniques/T1552/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.credential-access
+    - attack.t1552
+logsource:
+    product: azure
+    service: activitylogs
+detection:
+    selection:
+        operationName:
+            - 'MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION'
+            - 'MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTACCOUNTSAS/ACTION'
+            - 'MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTSERVICESAS/ACTION'
+        identity.claims.idtyp: 'app'
+    filter_start:
+        resultType: 'Start'
+    condition: selection and not filter_start
+falsepositives:
+    - Deployment pipelines and function apps that read keys to build connection strings. Allow them by application id and address together, never by id alone
+level: medium

@@ -8,11 +8,12 @@ There are no dates. This page is updated with each release.
 
 - **Behavior rules.** Machine-speed activity in Azure, Entra and Microsoft 365. Many attack tools on one host within minutes. Agent work folders and reports left on disk.
 - **Proof.** Test events for every Sigma rule, Zeek tests in CI, and a sample log for each hunt.
+- **Decoys.** Bait that an agent takes and a person doesn't, rolled fresh for every install: Entra ID, Microsoft 365, Azure Key Vault, storage and SQL, canary secrets in real vaults, and AWS keys so far, with rules for Microsoft Sentinel, Splunk and Elastic, in [`decoys/`](decoys). Planting works without Sentinel, with the decoys' logs sent to an event hub for Splunk and Elastic.
 
 ## Next
 
 - **More log sources.** Google Cloud, Okta, Kubernetes and build pipelines.
-- **Tripwires.** Bait that an agent takes and a person doesn't.
+- **More decoys.** Kubernetes decoys, decoy files for SSH, kubeconfig and MCP settings, and decoy web, MCP and model endpoints inside a network.
 - **Easier setup.** One-step deployment for Microsoft Sentinel, Splunk and Elastic content for every framework. Issues: [Sentinel](https://github.com/ThreatDefence/agentic-attack-detections/issues/23), [Splunk](https://github.com/ThreatDefence/agentic-attack-detections/issues/24), [Elastic](https://github.com/ThreatDefence/agentic-attack-detections/issues/25).
 
 ## Later

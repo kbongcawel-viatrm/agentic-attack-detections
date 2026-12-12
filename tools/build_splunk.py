@@ -11,9 +11,14 @@ Reads:
     frameworks/artex/splunk/                   the hand-written ARTEX searches and macros
     iocs/indicators.csv                        the indicator lookups and the searches that use them
 
+One search, CHAIN_NAME below, reads what the others wrote to the summary index: it fires when three of them, of
+three ATT&CK tactics, name the same entity inside 15 minutes. The lookup aad_search_tactics gives it each search's tactics.
+
 Every search ships disabled and scheduled, carries its ATT&CK techniques in
 action.correlationsearch.annotations, adds aad_framework and aad_entity to its results, and writes what it finds
-to the summary index, which the Agentic Attack Activity dashboard reads. Data sources are chosen in macros.conf:
+to the summary index, which the Agentic Attack Activity dashboard reads. Every search is also a Splunk Enterprise
+Security correlation search (action.correlationsearch.enabled and label) that raises a notable and a risk event on
+aad_entity, and the searches are shared to all apps so ES can see them. Data sources are chosen in macros.conf:
 aad_indexes plus one macro per data source.
 
 Output is deterministic: the same commit gives the same bytes. Needs pySigma and the Splunk backend
@@ -37,6 +42,11 @@ OUT = ROOT / "deploy" / "splunk"
 REPO = "https://github.com/ThreatDefence/agentic-attack-detections"
 NAME = "agentic-attack-detections"
 ARTEX_APP = ROOT / "frameworks" / "artex" / "splunk"
+# Every saved search name the app has shipped. Admins enable searches by name in local/savedsearches.conf, so a rename
+# turns a search off without a word. The build fails when a shipped name disappears, until it is added to RENAMED.
+SHIPPED_NAMES = ROOT / "deploy" / "splunk" / "shipped-search-names.txt"
+# Old name: new name, or None for a search that was removed. Listed in README.txt so admins can enable the new name.
+RENAMED = {}
 
 # Framework folder -> display name, card color, console port, one-line description (README "What each framework is").
 FRAMEWORKS = {
@@ -106,6 +116,10 @@ FRAMEWORKS = {
     "cochise": ("Cochise", "#A42932", "", "Research prototype that drives an assumed-breach attack on an Active Directory lab."),
     "deadend-cli": ("Deadend CLI", "#2A38BF", "", "Black-box web pentest agent: a Bun terminal UI driving a Python agent with sandboxed tools."),
     "ares": ("Ares", "#1769D0", "", "Dreadnode's Rust multi-agent platform that chains impacket, NetExec and certipy to attack Active Directory."),
+    "clpz": ("CLPZ", "#C0392B", "", "Private automated intrusion and fraud kit, known only from the telemetry of the intrusion where it was seen."),
+    "autoredteam": ("AutoRedTeam", "#6B8E23", "", "Red team platform with a deterministic exploit engine and an autonomous agent in a Kali container."),
+    "echidna": ("Echidna", "#8E6C8A", "8888", "Pentest collaboration server that holds testers' shells, with an unauthenticated API and LLM suggestions."),
+    "mergen": ("Mergen", "#C9742E", "4096", "CyberStrike rebrand on OpenCode with injection probe markers and an autonomous campaign mode."),
     "prompt-packs": ("Offensive prompt packs", "#B0A8B9", "", "Skill files, subagents and jailbreak prompts that turn a coding agent into an attack tool."),
     "behaviors": ("AI agent behaviors", "#D9DEE5", "", "What points at an AI agent whatever the framework: agent CLIs running attack tools, model APIs, machine-speed bursts."),
     "general": ("General intrusion", "#AEB6C2", "", "Intrusion steps seen in agent attacks that any attacker takes: sprays, web shells, Kerberoasting, callbacks."),
@@ -120,15 +134,16 @@ CIM_FIELDS = {
     "file_event": {"TargetFilename": "file_path"},
     "registry_set": {"TargetObject": "registry_path", "Details": "registry_value_data"},
     "dns_query": {"QueryName": "query"},
-    "proxy": {"c-uri": "url", "c-useragent": "http_user_agent", "cs-host": "url_domain"},
+    "proxy": {"c-uri": "url", "c-useragent": "http_user_agent", "cs-host": "url_domain", "cs-method": "http_method"},
     # Request headers are rarely a field in web server logs; a header marker is searched for in the whole event.
     "webserver": {"cs-uri-stem": "uri_path", "cs-uri-query": "uri_query", "cs-user-agent": "http_user_agent",
-                  "cs-method": "http_method", "cs-referer": "http_referrer", "cs-headers": "_raw"},
+                  "cs-method": "http_method", "cs-referer": "http_referrer", "cs-host": "url_domain", "cs-headers": "_raw"},
 }
 SOURCE_MACRO = {"process_creation": "aad_process", "file_event": "aad_file", "registry_set": "aad_registry",
                 "dns_query": "aad_dns", "proxy": "aad_proxy", "webserver": "aad_web",
                 ("aws", "cloudtrail"): "aad_aws_cloudtrail", ("azure", "signinlogs"): "aad_azure_signin",
                 ("azure", "auditlogs"): "aad_azure_audit", ("azure", "activitylogs"): "aad_azure_activity",
+                ("azure", "keyvault"): "aad_azure_keyvault", ("azure", "storage"): "aad_azure_storage",
                 ("okta", "okta"): "aad_okta"}
 SEVERITY = {"informational": 2, "low": 3, "medium": 4, "high": 5, "critical": 6}
 
@@ -149,6 +164,10 @@ MACROS = [
      "Entra ID audit log."),
     ("aad_azure_activity", "`aad_indexes` (sourcetype=azure:monitor:activity OR (sourcetype=mscs:azure:eventhub category=Administrative))",
      "Azure activity log."),
+    ("aad_azure_keyvault", "`aad_indexes` (sourcetype=azure:keyvault OR (sourcetype=mscs:azure:eventhub category=AuditEvent))",
+     "Azure Key Vault audit log (AuditEvent)."),
+    ("aad_azure_storage", "`aad_indexes` (sourcetype=azure:storage OR (sourcetype=mscs:azure:eventhub (category=StorageRead OR category=StorageWrite OR category=StorageDelete)))",
+     "Azure Storage resource logs (StorageRead, StorageWrite, StorageDelete)."),
     ("aad_okta", "`aad_indexes` (sourcetype=OktaIM2:log OR sourcetype=okta:im2)", "Okta system log."),
     ("aad_network", "`aad_indexes` (tag=network OR tag=web OR tag=authentication OR sourcetype=aws:cloudtrail)",
      "Events searched for reported addresses: network traffic, web, sign-ins and CloudTrail."),
@@ -161,6 +180,10 @@ MACROS = [
      "The host or address a result is about: the source for web, sign-in and cloud events, the machine for endpoint events."),
     ("aad_active_indicator", "where isnull(review_by) OR review_by=\"\" OR strptime(review_by, \"%Y-%m-%d\") >= relative_time(now(), \"-1d@d\")",
      "Indicators past their review date are leads to recheck, not matches."),
+    ("aad_indicator_confidence", "where confidence!=\"low\"",
+     "Which indicator rows the indicator searches alert on. Ships without low-confidence rows: those are mostly mainstream\n"
+     "# model APIs (api.openai.com, api.anthropic.com, openrouter.ai, Bedrock) that match on every machine where AI tools\n"
+     "# are allowed. Set it to search * to include them."),
 ]
 
 ARTEX_TECHNIQUES = {
@@ -276,6 +299,20 @@ def techniques_of(tags):
     return sorted(set(out))
 
 
+def tactics_of(techniques, tags=()):
+    """The ATT&CK tactics a search counts for in the chain search, as shortnames. For each technique: the tactics the
+    rule's tags name that the technique belongs to, or the technique's only tactic. A technique that belongs to several
+    tactics, with none of them named, counts for none: counting all of them would make one sign-in rule look like four
+    steps of an attack."""
+    import attack
+    named = {str(t).split(".", 1)[1].lower() for t in tags if str(t).lower().startswith("attack.")}
+    out = set()
+    for tid in techniques:
+        own = attack.techniques().get(tid, {}).get("tactics", [])
+        out.update([t for t in own if t in named] or (own if len(own) == 1 else []))
+    return sorted(out)
+
+
 def annotations(techniques):
     return json.dumps({"mitre_attack": techniques}, separators=(", ", ": "))
 
@@ -355,12 +392,16 @@ def sigma_searches():
         description = re.sub(r"\s+", " ", (rule.description or title)).strip()
         head, sep, tail = top_level_split(spl.strip())
         query = (f"`{macro}` ({head.strip()})" if head.strip() else f"`{macro}`") + (f" {sep}{tail}" if sep else "")
-        query = split_pipes(query) + f'\n| eval aad_framework="{fw}", aad_rule="{name}"\n| `aad_entity`'
+        # fields - _raw: the summary index keeps the _raw of a result that has one and drops every other field, so
+        # without it the summary rows of an event search carry no search_name, aad_entity or aad_framework, and the
+        # dashboard and the chain search never see them.
+        query = split_pipes(query) + f'\n| eval aad_framework="{fw}", aad_rule="{name}"\n| `aad_entity`\n| fields - _raw'
         searches.append((fw, name, {
             "description": f"{description} Sigma rule {path.relative_to(ROOT).as_posix()}, id {rule.id}.",
             "search": query,
             "_level": str(level).lower() if level else "medium",
             "_techniques": techniques_of(tags),
+            "_tactics": tactics_of(techniques_of(tags), tags),
             "_timeframe": timeframe,
         }))
     return searches
@@ -373,7 +414,7 @@ def artex_searches():
         if name not in ARTEX_TECHNIQUES:
             raise SystemExit(f"frameworks/artex/splunk: add ATT&CK techniques for {name!r} to ARTEX_TECHNIQUES")
         s = dict(s)
-        s["search"] = s["search"] + f'\n| eval aad_framework="artex", aad_rule="{name}"\n| `aad_entity`'
+        s["search"] = s["search"] + f'\n| eval aad_framework="artex", aad_rule="{name}"\n| `aad_entity`\n| fields - _raw'
         s["_techniques"] = ARTEX_TECHNIQUES[name]
         out.append(("artex", name, s))
     return out
@@ -423,6 +464,7 @@ TRANSFORMS = [
     ("aad_ioc_domain", {"filename": "aad_ioc_domain.csv", "match_type": "WILDCARD(match)", "case_sensitive_match": "false", "max_matches": "10"}),
     ("aad_ioc_hash", {"filename": "aad_ioc_hash.csv", "case_sensitive_match": "false", "max_matches": "10"}),
     ("aad_ioc_user_agent", {"filename": "aad_ioc_user_agent.csv", "match_type": "WILDCARD(match)", "case_sensitive_match": "false", "max_matches": "10"}),
+    ("aad_search_tactics", {"filename": "aad_search_tactics.csv"}),
 ]
 
 INDICATOR_TAIL = """| lookup {lookup} match AS aad_value OUTPUT value AS indicator type AS indicator_type confidence framework actor source review_by
@@ -431,6 +473,7 @@ INDICATOR_TAIL = """| lookup {lookup} match AS aad_value OUTPUT value AS indicat
 | mvexpand i
 | eval indicator=mvindex(indicator, i), indicator_type=mvindex(indicator_type, i), confidence=mvindex(confidence, i), framework=mvindex(framework, i), actor=mvindex(actor, i), source=mvindex(source, i), review_by=mvindex(review_by, i)
 | `aad_active_indicator`
+| `aad_indicator_confidence`
 | eval aad_framework=split(framework, " ")
 | {entity}
 | stats count min(_time) AS first_seen max(_time) AS last_seen values(sourcetype) AS sourcetypes values(host) AS hosts BY aad_entity aad_value indicator indicator_type confidence aad_framework actor source
@@ -460,9 +503,43 @@ def indicator_searches():
                                  "search": head + "\n" + INDICATOR_TAIL.format(
                                      lookup=lookup, name=name,
                                      entity="eval aad_entity=aad_value" if lookup == "aad_ioc_ip" else "`aad_entity`"),
-                                 "_level": "high", "_techniques": techs, "_window": ("-25h@h", "-1h@h"),
+                                 "_level": "high", "_techniques": techs, "_window": ("-2h@h", "-1h@h"),
                                  "_cron": f"{minute_for(name)} * * * *"}))
     return out
+
+
+# The chain search. It reads the rows the other searches wrote to the summary index, so it works with and without
+# Enterprise Security. Rows are counted once (a search can write the same hit in more than one run), a 15-minute
+# window slides over each entity's rows by event time, and a chain is reported in the run after its newest row was
+# written. It carries no technique of its own.
+CHAIN_NAME = "AI agent behaviors - Three ATT&CK tactics on one entity in 15 minutes"
+CHAIN_HEAD = f'index=summary search_name=* aad_entity=* search_name!="{CHAIN_NAME}"'
+CHAIN_TAIL = f"""| lookup aad_search_tactics search_name OUTPUT tactics AS aad_tactics
+| where isnotnull(aad_tactics)
+| stats min(_indextime) AS indexed BY _time aad_entity search_name aad_tactics
+| eval aad_tactic=split(aad_tactics, " ")
+| sort 0 _time
+| streamstats time_window=15m dc(aad_tactic) AS tactic_count dc(search_name) AS search_count values(aad_tactic) AS tactics values(search_name) AS searches min(_time) AS first_seen max(indexed) AS newest BY aad_entity
+| where tactic_count>=3 AND search_count>=3
+| stats max(tactic_count) AS tactic_count max(search_count) AS search_count values(tactics) AS tactics values(searches) AS searches min(first_seen) AS first_seen max(_time) AS last_seen max(newest) AS newest BY aad_entity
+| addinfo
+| where newest >= info_max_time - 3600
+| eval _time=last_seen, aad_framework="behaviors", aad_rule="{CHAIN_NAME}"
+| convert ctime(first_seen) ctime(last_seen)
+| fields aad_entity tactic_count tactics search_count searches first_seen last_seen aad_framework aad_rule"""
+
+
+def chain_search():
+    return ("behaviors", CHAIN_NAME, {
+        "description": ("Three or more of this app's searches, covering three or more ATT&CK tactics, named the same entity (host, "
+                        "user or address in aad_entity) with events inside one 15-minute window. A person working by hand "
+                        "rarely moves from the first probe to credentials and on to the next system this fast. An agent "
+                        "does. Reads the summary index, so it only sees searches that are enabled, and reports a chain in "
+                        "the hourly run after its newest result was written. Tactics per search are in the lookup "
+                        "aad_search_tactics."),
+        "search": CHAIN_HEAD + "\n" + CHAIN_TAIL,
+        "_level": "medium", "_techniques": [], "_tactics": [], "_window": ("-4h@m", "now"),
+        "_cron": f"{minute_for(CHAIN_NAME)} * * * *"})
 
 
 def saved_search_settings(name, s, artex=False):
@@ -498,14 +575,74 @@ def saved_search_settings(name, s, artex=False):
         out["action.summary_index"] = "1"
         out["action.summary_index._name"] = "summary"
     out["action.correlationsearch.annotations"] = annotations(s["_techniques"])
+    out.update(es_settings(name, out))
     return out
+
+
+# Splunk Enterprise Security lists a saved search as a correlation search only when it carries
+# action.correlationsearch.enabled and a label, and raises a notable and risk for it only through these two actions.
+# ES 8 lists it under Detections only when it also carries action.correlationsearch.detection_type (ebd: event-based
+# detection), and reads the notable's drilldowns from the JSON list drilldown_searches, not drilldown_name and
+# drilldown_search.
+ES_DRILLDOWNS = [{"name": "Events from $aad_entity$", "search": "`aad_indexes` \"$aad_entity$\"",
+                  "earliest_offset": "$info_min_time$", "latest_offset": "$info_max_time$"}]
+ES_URGENCY = {2: "informational", 3: "low", 4: "medium", 5: "high", 6: "critical"}
+ES_RISK_SCORE = {"informational": 10, "low": 25, "medium": 50, "high": 75, "critical": 100}
+ES_DOMAIN = {"aad_process": "endpoint", "aad_file": "endpoint", "aad_registry": "endpoint", "aad_hashes": "endpoint",
+             "aad_dns": "network", "aad_proxy": "network", "aad_web": "network", "aad_domains": "network",
+             "aad_network": "network", "aad_azure_signin": "access", "aad_okta": "access", "aad_aws_cloudtrail": "access",
+             "aad_azure_audit": "identity", "aad_azure_activity": "access", "aad_azure_keyvault": "access",
+             "aad_azure_storage": "access", "aad_user_agents": "threat"}
+
+
+def es_domain(search):
+    m = re.match(r"\s*`([a-z_]+)`", search)
+    if m and m.group(1) in ES_DOMAIN:
+        return ES_DOMAIN[m.group(1)]
+    return "threat"
+
+
+def es_settings(name, out):
+    severity = ES_URGENCY.get(int(str(out.get("alert.severity", "4")).strip()), "medium")
+    risk = [{"risk_object_field": "aad_entity", "risk_object_type": "system", "risk_score": ES_RISK_SCORE[severity]}]
+    return {
+        "action.correlationsearch.enabled": "1",
+        "action.correlationsearch.label": name,
+        "action.correlationsearch.detection_type": "ebd",
+        "action.notable": "1",
+        "action.notable.param.rule_title": f"{name} on $aad_entity$",
+        # ES fills $field$ tokens in the notable's description; the full text stays in description.
+        "action.notable.param.rule_description": out["description"].replace("$", ""),
+        "action.notable.param.security_domain": es_domain(out["search"]),
+        "action.notable.param.severity": severity,
+        "action.notable.param.nes_fields": "aad_entity",
+        "action.notable.param.drilldown_searches": json.dumps(ES_DRILLDOWNS),
+        "action.risk": "1",
+        "action.risk.param._risk": json.dumps(risk, separators=(", ", ": ")),
+        "action.risk.param._risk_message": f"{name} on $aad_entity$",
+        "action.risk.param._risk_score": str(ES_RISK_SCORE[severity]),
+        "action.risk.param.verbose": "0",
+    }
+
+
+def filter_macro(name):
+    """The per-search filter macro: empty as shipped, for local exclusions that survive upstream changes to the search."""
+    return "aad_filter_" + re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+
+
+def with_filter(name, search):
+    """Insert | `aad_filter_<search>` right after the base search, where the raw event fields are still there."""
+    lines = search.split("\n")
+    at = next((i for i in range(1, len(lines)) if lines[i].lstrip().startswith("|")), len(lines))
+    return "\n".join(lines[:at] + [f"| `{filter_macro(name)}`"] + lines[at:])
 
 
 def savedsearches():
     sig = sigma_searches()
     art = artex_searches()
     ind = indicator_searches()
-    names = [n for _, n, _ in sig + art + ind]
+    chain = chain_search()
+    names = [n for _, n, _ in sig + art + ind + [chain]]
     dup = sorted({n for n in names if names.count(n) > 1})
     if dup:
         raise SystemExit(f"duplicate saved search names: {dup}")
@@ -517,19 +654,30 @@ def savedsearches():
         rows.append((order.index(fw), 1, name, saved_search_settings(name, s)))
     for _, name, s in ind:
         rows.append((len(order), 0, name, saved_search_settings(name, s)))
+    rows.append((order.index("behaviors"), 2, chain[1], saved_search_settings(chain[1], chain[2])))
+    tactics = sorted((name, " ".join(s["_tactics"] if "_tactics" in s else tactics_of(s["_techniques"])))
+                     for _, name, s in sig + art + ind)
     rows.sort(key=lambda r: (r[0], r[1], r[2].lower()))
+    filters = [filter_macro(name) for _, _, name, _ in rows]
+    dup = sorted({f for f in filters if filters.count(f) > 1})
+    if dup:
+        raise SystemExit(f"two saved searches share a filter macro name: {dup}")
+    for _, _, name, s in rows:
+        s["search"] = with_filter(name, s["search"])
     text = HEADER.format(repo=REPO) + (
         "# Every search ships disabled. Point the macros in macros.conf at your data, run a search over 30 days to baseline it,\n"
         "# then enable it. Results go to the summary index for the Agentic Attack Activity dashboard and to Triggered Alerts.\n"
-        "# ATT&CK techniques are in action.correlationsearch.annotations, which Splunk Enterprise Security reads.\n\n")
+        "# ATT&CK techniques are in action.correlationsearch.annotations. In Splunk Enterprise Security every search is a\n"
+        "# correlation search that raises a notable and a risk event on aad_entity once it is enabled.\n\n")
     text += "\n".join(stanza(name, s) for _, _, name, s in rows)
     per_fw = {}
-    for fw, _, _ in sig + art:
+    for fw, _, _ in sig + art + [chain]:
         per_fw[fw] = per_fw.get(fw, 0) + 1
-    return text, per_fw, len(rows), len(ind)
+    return (text, per_fw, len(rows), len(ind), [{"search_name": n, "tactics": t} for n, t in tactics if t],
+            [(filter_macro(name), name) for _, _, name, _ in rows])
 
 
-def macros_conf():
+def macros_conf(filters):
     text = HEADER.format(repo=REPO) + "# Point aad_indexes at your indexes. Change a data source macro if your data is not tagged for the CIM.\n\n"
     for name, definition, comment in MACROS:
         text += f"# {comment}\n" + stanza(name, {"definition": definition}) + "\n"
@@ -540,6 +688,12 @@ def macros_conf():
         if name == "artex_indexes":
             s["definition"] = "`aad_indexes`"
         text += stanza(name, s) + "\n"
+    text += ("# One filter macro per saved search, appended right after its base search. Each ships as search *, which keeps\n"
+             "# every event. To tune a search, override only its macro in local/macros.conf, for example\n"
+             "# definition = search NOT user IN (\"svc-deploy\", \"svc-backup\"), instead of copying the whole search: the copy\n"
+             "# would hide every later upstream change to it.\n")
+    for macro, name in filters:
+        text += f"# {name}\n" + stanza(macro, {"definition": "search *"}) + "\n"
     return text.rstrip("\n") + "\n"
 
 
@@ -551,6 +705,21 @@ def transforms_conf():
     for name, s in artex.items():
         text += stanza(name, s) + "\n"
     return text.rstrip("\n") + "\n"
+
+
+# aad_web leaves out proxy logs with NOT tag=proxy. On a Splunk where no add-on defines the proxy tag, Splunk reads
+# that as matching nothing ("The tag 'proxy' does not exist"), and every web server search returned no results there.
+# The app defines the tag itself, on an event type that matches no event.
+EVENTTYPES = """
+# Defines the proxy tag for the aad_web macro (NOT tag=proxy). Splunk returns nothing for NOT tag=proxy when no
+# add-on defines that tag. This event type matches no event.
+[aad_proxy_tag_defined]
+search = sourcetype="aad:no-events"
+"""
+TAGS = """
+[eventtype=aad_proxy_tag_defined]
+proxy = enabled
+"""
 
 
 def app_conf(version):
@@ -595,7 +764,7 @@ export = system
 export = none
 
 [savedsearches]
-export = none
+export = system
 """
 
 
@@ -692,25 +861,58 @@ def readme(version, per_fw, total, n_ind, counts):
             lines.append(f"  {display}: {per_fw[fw]}")
     lines += [f"  Indicator searches: {n_ind} (addresses, domains, file hashes, user agents)", "",
               f"Lookups: aad_indicators.csv has all {counts['all']} rows of iocs/indicators.csv. aad_ioc_ip, aad_ioc_domain,",
-              "aad_ioc_hash and aad_ioc_user_agent hold the rows the indicator searches match on.", "",
+              "aad_ioc_hash and aad_ioc_user_agent hold the rows the indicator searches match on. aad_search_tactics.csv",
+              "has the ATT&CK tactics of each search, for the search that counts tactics per entity.", "",
               "Set up:",
               "  1. Install the app (Apps > Manage Apps > Install app from file).",
               "  2. Settings > Advanced search > Search macros: point aad_indexes at your indexes. The data source macros",
               "     (aad_process, aad_file, aad_registry, aad_dns, aad_proxy, aad_web, aad_aws_cloudtrail, aad_azure_*,",
               "     aad_okta) use CIM tags and sourcetypes; change one if your data is tagged differently.",
               "  3. Run a search over 30 days to baseline it, then enable it.",
-              "  4. Enabled searches write their results to the summary index; the dashboard reads them from there.", ""]
+              "  4. Enabled searches write their results to the summary index; the dashboard reads them from there.", "",
+              "Tuning:",
+              "  Every search has its own filter macro, aad_filter_<search name>, right after its base search. It ships as",
+              "  search *. To exclude your own roles or add a pre-filter, override only that macro in local/macros.conf,",
+              "  for example definition = search NOT user IN (\"svc-deploy\"). Do not copy the search text into local/: the copy",
+              "  hides every later change to the search. The indicator searches skip low-confidence rows (mostly mainstream",
+              "  model APIs) through aad_indicator_confidence; set it to search * to include them.", "",
+              "Updating:",
+              "  Install the new package over the old one; settings in local/ are kept. Search names do not change between",
+              "  releases unless they are listed below, so searches enabled by name in local/ stay enabled. For new",
+              "  indicators between app updates, copy lookups/aad_indicators.csv and lookups/aad_ioc_*.csv from a newer",
+              "  package into the installed app: the searches read them on their next run.", ""]
+    if RENAMED:
+        lines.append("Renamed or removed searches (enable the new name if you had the old one enabled):")
+        lines += [f"  {old} -> {new or '(removed)'}" for old, new in sorted(RENAMED.items())]
+        lines.append("")
     return "\n".join(lines)
 
 
+def check_names(names):
+    """Fail on a shipped search name that is gone and not in RENAMED. Returns the updated list of shipped names."""
+    shipped = set(SHIPPED_NAMES.read_text(encoding="utf-8").splitlines()) if SHIPPED_NAMES.exists() else set()
+    gone = sorted(shipped - set(names) - set(RENAMED))
+    if gone:
+        raise SystemExit("saved searches renamed or removed: " + "; ".join(gone) + ". Admins enable searches by name, so "
+                         "a rename turns the search off. Keep the name, or add it to RENAMED in tools/build_splunk.py.")
+    bad = sorted(n for n, new in RENAMED.items() if new and new not in names)
+    if bad:
+        raise SystemExit(f"RENAMED points at searches that do not exist: {bad}")
+    return "".join(n + "\n" for n in sorted(shipped | set(names)))
+
+
 def build(version):
-    ss, per_fw, total, n_ind = savedsearches()
+    ss, per_fw, total, n_ind, tactics, filters = savedsearches()
+    shipped = check_names([name for _, name in filters])
     files_lookups, counts = lookups()
+    files_lookups["aad_search_tactics.csv"] = csv_text(tactics, ["search_name", "tactics"])
     files = {
         "default/app.conf": app_conf(version),
         "default/savedsearches.conf": ss,
-        "default/macros.conf": macros_conf(),
+        "default/macros.conf": macros_conf(filters),
         "default/transforms.conf": transforms_conf(),
+        "default/eventtypes.conf": HEADER.format(repo=REPO) + EVENTTYPES,
+        "default/tags.conf": HEADER.format(repo=REPO) + TAGS,
         "default/data/ui/nav/default.xml": NAV,
         "default/data/ui/views/agentic_attack_activity.xml": dashboard(counts),
         "metadata/default.meta": META,
@@ -718,7 +920,7 @@ def build(version):
     }
     for name, text in files_lookups.items():
         files[f"lookups/{name}"] = text
-    return files, per_fw, total
+    return files, per_fw, total, shipped
 
 
 def version_from_changelog():
@@ -752,13 +954,16 @@ def main():
         print("\n".join(bad) if bad else f"appinspect: {report['summary']}")
         return 1 if bad else 0
     version = (args.version or version_from_changelog()).lstrip("v")
-    files, per_fw, total = build(version_from_changelog())
+    files, per_fw, total, shipped = build(version_from_changelog())
     app_dir = OUT / APP
     if args.check:
         on_disk = {p.relative_to(app_dir).as_posix(): p.read_text(encoding="utf-8") for p in app_dir.rglob("*") if p.is_file()}
         if on_disk != files:
             changed = sorted(set(on_disk) ^ set(files) | {k for k in files if on_disk.get(k) != files[k]})
             print("deploy/splunk/ is out of date. Run tools/build_splunk.py and commit it. Differs: " + ", ".join(changed))
+            return 1
+        if not SHIPPED_NAMES.exists() or SHIPPED_NAMES.read_text(encoding="utf-8") != shipped:
+            print(f"{SHIPPED_NAMES.relative_to(ROOT)} is out of date. Run tools/build_splunk.py and commit it.")
             return 1
         print(f"splunk app: {total} saved searches, up to date")
     else:
@@ -768,10 +973,11 @@ def main():
             dest = app_dir / n
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(text, encoding="utf-8")
+        SHIPPED_NAMES.write_text(shipped, encoding="utf-8")
         print(f"deploy/splunk/{APP}: {total} saved searches ({', '.join(f'{k} {v}' for k, v in per_fw.items())}), {len(files)} files")
     if args.package:
         if version != version_from_changelog():
-            files, _, _ = build(version)
+            files, _, _, _ = build(version)
         print(f"{package(files, Path(args.package))}")
     return 0
 

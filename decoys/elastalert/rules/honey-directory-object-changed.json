@@ -1,0 +1,7 @@
+{
+  "sources": ["audit"],
+  "where": [{"is": ["category", "AuditLogs"]}, {"not": {"contains": ["operation", "_Get", "_List"]}}],
+  "decoys": [{"kind": "entra_object", "field": "audit_target_id"}],
+  "planter": "after_planting",
+  "query_key": "audit_actor_ip"
+}

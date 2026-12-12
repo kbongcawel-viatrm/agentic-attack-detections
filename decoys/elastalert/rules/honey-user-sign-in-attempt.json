@@ -1,0 +1,6 @@
+{
+  "sources": ["signin"],
+  "where": [{"is": ["category", "SignInLogs", "NonInteractiveUserSignInLogs"]}],
+  "decoys": [{"kind": "entra_user", "field": "signin_upn"}],
+  "query_key": "azure_ip"
+}

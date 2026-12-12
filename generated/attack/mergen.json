@@ -1,0 +1,72 @@
+{
+ "description": "15 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "domain": "enterprise-attack",
+ "gradient": {
+  "colors": [
+   "#ffe9e9",
+   "#dc2626"
+  ],
+  "maxValue": 5,
+  "minValue": 0
+ },
+ "hideDisabled": false,
+ "legendItems": [],
+ "links": [
+  {
+   "label": "Rules",
+   "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+  }
+ ],
+ "name": "mergen",
+ "selectTechniquesAcrossTactics": true,
+ "showTacticsRow": true,
+ "techniques": [
+  {
+   "comment": "KQL hunt: Mergen on a host you monitor; Sentinel analytics: Mergen offensive agent run on a host; Sigma: Mergen Engagement Files Written; Sigma: Mergen Offensive Agent CLI Started; YARA: Mergen_Firewall_Audit_Log",
+   "enabled": true,
+   "score": 5,
+   "showSubtechniques": true,
+   "techniqueID": "T1059"
+  },
+  {
+   "comment": "Suricata: 3817366 TD Mergen client request to a Mergen server (x-mergen-directory); Suricata: 3817367 TD Mergen server in API-only mode; Suricata: 3817368 TD Mergen web console page",
+   "enabled": true,
+   "score": 3,
+   "showSubtechniques": true,
+   "techniqueID": "T1071.001"
+  },
+  {
+   "comment": "KQL hunt: Mergen in web and proxy logs: its probe markers against your sites, and its own user agents leaving your network; Suricata: 3817361 TD Mergen inject_probe Django template add marker in URI; Suricata: 3817362 TD Mergen inject_probe Django template add marker in request body",
+   "enabled": true,
+   "score": 3,
+   "showSubtechniques": true,
+   "techniqueID": "T1190"
+  },
+  {
+   "comment": "YARA: Mergen_Source_Or_Binary",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1588.002"
+  },
+  {
+   "comment": "Suricata: 3817365 TD Mergen user agent",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1594"
+  },
+  {
+   "comment": "KQL hunt: Mergen in web and proxy logs: its probe markers against your sites, and its own user agents leaving your network; KQL hunt: Mergen on a host you monitor; Sigma: Mergen Offensive Agent CLI Started; Suricata: 3817363 TD Mergen inject_probe XSS tag probe data-p nonce in URI; Suricata: 3817364 TD Mergen inject_probe XSS tag probe data-p nonce in request body",
+   "enabled": true,
+   "score": 5,
+   "showSubtechniques": true,
+   "techniqueID": "T1595.002"
+  }
+ ],
+ "versions": {
+  "attack": "20",
+  "layer": "4.5",
+  "navigator": "5.1.0"
+ }
+}

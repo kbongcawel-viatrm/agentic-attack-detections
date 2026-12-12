@@ -30,6 +30,14 @@
   method: POST
   body: cmd=echo OSPROBE_abcd
   expect: [webshell-probe-body]
+- name: probe for the Claude Code credential file
+  path: /.claude/.credentials.json
+  method: HEAD
+  expect: [probe-markers]
+- name: probe for the Cursor MCP configuration with a query string
+  path: /.cursor/mcp.json
+  query: v=1
+  expect: [probe-markers]
 - name: HexStrike XSS reflection probe
   path: /search
   query: q=%3Cscript%3EhexstrikeXSSTest123%3C/script%3E
@@ -59,6 +67,24 @@
 - name: Hermes results folder
   path: /hermes-results/report.md
   expect: [hermes-results-path]
+- name: ARTEX run-time canary user agent with a random suffix (issue 120)
+  path: /api/v1/events
+  method: POST
+  ua: artex-canary-ku2wzzev
+  expect: [framework-user-agents]
+- name: ARTEX run-time canary at the end of a browser user agent (issue 120)
+  path: /api/v1/events
+  method: POST
+  ua: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 artex-canary-h4v9w2xr
+  expect: [framework-user-agents]
+- name: ARTEX not-found calibration path with another suffix (issue 120)
+  path: /zzz-nonexistent-404
+  ua: curl/8.5.0
+  expect: [probe-markers]
+- name: ARTEX not-found calibration text file with another suffix (issue 120)
+  path: /zzz-nonexistent-probe-12345.txt
+  ua: curl/8.5.0
+  expect: [probe-markers]
 
 # Near misses: must stay silent
 - name: normal browser request
@@ -90,6 +116,11 @@
   path: /docs/opencode/setup
 - name: header value that mentions X-ARTX-KEY
   headers: {X-Debug: X-ARTX-KEY}
+- name: canary in a user agent without the artex name
+  ua: Mozilla/5.0 canary-ku2wzzev
+- name: an ordinary missing page probed by curl
+  path: /nonexistent-page
+  ua: curl/8.5.0
 - name: OSPROBE in lowercase in a body
   method: POST
   body: text=osprobe_ is a word in this blog post
@@ -103,3 +134,10 @@
   ua: "Scope Weaver/1.0"
 - name: an address next to a listed one
   ip: 1.14.104.209
+- name: an MCP configuration below the web root, as a code browser serves it
+  path: /team/app/src/branch/main/.cursor/mcp.json
+- name: VS Code settings, not the MCP file
+  path: /.vscode/settings.json
+- name: an assistant file path in a query string, not the path
+  path: /search
+  query: q=/.claude/mcp.json

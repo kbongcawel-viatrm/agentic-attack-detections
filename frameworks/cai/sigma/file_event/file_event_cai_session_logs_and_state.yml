@@ -10,6 +10,7 @@ references:
     - https://github.com/ThreatDefence/agentic-attack-detections
 author: ThreatDefence
 date: 2026-11-26
+modified: 2026-12-09
 tags:
     - attack.resource-development
     - attack.t1588.002
@@ -17,7 +18,8 @@ logsource:
     category: file_event
 detection:
     selection_log:
-        TargetFilename|re: '[/\\]\.cai[/\\]logs[/\\]([A-Za-z0-9_-]+_)?cai_[0-9a-f-]{36}_\d{8}_\d{6}_.*\.jsonl$'
+        # The dash leads each class: Elasticsearch reads a trailing dash as a range and rejects the pattern
+        TargetFilename|re: '[/\\]\.cai[/\\]logs[/\\]([-A-Za-z0-9_]+_)?cai_[-0-9a-f]{36}_\d{8}_\d{6}_.*\.jsonl$'
     selection_auth:
         TargetFilename|endswith:
             - '/.cai/api_auth.json'

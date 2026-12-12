@@ -1,0 +1,4 @@
+# Process Started From Memory or Posing as a Kernel Worker on Linux
+# Sigma id e59d0566-d157-5f49-bc88-22cc74a11dfc, pipeline microsoft_xdr
+DeviceProcessEvents
+| where (FolderPath startswith "/memfd:" or ProcessCommandLine startswith "[kworker/") and (not(FolderPath contains "runc_cloned"))

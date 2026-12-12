@@ -1,0 +1,11 @@
+SET unmapped_fields = "nullify";
+FROM logs-o365.audit-*
+| WHERE event.ingested >= NOW() - 15 minutes
+| WHERE event.provider IN ("SharePoint", "OneDrive") AND event.action != "FileUploaded"
+    AND COALESCE(TO_LOWER(user.id), "") != "app@sharepoint"
+| EVAL decoy_key = TO_LOWER(file.name)
+| LOOKUP JOIN decoy-assets ON decoy_key
+| WHERE decoy_kind == "m365_document"
+| STATS events = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp), operations = VALUES(event.action),
+    user_agents = VALUES(user_agent.original)
+    BY user.id, source.ip, file.name, o365.audit.SiteUrl, decoy.id = decoy_id, decoy.chain_id = chain_id

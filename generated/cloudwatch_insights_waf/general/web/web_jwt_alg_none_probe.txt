@@ -1,0 +1,7 @@
+# Unsigned JWT With alg none Sent to a Web Application
+# Sigma id 78ba682f-dd9b-592c-a387-3bd2c619e06b, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter httpRequest.args like /(?i)(?:eyJhbGciOiJub25lI|eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lI|eyJhbGciOiJOb25lI|eyJhbGciOiJOT05FI|eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0\.|eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lIn0\.)/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

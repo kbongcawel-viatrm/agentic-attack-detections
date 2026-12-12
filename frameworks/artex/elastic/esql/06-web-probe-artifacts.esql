@@ -5,7 +5,7 @@
 // Base64 is case-sensitive and LIKE matches case exactly, so do not lower-case the field or the prefixes.
 FROM logs-*
 | WHERE @timestamp > NOW() - 30 days AND url.original IS NOT NULL
-| WHERE url.original LIKE "*zzz-nonexistent-xyz123*" OR url.original LIKE "*zzz_nonexistent_abc.txt*" OR url.original LIKE "*Notexist-xyz*"
+| WHERE TO_LOWER(url.original) LIKE "*zzz-nonexistent*" OR TO_LOWER(url.original) LIKE "*zzz_nonexistent*" OR url.original LIKE "*Notexist-xyz*"
     OR url.original LIKE "*eyJhbGciOiJub25lI*" OR url.original LIKE "*eyJ0eXAiOiJKV1QiLCJhbGciOiJub25lI*"
     OR url.original LIKE "*eyJhbGciOiJOb25lI*" OR url.original LIKE "*eyJhbGciOiJOT05FI*"
     OR url.original LIKE "*code=AAAA&state=notvalidb64!!*"

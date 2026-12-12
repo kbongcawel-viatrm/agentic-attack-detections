@@ -1,9 +1,11 @@
+# pySigma 2.2 and sigma-cli 4 drop the line breaks in multi-line descriptions ("renamed builds" becomes "renamedbuilds")
+# and change the generated rules, so stay on pySigma 1.x until the outputs are rebuilt and reviewed on 2.x.
 pyyaml>=6
-sigma-cli>=3.1
-pySigma>=1.0
-pySigma-backend-splunk
-pySigma-backend-kusto
-pySigma-backend-elasticsearch
+sigma-cli>=3.1,<4
+pySigma>=1.0,<2
+pySigma-backend-splunk<3
+pySigma-backend-kusto<2
+pySigma-backend-elasticsearch<2.2
 yara-python>=4.5
 stix2>=3.0
 scapy>=2.6

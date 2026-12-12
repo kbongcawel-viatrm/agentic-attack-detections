@@ -1,0 +1,8 @@
+# Next.js Revalidate or Draft API Called From Outside
+# Sigma id ddedefcd-de57-50e3-85d7-7c3d37d76a70, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter (cs_method like /(?i)^POST$/ and cs_uri_stem like /(?i)(?:^\/api\/revalidate|^\/api\/draft|^\/api\/preview|^\/api\/exit-draft)/)
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

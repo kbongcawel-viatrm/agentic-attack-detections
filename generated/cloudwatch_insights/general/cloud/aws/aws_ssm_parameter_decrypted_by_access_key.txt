@@ -1,0 +1,7 @@
+# SSM Parameter Read With Decryption Using an IAM User Key
+# Sigma id 25d822d3-d15a-5be0-937e-d24e9681fd5c, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter (eventSource like /(?i)^ssm\.amazonaws\.com$/ and eventName like /(?i)(?:^GetParameter$|^GetParameters$|^GetParametersByPath$)/ and requestParameters.withDecryption = true and userIdentity.type like /(?i)^IAMUser$/)
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

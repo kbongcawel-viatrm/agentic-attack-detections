@@ -1,0 +1,52 @@
+title: FRP or NPS Reverse Tunnel Client Started
+id: a76ebfb4-bdf2-53c9-93db-461dccb234dc
+status: experimental
+description: |
+    Detects the FRP client (frpc) or the NPS client (npc) starting, by name, by an FRP configuration file on the
+    command line (frpc.toml, frpc.ini, frpc.yaml, frpc.json), or by the NPS connection arguments -server= and
+    -vkey= that a renamed binary keeps. Both tools open a reverse tunnel from inside the network to a server the
+    operator controls. Censys found FRP and NPS tunnels on hosts that also run ARTEX consoles, and Volt Typhoon
+    planted frpc under service-like names. Covers Windows, Linux and macOS.
+references:
+    - https://github.com/fatedier/frp
+    - https://github.com/ehang-io/nps
+    - https://labs.cloudsecurityalliance.org/research/csa-research-note-artex-agentic-pentest-frameworks-in-the-wi/
+    - https://brandefense.io/odin-research/what-is/frp/
+    - https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-038a
+author: ThreatDefence
+date: 2026-12-03
+tags:
+    - attack.command-and-control
+    - attack.t1572
+    - attack.t1090.002
+logsource:
+    category: process_creation
+detection:
+    selection_frp_image:
+        Image|endswith:
+            - '/frpc'
+            - '\frpc.exe'
+    selection_frp_config:
+        CommandLine|contains:
+            - 'frpc.toml'
+            - 'frpc.ini'
+            - 'frpc.yaml'
+            - 'frpc.yml'
+            - 'frpc.json'
+    selection_nps_args:
+        CommandLine|contains|all:
+            - '-server='
+            - '-vkey='
+    selection_npc_image:
+        Image|endswith:
+            - '/npc'
+            - '\npc.exe'
+    selection_npc_args:
+        CommandLine|contains:
+            - '-server='
+            - '-config='
+            - ' install'
+    condition: selection_frp_image or selection_frp_config or selection_nps_args or (selection_npc_image and selection_npc_args)
+falsepositives:
+    - Administrators and developers who use FRP or NPS to publish a service. Keep a list of the hosts that are allowed to
+level: medium

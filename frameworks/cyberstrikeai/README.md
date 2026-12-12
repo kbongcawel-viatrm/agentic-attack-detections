@@ -2,7 +2,7 @@
 
 Part of [Agentic Attack Detections](../../README.md). Shared indicators and feeds live at the repository root; the rules for behaviors that every agentic framework shows are in [`behaviors/`](../../behaviors).
 
-Detection rules, hunting queries and indicators for **CyberStrikeAI**, a Go operator console whose AI agents run about 90 security tools, and which also builds its own implants, runs C2 listeners, manages webshells and takes orders over chat platforms. Tool approval is off by default. Team Cymru tied a CyberStrikeAI server to the campaign that compromised more than 600 FortiGate firewalls, Kaspersky found its implants in attacks on education organizations in Africa and Latin America, and Elastic traced an AWS intrusion to one of its consoles.
+Detection rules, hunting queries and indicators for **CyberStrikeAI**, a Go operator console whose AI agents run about 90 security tools, and which also builds its own implants, runs C2 listeners, manages webshells and takes orders over chat platforms. Tool approval is off by default. Team Cymru tied a CyberStrikeAI server to the campaign that compromised more than 600 FortiGate firewalls, Kaspersky found its implants in attacks on education organizations in Africa and Latin America, and Elastic traced an AWS intrusion to one of its consoles. Microsoft reported on November 25, 2026 that ThreatBook (微步在线) offers a CyberStrikeAI Enterprise Edition next to ARTEX Pro ([report](https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/)); nothing here is specific to that edition.
 
 | | |
 |---|---|

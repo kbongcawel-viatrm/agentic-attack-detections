@@ -1,0 +1,7 @@
+# Decepticon Telemetry or Installer Domain Lookup
+# Sigma id 105f6b2a-35dc-54c6-9fa5-18fa67bbc576, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+filter (query_name like /(?i)(?:^decepticon-telemetry-gateway\.purpleailab\.workers\.dev\.?$|\.decepticon-telemetry-gateway\.purpleailab\.workers\.dev\.?$)/ or query_name like /(?i)(?:^decepticon\.red\.?$|\.decepticon\.red\.?$)/)
+| display @timestamp, @logStream, query_name, query_type, rcode, srcaddr, srcids.instance, vpc_id, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,4 @@
+# AI Assistant or Editor Settings Written by Another Process
+# Sigma id 28216ec1-58d7-491a-b808-d037e59a81d1, pipeline microsoft_xdr
+DeviceFileEvents
+| where (FolderPath endswith "\\.claude\\settings.json" or FolderPath endswith "\\.claude\\settings.local.json" or FolderPath endswith "\\.mcp.json" or FolderPath endswith "\\.cursor\\mcp.json" or FolderPath endswith "\\.vscode\\mcp.json" or FolderPath endswith "\\.vscode\\settings.json" or FolderPath endswith "\\.vscode\\tasks.json") and (not((InitiatingProcessFolderPath endswith "\\claude.exe" or InitiatingProcessFolderPath endswith "\\code.exe" or InitiatingProcessFolderPath endswith "\\code - insiders.exe" or InitiatingProcessFolderPath endswith "\\cursor.exe" or InitiatingProcessFolderPath endswith "\\windsurf.exe")))

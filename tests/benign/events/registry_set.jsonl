@@ -1,0 +1,5 @@
+{"TargetObject": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\OneDrive", "Details": "C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe /background", "Image": "C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe", "Computer": "WS-FINANCE-04"}
+{"TargetObject": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\Slack", "Details": "C:\\Users\\jsmith\\AppData\\Local\\slack\\slack.exe", "Image": "C:\\Users\\jsmith\\AppData\\Local\\slack\\Update.exe", "Computer": "WS-FINANCE-04"}
+{"TargetObject": "HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\Signature Updates\\SignatureLocation", "Details": "https://wdcp.microsoft.com", "Image": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\MpCmdRun.exe", "Computer": "WS-FINANCE-04"}
+{"TargetObject": "HKCU\\SOFTWARE\\Classes\\ms-screenclip\\shell\\open\\command", "Details": "C:\\Windows\\System32\\ScreenClippingHost.exe", "Image": "C:\\Windows\\explorer.exe", "Computer": "WS-FINANCE-04"}
+{"TargetObject": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Start", "Details": "2", "Image": "C:\\Windows\\System32\\services.exe", "Computer": "WS-FINANCE-04"}

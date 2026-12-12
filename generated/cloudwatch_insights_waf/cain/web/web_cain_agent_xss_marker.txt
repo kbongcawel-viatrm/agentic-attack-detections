@@ -1,0 +1,7 @@
+# Cain XSS Echo Marker in Web Logs
+# Sigma id 02d84781-b039-59de-a12a-f746c2fbb153, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter httpRequest.args like /(?i)cainxss7f3a/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

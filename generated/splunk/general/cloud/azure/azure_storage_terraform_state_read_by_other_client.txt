@@ -1,0 +1,3 @@
+# Terraform State Read by a Client Other Than Terraform
+# Sigma id fcea4ceb-2630-5e5a-ae64-a3b05cb161fa, pipeline splunk_windows
+operationName IN ("GetBlob", "CopyBlob", "StartCopyBlob") properties.objectKey="*.tfstate*" NOT properties.userAgentHeader="*HashiCorp Terraform*"

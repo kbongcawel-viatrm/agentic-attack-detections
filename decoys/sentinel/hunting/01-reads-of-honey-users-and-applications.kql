@@ -1,0 +1,18 @@
+// Microsoft Graph reads of honey users and applications
+// Agentic attack detections by ThreatDefence (decoys). Source: https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys
+// ATT&CK: T1087.004 (Account Discovery: Cloud Account), T1526 (Cloud Service Discovery)
+// Example hunt for Microsoft Sentinel. It needs Microsoft Graph activity logs, which many tenants do not collect.
+// A sign-in attempt on a honey user raises an alert by itself. This hunt shows the step before it: who asked Microsoft
+// Graph for the honey objects by ID. Listing every user also returns them and does not show here, because the ID is
+// not in the request. Portal views by administrators show up too, so read the caller before judging.
+
+let Ids = toscalar(_GetWatchlist('DECOY_ASSETS')
+    | extend Kind = tostring(column_ifexists("Kind", ""))
+    | where Kind == "entra_object"
+    | summarize make_list(tolower(tostring(SearchKey))));
+MicrosoftGraphActivityLogs
+| where TimeGenerated > ago(14d)
+| where tolower(RequestUri) has_any (Ids)
+| summarize Requests=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Methods=make_set(RequestMethod, 5),
+    Uris=make_set(RequestUri, 10), UserAgents=make_set(UserAgent, 5) by UserId, ServicePrincipalId, AppId, IPAddress
+| order by FirstSeen asc

@@ -1,0 +1,30 @@
+name: upstream-drift
+
+# Weekly check that each framework still emits the signals the rules look for.
+# tools/check_upstream.py clones each framework's upstream source and confirms
+# the strings in frameworks/<fw>/signals.yml are still there; a disappeared
+# signal fails the run so the drift is surfaced.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+jobs:
+  upstream-drift:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install -r tools/requirements.txt
+      - name: Check each framework still emits its signals
+        run: python tools/check_upstream.py --report upstream-drift.md
+      - name: Upload the drift report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream-drift
+          path: upstream-drift.md

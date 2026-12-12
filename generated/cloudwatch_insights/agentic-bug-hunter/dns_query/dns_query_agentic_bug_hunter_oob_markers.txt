@@ -1,0 +1,7 @@
+# Agentic Bug Hunter Out-of-Band Payload Marker Resolved
+# Sigma id 9de3c394-884f-534e-b3a0-1db0acd835bc, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+filter query_name like /^(ssrf|xxe|sqli|rce|log4j)-[0-9a-f]{12}\./
+| display @timestamp, @logStream, query_name, query_type, rcode, srcaddr, srcids.instance, vpc_id, @message
+| sort @timestamp desc
+| limit 1000

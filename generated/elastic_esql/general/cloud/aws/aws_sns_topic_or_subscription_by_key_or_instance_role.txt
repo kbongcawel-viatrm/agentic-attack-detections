@@ -1,0 +1,3 @@
+# SNS Topic or Subscription Created With a Key or Instance Role
+# Sigma id 5ad5ce43-c65e-550f-a6bb-c8963f4f0585, pipeline ecs
+from * metadata _id, _index, _version | where event.provider=="sns.amazonaws.com" and (event.action in ("CreateTopic", "Subscribe", "SetTopicAttributes")) and (userIdentity.type=="IAMUser" or userIdentity.principalId rlike ".*:i-[0-9a-f]{8,17}") and not source.address=="cloudformation.amazonaws.com"

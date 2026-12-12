@@ -1,0 +1,41 @@
+[metadata]
+creation_date = "2026/12/04"
+maturity = "development"
+updated_date = "2026/12/04"
+
+[rule]
+author = ["ThreatDefence"]
+description = """
+Alerts from three or more different rules, covering three or more ATT&CK tactics, name the same host (or the same user, for alerts with no host), and their events fit in one 15-minute window. A person working by hand rarely moves from the first probe to credentials and on to the next system this fast. An agent does. The rule reads the Security alerts index, so it counts the alerts of every rule in the space that carries an ATT&CK tactic, and needs no framework name. Elastic ships the same idea over 24 hours (Multiple Alerts in Different ATT&CK Tactics on a Single Host). It runs every five minutes and reports a chain when one of its alerts was written in the last six, so a chain can be reported twice.
+"""
+false_positives = [
+    "A vulnerability scanner or an authorized penetration test against the host",
+    "Several rules that describe the same event under different tactics",
+]
+from = "now-30m"
+interval = "5m"
+language = "esql"
+license = "MIT"
+name = "Three ATT&CK Tactics on One Host or User in 15 Minutes"
+references = ["https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/"]
+risk_score = 47
+rule_id = "b014dff1-be36-54cb-bdfc-5ee718b7c693"
+severity = "medium"
+tags = ["Use Case: Threat Detection", "Rule Type: Higher-Order Rule", "Data Source: Security alerts"]
+type = "esql"
+query = '''
+from .alerts-security.alerts-*
+| where kibana.alert.rule.threat.tactic.id is not null and kibana.alert.rule.rule_id != "b014dff1-be36-54cb-bdfc-5ee718b7c693"
+| eval entity_type = case(host.name is not null, "host", user.name is not null, "user", null), entity_name = coalesce(host.name, user.name)
+| where entity_name is not null
+| eval seen = coalesce(kibana.alert.original_time, @timestamp)
+| eval slot = date_trunc(5 minutes, seen)
+| eval window_start = mv_append(mv_append(slot, slot - 5 minutes), slot - 10 minutes)
+| mv_expand window_start
+| stats tactics = count_distinct(kibana.alert.rule.threat.tactic.id), rules = count_distinct(kibana.alert.rule.rule_id), tactic_names = values(kibana.alert.rule.threat.tactic.name), rule_names = values(kibana.alert.rule.name), first_seen = min(seen), last_seen = max(seen), newest_alert = max(@timestamp) by entity_type, entity_name, window_start
+| where tactics >= 3 and rules >= 3
+| stats tactics = max(tactics), rules = max(rules), tactic_names = values(tactic_names), rule_names = values(rule_names), first_seen = min(first_seen), last_seen = max(last_seen), newest_alert = max(newest_alert) by entity_type, entity_name
+| where newest_alert >= now() - 6 minutes
+| eval host.name = case(entity_type == "host", entity_name), user.name = case(entity_type == "user", entity_name)
+| keep host.name, user.name, tactics, rules, tactic_names, rule_names, first_seen, last_seen, newest_alert
+'''

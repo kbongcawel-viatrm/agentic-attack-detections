@@ -1,0 +1,7 @@
+# EC2 Instance Connect SSH Key Pushed
+# Sigma id 937c08e7-6b02-567c-8e82-1000d4b318f2, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter (eventSource like /(?i)^ec2-instance-connect\.amazonaws\.com$/ and eventName like /(?i)(?:^SendSSHPublicKey$|^SendSerialConsoleSSHPublicKey$)/)
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

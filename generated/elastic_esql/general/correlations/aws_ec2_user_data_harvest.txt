@@ -1,0 +1,5 @@
+# EC2 User Data or Console Output Harvested Across Instances
+# Sigma id 44ac1e2b-aad2-5654-851a-a0b457b6ba09, pipeline ecs
+from * metadata _id, _index, _version | where (event.provider=="ec2.amazonaws.com" and event.action=="DescribeInstanceAttribute" and requestParameters.attribute=="userData" or event.provider=="ec2.amazonaws.com" and (event.action in ("GetConsoleOutput", "GetConsoleScreenshot", "GetPasswordData"))) and (userIdentity.type=="IAMUser" or userIdentity.principalId rlike ".*:i-[0-9a-f]{8,17}")
+| eval timebucket=date_trunc(10minutes, @timestamp) | stats value_count=count_distinct(requestParameters.instanceId) by timebucket, aws.cloudtrail.user_identity.arn
+| where value_count >= 3

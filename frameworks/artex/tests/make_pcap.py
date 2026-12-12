@@ -64,6 +64,19 @@ session("10.0.0.23", CONSOLE, 40013, 8787, req("/", "Mozilla/5.0 (Windows NT 10.
 session("10.0.0.24", CONSOLE, 40014, 8787, req("/", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"),
         resp('{"error":"unauthorized"}', ctype="application/json", status="401 Unauthorized",
              extra='WWW-Authenticate: Basic realm="Restricted"\r\nX-Artex-Auth: basic\r\n'))
+# Renamed console that keeps only the stock Chinese page description, under a plain "Console" title
+session("10.0.0.25", CONSOLE, 40016, 8787, req("/", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"),
+        resp('<html><head><title>Console</title><meta name="description" content="LLM \u9a71\u52a8\u7684\u81ea\u4e3b\u6e17\u900f\u6d4b\u8bd5\u7cfb\u7edf\u63a7\u5236\u53f0"/>'
+             '<script src="/_next/static/chunks/main.js"></script></head></html>', status="200 OK"))
+# Renamed consoles that keep only the title ending, in English, Chinese and Korean
+for who, sport, ending in [("10.0.0.26", 40017, "Autonomous Penetration Testing Console"),
+                           ("10.0.0.27", 40018, "\u81ea\u4e3b\u6e17\u900f\u6d4b\u8bd5\u63a7\u5236\u53f0"),
+                           ("10.0.0.28", 40019, "\uc790\uc728 \uce68\ud22c \ud14c\uc2a4\ud2b8 \ucf58\uc194")]:
+    session(who, CONSOLE, sport, 8787, req("/", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"),
+            resp(f'<html><head><title>FORANG \u2014 {ending}</title><script src="/_next/static/chunks/main.js"></script></head></html>', status="200 OK"))
+# Near miss: a page that talks about the English title ending without it ending a title
+session("198.51.100.9", WEB, 40020, 80, req("/blog", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"),
+        resp("<html><head><title>Blog</title></head><body>An Autonomous Penetration Testing Console review</body></html>", status="200 OK"))
 # Near miss: a realm that only starts with Artex
 session("198.51.100.8", WEB, 40015, 80, req("/", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"),
         resp("", status="401 Unauthorized", extra='WWW-Authenticate: Basic realm="Artexis Portal"\r\n'))

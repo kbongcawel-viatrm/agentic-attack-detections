@@ -1,0 +1,4 @@
+# Run Key Named Updater That Starts PowerShell
+# Sigma id 79abdc44-b4a8-51cf-afcd-0cc656bdcdcc, pipeline microsoft_xdr
+DeviceRegistryEvents
+| where (RegistryKey endswith "\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater" or RegistryKey endswith "\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater") and (RegistryValueData contains "powershell" or RegistryValueData contains "pwsh")

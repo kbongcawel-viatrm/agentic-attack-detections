@@ -1,0 +1,8 @@
+# Agentic Bug Hunter Scanner Markers in Web Logs
+# Sigma id 6e8b9896-8608-56e0-96ed-a67d31fe57cb, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter (cs_user_agent like /(?i)(?:^agentic-bug-hunter\/|Bug-Bounty-Research$|waf-response-analyzer\/1\.0)/ or cs_uri_query like /(?i)(?:_waftest=|window\.__cbbx)/ or cs_uri_stem like /(?i)(?:crlftest=1|\/saml-control-)/)
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

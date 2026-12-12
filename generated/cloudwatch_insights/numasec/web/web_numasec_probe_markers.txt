@@ -1,0 +1,9 @@
+# numasec Probe Markers in Web Server Logs
+# Sigma id af595a98-eec8-5530-a2b4-5bbf124f69e3, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+# Not covered here: field cs-host is not in web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter (cs_user_agent like /(?i)(?:^numasec$|^numasec-appsec-probe\/)/ or cs_uri_stem like /(?i)^\/numasec_404_check_/ or cs_uri_query like /(?i)numasec-xss/)
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

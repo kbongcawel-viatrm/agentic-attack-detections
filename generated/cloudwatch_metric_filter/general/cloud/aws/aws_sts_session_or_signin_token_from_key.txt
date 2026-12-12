@@ -1,0 +1,5 @@
+# Session or Sign-in Token Minted From a Key
+# Sigma id e867cfdb-2f7f-5c57-a161-272aef51cf17, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+# Case sensitive, as every metric filter is.
+{ ($.eventSource = "sts.amazonaws.com" && ($.eventName = "GetSessionToken" || $.eventName = "GetFederationToken")) || ($.eventSource = "signin.amazonaws.com" && $.eventName = "GetSigninToken") || ($.eventSource = "signin.amazonaws.com" && $.eventName = "ConsoleLogin" && $.userIdentity.type = "IAMUser") }

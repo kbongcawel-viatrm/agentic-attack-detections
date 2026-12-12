@@ -1,0 +1,5 @@
+# OpenHack Out-of-Band Collector Resolved
+# Sigma id 7f31fda5-23a9-554f-9c36-584deaef6934, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ $.query_name = "oob.openhack.com." || $.query_name = "*.oob.openhack.com." }

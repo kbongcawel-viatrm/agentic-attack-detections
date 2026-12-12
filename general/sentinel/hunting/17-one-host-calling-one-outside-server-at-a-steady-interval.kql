@@ -1,0 +1,29 @@
+// One host calling one outside server at a steady interval
+// Agentic attack detections by ThreatDefence (general intrusion behavior). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1071 (Application Layer Protocol), T1573 (Encrypted Channel)
+// Example hunt for Defender XDR advanced hunting and Microsoft Sentinel. Test and baseline before alerting.
+// An implant checks in on a timer, so its connections to its server are evenly spaced, hour after hour. People and most
+// software are not that regular. This hunt measures the gaps between one device's connections to one outside address
+// and port, and keeps the pairs whose gaps barely vary. A network sensor cannot do this: it takes hours of history.
+// It will also return software that polls on a timer (update checks, monitoring agents, mail clients, time sync). Read
+// the process names, and remove the pairs you know.
+
+let Window = 1d;
+let MinConnections = 20;   // fewer than this is not enough to call a rhythm
+let MinGapSec = 30;        // faster than this is a busy client, not a timer
+let MaxSpread = 0.2;       // (90th percentile gap - 10th percentile gap) / median gap
+DeviceNetworkEvents
+| where Timestamp > ago(Window)
+| where ActionType == "ConnectionSuccess" and RemoteIPType == "Public"
+| project Timestamp, DeviceName, RemoteIP, RemotePort, InitiatingProcessFileName
+| sort by DeviceName asc, RemoteIP asc, RemotePort asc, Timestamp asc
+| extend GapSec = iff(DeviceName == prev(DeviceName) and RemoteIP == prev(RemoteIP) and RemotePort == prev(RemotePort),
+    datetime_diff('second', Timestamp, prev(Timestamp)), long(null))
+| summarize Connections=count(), MedianGapSec=percentile(GapSec, 50), FastGapSec=percentile(GapSec, 10), SlowGapSec=percentile(GapSec, 90),
+    FirstSeen=min(Timestamp), LastSeen=max(Timestamp), Processes=make_set(InitiatingProcessFileName, 5)
+    by DeviceName, RemoteIP, RemotePort
+| where Connections >= MinConnections and MedianGapSec >= MinGapSec
+| extend Spread = round(todouble(SlowGapSec - FastGapSec) / MedianGapSec, 2)
+| where Spread <= MaxSpread
+| project DeviceName, RemoteIP, RemotePort, Connections, MedianGapSec, Spread, FirstSeen, LastSeen, Processes
+| order by Spread asc, Connections desc

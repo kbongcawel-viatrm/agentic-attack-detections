@@ -24,6 +24,10 @@
     "comment": "artex | medium | ReversingLabs | review by 2027-05-17"
   },
   {
+    "ip": "103.158.45.246",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "103.229.52.185",
     "comment": "artex | medium | ThreatDefence | review by 2027-05-19"
   },
@@ -68,8 +72,20 @@
     "comment": "cyberstrikeai | medium | Kaspersky | review by 2027-05-01"
   },
   {
+    "ip": "109.120.37.30",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "109.123.250.22",
     "comment": "artex | medium | Cisco Talos and ReversingLabs | review by 2027-05-12"
+  },
+  {
+    "ip": "109.237.233.52",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "112.120.34.17",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "118.107.222.232",
@@ -80,6 +96,18 @@
     "comment": "pentagi | low | RST Cloud | review by 2027-05-01"
   },
   {
+    "ip": "121.143.99.191",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "122.117.135.202",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "122.45.170.63",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "124.155.252.63",
     "comment": "artex | medium | CrowdStrike | review by 2027-04-05"
   },
@@ -88,12 +116,28 @@
     "comment": "pentagi | low | RST Cloud | review by 2027-05-01"
   },
   {
+    "ip": "128.0.182.166",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "132.243.238.34",
     "comment": "artex | medium | Cisco Talos and ReversingLabs | review by 2027-05-12"
   },
   {
     "ip": "134.175.236.45",
     "comment": "artex | low | Threat Landscape | review by 2027-05-12"
+  },
+  {
+    "ip": "138.199.58.34",
+    "comment": "clpz | medium | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "138.199.58.40",
+    "comment": "clpz | medium | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "138.36.34.190",
+    "comment": "clpz | medium | Private incident response | review by 2027-06-07"
   },
   {
     "ip": "141.147.178.203",
@@ -112,12 +156,48 @@
     "comment": "artex | medium | Microsoft | review by 2027-04-19"
   },
   {
+    "ip": "146.70.100.98",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "146.70.143.155",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "146.70.163.214",
+    "comment": "clpz | high | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "146.70.248.4",
+    "comment": "clpz | medium | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "149.102.251.162",
+    "comment": "clpz | high | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "149.102.251.167",
+    "comment": "clpz | medium | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "149.102.251.169",
+    "comment": "clpz | high | Private incident response | review by 2027-06-07"
+  },
+  {
     "ip": "149.104.29.60",
     "comment": "artex | low | Threat Landscape | review by 2027-05-12"
   },
   {
+    "ip": "149.255.35.138",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "15.235.160.67",
     "comment": "artex | medium | Cisco Talos and ReversingLabs | review by 2027-05-12"
+  },
+  {
+    "ip": "151.237.57.129",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "154.12.61.65",
@@ -168,6 +248,10 @@
     "comment": "artex | medium | ReversingLabs | review by 2027-05-17"
   },
   {
+    "ip": "167.250.91.129",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "167.88.172.97",
     "comment": "artex | medium | Wiz Research | review by 2027-04-20"
   },
@@ -188,8 +272,28 @@
     "comment": "cairn strix hermes | medium | Gambit Security | review by 2027-03-21"
   },
   {
+    "ip": "172.82.66.119",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "172.86.84.225",
     "comment": "artex | medium | ThreatDefence | review by 2027-05-19"
+  },
+  {
+    "ip": "176.121.7.75",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "176.226.140.53",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "176.62.228.82",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "176.62.229.206",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "176.65.144.71",
@@ -200,6 +304,14 @@
     "comment": "artex | medium | ThreatDefence | review by 2027-05-19"
   },
   {
+    "ip": "177.129.204.54",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "177.52.118.155",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "177.74.185.216",
     "comment": "artex | medium | ReversingLabs | review by 2027-05-17"
   },
@@ -208,12 +320,36 @@
     "comment": "artex | medium | Microsoft | review by 2027-05-05"
   },
   {
+    "ip": "178.72.246.229",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "178.77.217.52",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "18.216.44.64",
     "comment": "artex | low | Threat Landscape | review by 2027-05-12"
   },
   {
+    "ip": "181.188.202.22",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "185.152.181.15",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "185.160.21.61",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "185.186.245.144",
     "comment": "cyberstrikeai | medium | Kaspersky | review by 2027-05-01"
+  },
+  {
+    "ip": "185.19.2.152",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "185.19.40.39",
@@ -224,8 +360,36 @@
     "comment": "cairn | low | Scutum (BitForest) WAF Tech Blog | review by 2027-04-12"
   },
   {
+    "ip": "185.25.249.207",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "185.38.142.63",
     "comment": "artex | medium | ReversingLabs | review by 2027-05-17"
+  },
+  {
+    "ip": "185.52.173.122",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "185.67.78.178",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "185.74.60.80",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "185.90.164.218",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "185.90.164.4",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "185.93.93.158",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "186.240.202.69",
@@ -236,20 +400,48 @@
     "comment": "artex | low | Threat Landscape | review by 2027-05-12"
   },
   {
-    "ip": "187.15.88.186",
-    "comment": "artex | medium | Microsoft | review by 2027-04-19"
+    "ip": "187.103.56.47",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
-    "ip": "187.15.89.186",
-    "comment": "artex | medium | Microsoft | review by 2027-04-19"
+    "ip": "187.15.92.155",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
-    "ip": "187.15.90.217",
-    "comment": "artex | medium | Microsoft | review by 2027-04-19"
+    "ip": "187.15.95.47",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "188.120.212.214",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "188.130.130.111",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "188.75.131.212",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "188.75.152.58",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "189.1.185.123",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "190.211.124.187",
     "comment": "hermes | medium | ThreatDown | review by 2027-03-21"
+  },
+  {
+    "ip": "190.47.106.10",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "191.187.225.252",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "192.121.47.20",
@@ -270,6 +462,42 @@
   {
     "ip": "192.241.102.190",
     "comment": "artex | medium | Cisco Talos and ReversingLabs | review by 2027-05-12"
+  },
+  {
+    "ip": "193.19.205.125",
+    "comment": "clpz | high | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "193.228.206.214",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "193.86.97.133",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "193.86.97.83",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "193.86.97.86",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "193.86.97.89",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "194.1.227.97",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "197.204.234.171",
+    "comment": "clpz | medium | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "197.248.143.246",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "199.19.95.66",
@@ -294,6 +522,10 @@
   {
     "ip": "2.56.127.146",
     "comment": "artex | medium | Cisco Talos and ReversingLabs | review by 2027-05-12"
+  },
+  {
+    "ip": "202.126.93.163",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "202.181.27.115",
@@ -348,6 +580,38 @@
     "comment": "artex | medium | Cisco Talos and ReversingLabs | review by 2027-05-12"
   },
   {
+    "ip": "211.21.221.71",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "211.73.189.137",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "211.73.189.140",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "211.75.35.49",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "212.158.152.157",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "212.158.152.61",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "212.49.22.46",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "212.81.208.106",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "213.136.79.115",
     "comment": "hermes | medium | ThreatDown | review by 2027-03-21"
   },
@@ -356,12 +620,60 @@
     "comment": "hermes | medium | ThreatDown | review by 2027-03-21"
   },
   {
+    "ip": "213.184.245.27",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "213.191.117.153",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "213.21.239.62",
     "comment": "cairn strix hermes | medium | Gambit Security | review by 2027-03-21"
   },
   {
+    "ip": "213.81.174.19",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "216.105.143.146",
+    "comment": "clpz | high | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "216.183.125.200",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "216.183.125.201",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "217.76.54.42",
     "comment": "artex | medium | Cisco Talos and ReversingLabs | review by 2027-05-12"
+  },
+  {
+    "ip": "220.117.140.186",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "220.132.193.35",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "220.133.207.128",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "220.134.98.202",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "220.174.100.46",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "220.83.251.183",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "23.158.220.98",
@@ -372,12 +684,24 @@
     "comment": "pentagi | low | RST Cloud | review by 2027-05-01"
   },
   {
+    "ip": "23.227.197.229",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "23.227.198.206",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "23.248.249.90",
     "comment": "artex | medium | CrowdStrike | review by 2027-04-05"
   },
   {
     "ip": "23.95.170.215",
     "comment": "pentagi | low | RST Cloud | review by 2027-05-01"
+  },
+  {
+    "ip": "31.31.226.238",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "31.56.206.187",
@@ -394,6 +718,10 @@
   {
     "ip": "31.77.229.35",
     "comment": "artex | medium | Microsoft | review by 2027-05-05"
+  },
+  {
+    "ip": "34.156.218.56",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "36.50.135.20",
@@ -432,6 +760,10 @@
     "comment": "hermes | medium | Hunt.io | review by 2027-01-19"
   },
   {
+    "ip": "45.142.140.104",
+    "comment": "clpz | high | Private incident response | review by 2027-06-07"
+  },
+  {
     "ip": "45.142.193.132",
     "comment": "pentagi | medium | Hunt.io | review by 2027-04-13"
   },
@@ -440,8 +772,20 @@
     "comment": "artex | medium | Datadog Security Labs | review by 2027-05-08"
   },
   {
+    "ip": "45.148.10.14",
+    "comment": "clpz | high | Private incident response | review by 2027-06-07"
+  },
+  {
     "ip": "45.153.126.223",
     "comment": "artex | medium | CrowdStrike | review by 2027-04-27"
+  },
+  {
+    "ip": "45.161.237.184",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "45.172.90.130",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "45.199.130.20",
@@ -452,8 +796,36 @@
     "comment": "artex | low | Threat Landscape | review by 2027-05-12"
   },
   {
+    "ip": "45.5.45.97",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "45.71.45.246",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "45.79.183.61",
     "comment": "hermes | medium | ThreatDown | review by 2027-03-21"
+  },
+  {
+    "ip": "46.167.234.222",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "46.175.172.34",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "46.23.55.118",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "46.23.55.171",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "46.33.102.18",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "46.8.227.73",
@@ -464,12 +836,24 @@
     "comment": "artex | medium | Arctic Wolf Labs | review by 2027-05-09"
   },
   {
+    "ip": "49.238.57.250",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "50.236.159.26",
     "comment": "artex | medium | ThreatDefence | review by 2027-05-19"
   },
   {
     "ip": "51.158.154.152",
     "comment": "artex pentagi | low | RST Cloud | review by 2027-05-01"
+  },
+  {
+    "ip": "59.126.49.238",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "60.249.180.219",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "64.44.24.195",
@@ -488,6 +872,14 @@
     "comment": "artex | medium | ReversingLabs | review by 2027-05-17"
   },
   {
+    "ip": "66.165.246.73",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "69.61.200.104",
+    "comment": "clpz | high | Private incident response | review by 2027-06-07"
+  },
+  {
     "ip": "77.42.39.177",
     "comment": "artex | medium | Cisco Talos and ReversingLabs | review by 2027-05-12"
   },
@@ -500,6 +892,38 @@
     "comment": "artex | medium | Cisco Talos and ReversingLabs | review by 2027-05-12"
   },
   {
+    "ip": "80.250.56.25",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "80.253.237.154",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "80.78.226.43",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "80.78.28.250",
+    "comment": "clpz | high | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "80.78.28.36",
+    "comment": "clpz | high | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "80.78.28.37",
+    "comment": "clpz | high | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "80.78.28.40",
+    "comment": "clpz | high | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "81.177.186.247",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "82.158.88.233",
     "comment": "artex | medium | Datadog Security Labs | review by 2027-05-08"
   },
@@ -510,6 +934,10 @@
   {
     "ip": "83.229.121.12",
     "comment": "artex | medium | Cisco Talos and ReversingLabs | review by 2027-05-12"
+  },
+  {
+    "ip": "84.245.108.83",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "84.247.152.233",
@@ -528,6 +956,14 @@
     "comment": "artex | medium | ReversingLabs | review by 2027-05-17"
   },
   {
+    "ip": "87.229.96.242",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "87.255.201.8",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "88.229.22.232",
     "comment": "artex | medium | Datadog Security Labs | review by 2027-05-08"
   },
@@ -536,8 +972,40 @@
     "comment": "artex | medium | ReversingLabs | review by 2027-05-17"
   },
   {
+    "ip": "89.117.41.70",
+    "comment": "clpz | medium | Private incident response | review by 2027-06-07"
+  },
+  {
+    "ip": "89.203.148.103",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "89.28.166.14",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "89.40.206.70",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
     "ip": "89.46.234.50",
     "comment": "artex | medium | CrowdStrike | review by 2027-04-27"
+  },
+  {
+    "ip": "91.103.248.111",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "91.205.93.210",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "91.234.162.115",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
+  },
+  {
+    "ip": "91.92.103.116",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "91.92.240.238",
@@ -550,6 +1018,10 @@
   {
     "ip": "92.255.57.0/24",
     "comment": "artex | medium | Cisco Talos and ReversingLabs | review by 2027-05-12"
+  },
+  {
+    "ip": "93.183.128.31",
+    "comment": "artex | medium | FBI PSA I-120526-PSA | review by 2027-06-03"
   },
   {
     "ip": "94.183.184.254",

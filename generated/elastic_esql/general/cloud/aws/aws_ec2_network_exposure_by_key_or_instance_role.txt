@@ -1,0 +1,3 @@
+# Network Exposure or Egress Path Changed With a Key or Instance Role
+# Sigma id b213b8eb-23e9-5710-a946-83e69373a522, pipeline ecs
+from * metadata _id, _index, _version | where (event.provider=="ec2.amazonaws.com" and (event.action in ("CreateInternetGateway", "AttachInternetGateway", "CreateRoute", "ReplaceRoute", "AllocateAddress", "AssociateAddress", "AuthorizeSecurityGroupEgress", "ModifyNetworkInterfaceAttribute", "CreateVpcPeeringConnection", "AcceptVpcPeeringConnection", "CreateNatGateway", "CreateCustomerGateway", "CreateVpnConnection")) or event.provider=="ec2.amazonaws.com" and event.action=="ModifySubnetAttribute" and requestParameters.mapPublicIpOnLaunch.value==true) and (userIdentity.type=="IAMUser" or userIdentity.principalId rlike ".*:i-[0-9a-f]{8,17}")

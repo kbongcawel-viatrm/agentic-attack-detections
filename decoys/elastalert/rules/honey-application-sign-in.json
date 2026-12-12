@@ -1,0 +1,6 @@
+{
+  "sources": ["signin"],
+  "where": [{"is": ["category", "ServicePrincipalSignInLogs", "SignInLogs", "NonInteractiveUserSignInLogs"]}],
+  "decoys": [{"kind": "entra_app", "field": "signin_app_id"}],
+  "query_key": "azure_ip"
+}

@@ -1,0 +1,42 @@
+title: Instance Profile Attached or Swapped With a Key or Instance Role
+id: 192f9a85-97ff-546b-9af6-1e1c9b50e59f
+status: experimental
+description: |
+    Detects instance profiles attached, replaced or set at launch, and instance profiles created or
+    given a role, by a long-lived IAM user key or by instance-role credentials. Putting a privileged
+    role on a server the attacker controls keeps their access after keys are rotated. Seen in a real
+    intrusion: a stolen instance role tried to launch a server with its own instance profile, and a
+    stolen key built a new instance profile.
+references:
+    - https://attack.mitre.org/techniques/T1098/003/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.persistence
+    - attack.t1098.003
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_ec2:
+        eventSource: 'ec2.amazonaws.com'
+        eventName:
+            - 'AssociateIamInstanceProfile'
+            - 'ReplaceIamInstanceProfileAssociation'
+    selection_launch:
+        eventSource: 'ec2.amazonaws.com'
+        eventName: 'RunInstances'
+        requestParameters.iamInstanceProfile.name|re: '.'
+    selection_iam:
+        eventSource: 'iam.amazonaws.com'
+        eventName:
+            - 'CreateInstanceProfile'
+            - 'AddRoleToInstanceProfile'
+    caller_access_key:
+        userIdentity.type: 'IAMUser'
+    caller_instance_role:
+        userIdentity.principalId|re: ':i-[0-9a-f]{8,17}$'
+    condition: 1 of selection_* and 1 of caller_*
+falsepositives:
+    - Launch scripts that run with an IAM user key. Allowlist by user name
+level: medium

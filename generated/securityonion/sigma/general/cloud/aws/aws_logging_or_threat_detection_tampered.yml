@@ -1,0 +1,65 @@
+title: CloudTrail, CloudWatch Logs or GuardDuty Tampered With
+id: de4488e6-3bb2-5a5c-bf09-3800e052135e
+status: experimental
+description: |
+    Detects changes that stop, narrow or silence audit logging and threat detection: CloudTrail trails and
+    event data stores, log group deletion and retention changes, subscription filter removal, VPC flow log
+    deletion, Config recorders, Security Hub, and GuardDuty detectors, members, suppression filters, trusted
+    IP lists and publishing destinations. A GuardDuty trusted IP list (IPSet) silences findings for those
+    addresses, so treat it as suppression. An intruder with administrator access takes this step next.
+references:
+    - https://attack.mitre.org/techniques/T1685/002/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.defense-impairment
+    - attack.t1685.002
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection_cloudtrail:
+        eventSource: 'cloudtrail.amazonaws.com'
+        eventName:
+            - 'StopLogging'
+            - 'DeleteTrail'
+            - 'UpdateTrail'
+            - 'PutEventSelectors'
+            - 'DeleteEventDataStore'
+            - 'StopEventDataStoreIngestion'
+    selection_guardduty:
+        eventSource: 'guardduty.amazonaws.com'
+        eventName:
+            - 'DeleteDetector'
+            - 'UpdateDetector'
+            - 'DisassociateFromMasterAccount'
+            - 'DisassociateFromAdministratorAccount'
+            - 'DisassociateMembers'
+            - 'DeleteMembers'
+            - 'StopMonitoringMembers'
+            - 'ArchiveFindings'
+            - 'CreateFilter'
+            - 'UpdateFilter'
+            - 'CreateIPSet'
+            - 'UpdateIPSet'
+            - 'DeletePublishingDestination'
+            - 'UpdateOrganizationConfiguration'
+    selection_logs:
+        eventSource: 'logs.amazonaws.com'
+        eventName:
+            - 'DeleteLogGroup'
+            - 'DeleteRetentionPolicy'
+            - 'PutRetentionPolicy'
+            - 'DeleteSubscriptionFilter'
+    selection_other:
+        eventName:
+            - 'DeleteFlowLogs'
+            - 'DisableSecurityHub'
+            - 'StopConfigurationRecorder'
+            - 'DeleteConfigurationRecorder'
+            - 'DeleteDeliveryChannel'
+    condition: 1 of selection_*
+falsepositives:
+    - Applications that set retention on their own log groups (PutRetentionPolicy). Exclude them by role
+    - Planned changes to trails and detectors
+level: medium

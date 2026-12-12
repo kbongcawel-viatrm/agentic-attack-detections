@@ -1,0 +1,29 @@
+title: SSM Parameter Read With Decryption Using an IAM User Key
+id: 25d822d3-d15a-5be0-937e-d24e9681fd5c
+status: experimental
+description: |
+    Detects SecureString parameters read with decryption by a long-lived IAM user access key. Base rule for
+    the parameter harvest correlation. Applications read parameters through their roles.
+references:
+    - https://attack.mitre.org/techniques/T1555/006/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.credential-access
+    - attack.t1555.006
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 'ssm.amazonaws.com'
+        eventName:
+            - 'GetParameter'
+            - 'GetParameters'
+            - 'GetParametersByPath'
+        requestParameters.withDecryption: true
+        userIdentity.type: 'IAMUser'
+    condition: selection
+falsepositives:
+    - Deploy scripts that run with an IAM user key
+level: informational

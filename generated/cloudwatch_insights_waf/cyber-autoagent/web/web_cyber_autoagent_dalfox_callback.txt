@@ -1,0 +1,7 @@
+# Cyber-AutoAgent Dalfox Blind XSS Callback in Web Logs
+# Sigma id 68a4e040-8542-50f5-aa5b-a9c175c4b450, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter httpRequest.args like /(?i)dalfox-xss-test\.com/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

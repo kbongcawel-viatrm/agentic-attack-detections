@@ -1,0 +1,3 @@
+# RDS Snapshot Restored, Shared or Database Made Public
+# Sigma id e0bcb1b2-4a81-5cd1-a099-a425e863433f, pipeline splunk_windows
+(eventSource="rds.amazonaws.com" eventName IN ("RestoreDBInstanceFromDBSnapshot", "RestoreDBClusterFromSnapshot", "RestoreDBInstanceToPointInTime", "RestoreDBClusterToPointInTime", "RestoreDBInstanceFromS3", "CopyDBSnapshot", "CopyDBClusterSnapshot", "ModifyDBSnapshotAttribute", "ModifyDBClusterSnapshotAttribute", "StartExportTask")) OR (eventSource="rds.amazonaws.com" eventName IN ("CreateDBInstance*", "ModifyDBInstance*", "RestoreDB*") requestParameters.publiclyAccessible=true)

@@ -1,0 +1,3 @@
+# FRP or NPS Reverse Tunnel Client Started
+# Sigma id a76ebfb4-bdf2-53c9-93db-461dccb234dc, pipeline ecs
+(process.executable:(*\/frpc OR *\\frpc.exe)) OR (process.command_line:(*frpc.toml* OR *frpc.ini* OR *frpc.yaml* OR *frpc.yml* OR *frpc.json*)) OR (process.command_line:*\-server\=* AND process.command_line:*\-vkey\=*) OR ((process.executable:(*\/npc OR *\\npc.exe)) AND (process.command_line:(*\-server\=* OR *\-config\=* OR *\ install*)))

@@ -1,0 +1,8 @@
+# clpzcode Probe Markers in Web Server Logs
+# Sigma id d3b09873-eeaa-524c-b7e6-45d10fd26971, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter cs_uri_query like /(?i)(?:cachebust=clpztest1|clpzcloak=|clpzPP9x|clpzPlainChallenge123456789|clpzXX7k)/
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,10 @@
+`decoys_sp_signin` `decoys_window`
+| eval key=lower(coalesce('properties.appId', appId)), ip=coalesce('properties.ipAddress', ipAddress, callerIpAddress),
+    code=coalesce('properties.status.errorCode', 'status.errorCode', resultType),
+    result=code." ".coalesce('properties.status.failureReason', 'status.failureReason', resultDescription, ""),
+    app=coalesce('properties.servicePrincipalName', servicePrincipalName, 'properties.appDisplayName', appDisplayName),
+    resource=coalesce('properties.resourceDisplayName', resourceDisplayName)
+| `decoys_match(entra_app)`
+| stats count as attempts count(eval(tostring(code)="0")) as succeeded min(_time) as first_seen max(_time) as last_seen
+    values(result) as results values(resource) as resources by app key ip decoy_id chain_id
+| rename key as app_id

@@ -1,0 +1,79 @@
+{
+ "description": "12 rules from https://github.com/ThreatDefence/agentic-attack-detections, checked against ATT&CK 20.1. Score: the number of rules that name the technique.",
+ "domain": "enterprise-attack",
+ "gradient": {
+  "colors": [
+   "#ffe9e9",
+   "#dc2626"
+  ],
+  "maxValue": 7,
+  "minValue": 0
+ },
+ "hideDisabled": false,
+ "legendItems": [],
+ "links": [
+  {
+   "label": "Rules",
+   "url": "https://github.com/ThreatDefence/agentic-attack-detections"
+  }
+ ],
+ "name": "autoredteam",
+ "selectTechniquesAcrossTactics": true,
+ "showTacticsRow": true,
+ "techniques": [
+  {
+   "comment": "Sentinel analytics: AutoRedTeam exploit tooling or Samba payload on a host",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1059"
+  },
+  {
+   "comment": "KQL hunt: AutoRedTeam on a host you monitor, and its Samba payload on a target; Sigma: AutoRedTeam Exploit Tooling Run on an Operator Host; Sigma: AutoRedTeam Samba usermap_script Payload Run on a Target",
+   "enabled": true,
+   "score": 3,
+   "showSubtechniques": true,
+   "techniqueID": "T1059.004"
+  },
+  {
+   "comment": "YARA: AutoRedTeam_Markdown_Report",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1059.006"
+  },
+  {
+   "comment": "KQL hunt: AutoRedTeam on a host you monitor, and its Samba payload on a target; KQL hunt: AutoRedTeam's web exploit engine against your sites: fixed markers in web and proxy logs; Sentinel analytics: AutoRedTeam exploit tooling or Samba payload on a host; Sigma: AutoRedTeam Samba usermap_script Payload Run on a Target; Sigma: AutoRedTeam Web Exploit Markers in Web Logs; Suricata: 3817321 TD AutoRedTeam command injection probe marker ART_MARKER_12345; Suricata: 3817324 TD AutoRedTeam Samba usermap_script payload writing /tmp/art_ output",
+   "enabled": true,
+   "score": 7,
+   "showSubtechniques": true,
+   "techniqueID": "T1190"
+  },
+  {
+   "comment": "KQL hunt: AutoRedTeam's web exploit engine against your sites: fixed markers in web and proxy logs; Suricata: 3817322 TD AutoRedTeam WebDAV upload test PUT art_test.txt; Suricata: 3817323 TD AutoRedTeam upload test file served back",
+   "enabled": true,
+   "score": 3,
+   "showSubtechniques": true,
+   "techniqueID": "T1505.003"
+  },
+  {
+   "comment": "YARA: AutoRedTeam_Source",
+   "enabled": true,
+   "score": 1,
+   "showSubtechniques": true,
+   "techniqueID": "T1588.002"
+  },
+  {
+   "comment": "KQL hunt: AutoRedTeam on a host you monitor, and its Samba payload on a target; Sigma: AutoRedTeam Exploit Tooling Run on an Operator Host",
+   "enabled": true,
+   "score": 2,
+   "showSubtechniques": true,
+   "techniqueID": "T1610"
+  }
+ ],
+ "versions": {
+  "attack": "20",
+  "layer": "4.5",
+  "navigator": "5.1.0"
+ }
+}

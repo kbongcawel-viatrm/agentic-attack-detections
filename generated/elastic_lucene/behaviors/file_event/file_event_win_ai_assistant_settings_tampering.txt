@@ -1,0 +1,3 @@
+# AI Assistant or Editor Settings Written by Another Process
+# Sigma id 28216ec1-58d7-491a-b808-d037e59a81d1, pipeline ecs
+(file.path:(*\\.claude\\settings.json OR *\\.claude\\settings.local.json OR *\\.mcp.json OR *\\.cursor\\mcp.json OR *\\.vscode\\mcp.json OR *\\.vscode\\settings.json OR *\\.vscode\\tasks.json)) AND (NOT (process.executable.caseless:(*\\claude.exe OR *\\code.exe OR *\\code\ \-\ insiders.exe OR *\\cursor.exe OR *\\windsurf.exe)))

@@ -1,3 +1,3 @@
 # JSP Web Shell Names Seen in ARTEX Intrusions
 # Sigma id da2a1f27-1099-5c19-ab6f-820c9b3b1e6a, pipeline ecs
-from * metadata _id, _index, _version | where ends_with(TargetFilename, "/cl1217.jsp") or ends_with(TargetFilename, "/f1219a.jsp") or ends_with(TargetFilename, "/z1219.jsp") or ends_with(TargetFilename, "\\cl1217.jsp") or ends_with(TargetFilename, "\\f1219a.jsp") or ends_with(TargetFilename, "\\z1219.jsp")
+from * metadata _id, _index, _version | where ends_with(file.path, "/cl1217.jsp") or ends_with(file.path, "/f1219a.jsp") or ends_with(file.path, "/z1219.jsp") or ends_with(file.path, "\\cl1217.jsp") or ends_with(file.path, "\\f1219a.jsp") or ends_with(file.path, "\\z1219.jsp")

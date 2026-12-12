@@ -1,0 +1,5 @@
+# EC2 User Data Changed on an Existing Instance
+# Sigma id 4dba4b58-1996-5f57-9a06-0dabc623f210, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+# Case sensitive, as every metric filter is.
+{ ($.eventSource = "ec2.amazonaws.com" && $.eventName = "ModifyInstanceAttribute") && ($.requestParameters.attribute = "userData" || $.requestParameters.userData EXISTS) }

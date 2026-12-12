@@ -1,0 +1,7 @@
+# Session or Sign-in Token Minted From a Key
+# Sigma id e867cfdb-2f7f-5c57-a161-272aef51cf17, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter ((eventSource like /(?i)^sts\.amazonaws\.com$/ and eventName like /(?i)(?:^GetSessionToken$|^GetFederationToken$)/) or (eventSource like /(?i)^signin\.amazonaws\.com$/ and eventName like /(?i)^GetSigninToken$/) or (eventSource like /(?i)^signin\.amazonaws\.com$/ and eventName like /(?i)^ConsoleLogin$/ and userIdentity.type like /(?i)^IAMUser$/))
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

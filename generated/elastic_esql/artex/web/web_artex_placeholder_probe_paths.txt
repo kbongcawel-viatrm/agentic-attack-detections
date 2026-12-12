@@ -1,3 +1,3 @@
 # ARTEX Placeholder Probe Paths
 # Sigma id a3f72892-cf08-5127-acdd-8734b1e8a83b, pipeline ecs
-from * metadata _id, _index, _version | where url.path like "*/zzz-nonexistent-xyz123*" or url.path like "*zzz_nonexistent_abc.txt*" or url.path like "*Notexist-xyz*"
+from * metadata _id, _index, _version | where url.path like "*zzz-nonexistent*" or url.path like "*zzz_nonexistent*" or url.path like "*Notexist-xyz*"

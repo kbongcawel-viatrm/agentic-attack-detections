@@ -1,0 +1,35 @@
+title: Process Started From Memory or Posing as a Kernel Worker on Linux
+id: e59d0566-d157-5f49-bc88-22cc74a11dfc
+status: experimental
+description: |
+    Detects a Linux program started from an anonymous memory file (memfd_create and fexecve, so the image path
+    starts /memfd:) or started with a command line that copies a kernel worker thread name such as [kworker/0:2].
+    Kernel threads are never started with execve, so a process start event that carries their name is a user
+    program in disguise. The SNOWLIGHT stager does both when it runs VShell: it writes the payload to a memfd named
+    a and starts it as [kworker/0:2]. VShell ran on the Hermes operator's staging server (Hunt.io) and on hosts that
+    also run ARTEX consoles (Censys).
+references:
+    - https://www.sysdig.com/blog/unc5174-chinese-threat-actor-vshell
+    - https://hunt.io/blog/thailand-ministry-finance-targeted-with-hermes-ai-agent
+    - https://labs.cloudsecurityalliance.org/research/csa-research-note-artex-agentic-pentest-frameworks-in-the-wi/
+author: ThreatDefence
+date: 2026-12-03
+tags:
+    - attack.stealth
+    - attack.t1620
+    - attack.t1036.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_memfd:
+        Image|startswith: '/memfd:'
+    selection_kworker:
+        CommandLine|startswith: '[kworker/'
+    filter_runc:
+        # runc re-executes itself from a memfd named runc_cloned:/proc/self/exe on every container start
+        Image|contains: 'runc_cloned'
+    condition: 1 of selection_* and not filter_runc
+falsepositives:
+    - Other container runtimes and packers that execute from a memfd. Add their memfd names to the filter
+level: high

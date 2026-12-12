@@ -1,0 +1,5 @@
+# Deadend CLI Default Trace Collector Lookup
+# Sigma id 6ba1858b-014d-5b36-8da2-b2c19f069896, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ $.query_name = "crunch.straylabs.ai." }

@@ -1,0 +1,3 @@
+# Session or Sign-in Token Minted From a Key
+# Sigma id e867cfdb-2f7f-5c57-a161-272aef51cf17, pipeline ecs
+from * metadata _id, _index, _version | where event.provider=="sts.amazonaws.com" and (event.action in ("GetSessionToken", "GetFederationToken")) or event.provider=="signin.amazonaws.com" and event.action=="GetSigninToken" or event.provider=="signin.amazonaws.com" and event.action=="ConsoleLogin" and userIdentity.type=="IAMUser"

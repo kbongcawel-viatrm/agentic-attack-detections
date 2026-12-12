@@ -1,0 +1,5 @@
+# EC2 Instance Connect SSH Key Pushed
+# Sigma id 937c08e7-6b02-567c-8e82-1000d4b318f2, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+# Case sensitive, as every metric filter is.
+{ $.eventSource = "ec2-instance-connect.amazonaws.com" && ($.eventName = "SendSSHPublicKey" || $.eventName = "SendSerialConsoleSSHPublicKey") }

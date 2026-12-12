@@ -36,6 +36,7 @@ REPO = "https://github.com/ThreatDefence/agentic-attack-detections"
 KINDS = {"sigma": "Sigma", "sentinel": "Sentinel analytics", "hunt": "KQL hunt", "suricata": "Suricata",
          "yara": "YARA", "zeek": "Zeek notice"}
 TECHNIQUE = attack.TECHNIQUE
+GENERATED_ZEEK = ROOT / "behaviors" / "zeek" / "agentic-behaviors" / "frameworks"
 
 
 def folders():
@@ -59,8 +60,14 @@ def from_sigma(fw, base):
         yield entry(fw, "sigma", doc.get("title") or path.stem, path, techniques, tactics)
 
 
+# Rules that read the alerts of other rules and carry no technique of their own. They are left out of the coverage.
+OVER_ALERTS = {"behaviors/sentinel/analytics/three-attack-tactics-on-one-entity-in-15-minutes.yaml"}
+
+
 def from_sentinel(fw, base):
     for path in sorted(base.glob("sentinel/analytics/*.yaml")):
+        if path.relative_to(ROOT).as_posix() in OVER_ALERTS:
+            continue
         doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         yield entry(fw, "sentinel", doc.get("name") or path.stem, path, doc.get("relevantTechniques") or [])
 
@@ -102,6 +109,8 @@ def from_yara(fw, base):
 
 def from_zeek(fw, base):
     for path in sorted(base.glob("zeek/**/*.zeek")):
+        if GENERATED_ZEEK in path.parents:
+            continue  # copies of the framework scripts, counted under each framework
         text = path.read_text(encoding="utf-8")
         module = re.search(r"^module (\w+);", text, re.M)
         for block in re.findall(r"redef enum Notice::Type \+= \{(.*?)\}", text, re.S):

@@ -1,0 +1,5 @@
+# AWS AssumeRole Denied
+# Sigma id dbb225bc-1ef6-5bd1-a1bf-60e311cdee78, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+# Case sensitive, as every metric filter is.
+{ $.eventSource = "sts.amazonaws.com" && $.eventName = "AssumeRole" && $.errorCode = "AccessDenied" }

@@ -1,0 +1,7 @@
+# Audit Logs or Security Findings Read With a Key or Instance Role
+# Sigma id 48f3ab07-ee6f-5b21-bd34-b0596105f3d9, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter (((eventSource like /(?i)^cloudtrail\.amazonaws\.com$/ and eventName like /(?i)^LookupEvents$/) or ((eventSource like /(?i)^logs\.amazonaws\.com$/ and eventName like /(?i)(?:^FilterLogEvents$|^GetLogEvents$|^StartQuery$|^StartLiveTail$)/) and (requestParameters.logGroupName like /(?i)(?:cloudtrail|guardduty|flowlog|flow-log)/ or requestParameters.logGroupIdentifier like /(?i)(?:cloudtrail|guardduty|flowlog|flow-log)/)) or (eventSource like /(?i)(?:^guardduty\.amazonaws\.com$|^securityhub\.amazonaws\.com$)/ and eventName like /(?i)(?:^ListFindings$|^GetFindings$|^GetFindingsStatistics$)/)) and (userIdentity.type like /(?i)^IAMUser$/ or userIdentity.principalId like /:i-[0-9a-f]{8,17}$/))
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,27 @@
+title: msimg32.dll Written to the User Templates Folder
+id: b66678eb-a2b4-5626-b328-0504f934cdfb
+status: experimental
+description: |
+    Detects msimg32.dll written to %APPDATA%\Microsoft\Windows\Templates. The real msimg32.dll lives in System32.
+    Unit 42 saw AdaptixC2 intrusions plant a beacon under this name in the Templates folder for DLL search-order
+    hijacking. AdaptixC2 runs on hosts that also run ARTEX consoles (Censys) and was used with ARTEX by
+    Storm-3358 (Cloud Security Alliance).
+references:
+    - https://unit42.paloaltonetworks.com/adaptixc2-post-exploitation-framework/
+    - https://labs.cloudsecurityalliance.org/research/csa-research-note-artex-agentic-pentest-frameworks-in-the-wi/
+author: ThreatDefence
+date: 2026-12-03
+tags:
+    - attack.persistence
+    - attack.stealth
+    - attack.t1574.001
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection:
+        TargetFilename|endswith: '\AppData\Roaming\Microsoft\Windows\Templates\msimg32.dll'
+    condition: selection
+falsepositives:
+    - Unlikely. No Windows component keeps a copy of msimg32.dll in the Templates folder
+level: high

@@ -1,0 +1,27 @@
+id: hexstrike-server
+
+info:
+  name: HexStrike tool server
+  author: ThreatDefence
+  severity: high
+  description: |
+    A HexStrike AI tool server answering its health check (port 8888 by default). It has no
+    authentication, and POST /api/command runs any shell command, so an exposed server is remote code
+    execution for anyone who finds it.
+  reference:
+    - https://github.com/ThreatDefence/agentic-attack-detections/blob/main/frameworks/hexstrike/source-code-signals.md
+  metadata:
+    framework: hexstrike
+    source: https://github.com/ThreatDefence/agentic-attack-detections/tree/main/exposure/nuclei
+  tags: agentic,console,exposure,hexstrike
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/health"
+    matchers:
+      - type: word
+        name: health-answer
+        part: body
+        words:
+          - "HexStrike AI Tools API Server is operational"

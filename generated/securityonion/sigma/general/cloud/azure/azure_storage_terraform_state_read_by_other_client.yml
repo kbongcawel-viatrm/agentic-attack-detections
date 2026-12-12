@@ -1,0 +1,33 @@
+title: Terraform State Read by a Client Other Than Terraform
+id: fcea4ceb-2630-5e5a-ae64-a3b05cb161fa
+status: experimental
+description: |
+    Detects a .tfstate blob read by a client that is not Terraform. State files hold every secret the configuration
+    touched, including service principal secrets and storage keys. Seen in a real intrusion: an attacker stole a deployment service principal's secret from infrastructure-as-code
+    state and used it from hosts outside the organization's network. The secrets came from state files in a
+    storage account whose key the attacker had already taken.
+references:
+    - https://attack.mitre.org/techniques/T1552/001/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.credential-access
+    - attack.t1552.001
+    - attack.collection
+    - attack.t1530
+logsource:
+    product: azure
+    service: storage
+detection:
+    selection:
+        operationName:
+            - 'GetBlob'
+            - 'CopyBlob'
+            - 'StartCopyBlob'
+        properties.objectKey|contains: '.tfstate'
+    filter_terraform:
+        properties.userAgentHeader|contains: 'HashiCorp Terraform'
+    condition: selection and not filter_terraform
+falsepositives:
+    - Engineers migrating state with the Azure CLI or Storage Explorer
+level: high

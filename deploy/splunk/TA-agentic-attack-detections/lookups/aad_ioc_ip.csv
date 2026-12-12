@@ -2,9 +2,9 @@ match,value,type,confidence,framework,actor,source,review_by
 144.172.64.128/32,144.172.64.128,ipv4,medium,artex,Storm-0940,Microsoft,2027-04-19
 144.172.64.99/32,144.172.64.99,ipv4,medium,artex,Storm-0940,Microsoft,2027-04-19
 144.172.64.60/32,144.172.64.60,ipv4,medium,artex,Storm-0940,Microsoft,2027-04-19
-187.15.88.186/32,187.15.88.186,ipv4,medium,artex,Storm-0940,Microsoft,2027-04-19
-187.15.90.217/32,187.15.90.217,ipv4,medium,artex,Storm-0940,Microsoft,2027-04-19
-187.15.89.186/32,187.15.89.186,ipv4,medium,artex,Storm-0940,Microsoft,2027-04-19
+187.15.88.186/32,187.15.88.186,ipv4,medium,artex,Storm-0940,Microsoft,2026-10-17
+187.15.90.217/32,187.15.90.217,ipv4,medium,artex,Storm-0940,Microsoft,2026-10-17
+187.15.89.186/32,187.15.89.186,ipv4,medium,artex,Storm-0940,Microsoft,2026-10-17
 104.194.150.21/32,104.194.150.21,ipv4,medium,artex,Storm-0940,Wiz Research,2027-04-20
 167.88.172.97/32,167.88.172.97,ipv4,medium,artex,Storm-0940,Wiz Research,2027-04-20
 154.64.252.77/32,154.64.252.77,ipv4,medium,artex,ARTEX operators,Datadog Security Labs,2027-05-08
@@ -153,6 +153,108 @@ match,value,type,confidence,framework,actor,source,review_by
 18.216.44.64/32,18.216.44.64,ipv4,low,artex,AntiFox console operators,Threat Landscape,2027-05-12
 186.240.202.78/32,186.240.202.78,ipv4,low,artex,AntiFox console operators,Threat Landscape,2027-05-12
 186.240.202.69/32,186.240.202.69,ipv4,low,artex,AntiFox console operators,Threat Landscape,2027-05-12
+103.158.45.246/32,103.158.45.246,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+185.152.181.15/32,185.152.181.15,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+193.86.97.83/32,193.86.97.83,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+220.134.98.202/32,220.134.98.202,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+80.78.226.43/32,80.78.226.43,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+109.120.37.30/32,109.120.37.30,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+185.160.21.61/32,185.160.21.61,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+193.86.97.86/32,193.86.97.86,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+220.174.100.46/32,220.174.100.46,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+81.177.186.247/32,81.177.186.247,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+109.237.233.52/32,109.237.233.52,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+185.19.2.152/32,185.19.2.152,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+193.86.97.89/32,193.86.97.89,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+220.83.251.183/32,220.83.251.183,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+84.245.108.83/32,84.245.108.83,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+112.120.34.17/32,112.120.34.17,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+185.25.249.207/32,185.25.249.207,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+194.1.227.97/32,194.1.227.97,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+23.227.197.229/32,23.227.197.229,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+87.229.96.242/32,87.229.96.242,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+121.143.99.191/32,121.143.99.191,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+185.52.173.122/32,185.52.173.122,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+197.248.143.246/32,197.248.143.246,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+23.227.198.206/32,23.227.198.206,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+87.255.201.8/32,87.255.201.8,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+122.117.135.202/32,122.117.135.202,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+185.67.78.178/32,185.67.78.178,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+202.126.93.163/32,202.126.93.163,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+31.31.226.238/32,31.31.226.238,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+89.203.148.103/32,89.203.148.103,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+122.45.170.63/32,122.45.170.63,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+185.74.60.80/32,185.74.60.80,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+211.21.221.71/32,211.21.221.71,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+34.156.218.56/32,34.156.218.56,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+89.28.166.14/32,89.28.166.14,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+128.0.182.166/32,128.0.182.166,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+185.90.164.218/32,185.90.164.218,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+211.73.189.137/32,211.73.189.137,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+45.161.237.184/32,45.161.237.184,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+91.103.248.111/32,91.103.248.111,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+146.70.100.98/32,146.70.100.98,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+185.90.164.4/32,185.90.164.4,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+211.73.189.140/32,211.73.189.140,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+45.172.90.130/32,45.172.90.130,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+91.205.93.210/32,91.205.93.210,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+149.255.35.138/32,149.255.35.138,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+185.93.93.158/32,185.93.93.158,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+211.75.35.49/32,211.75.35.49,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+45.5.45.97/32,45.5.45.97,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+91.234.162.115/32,91.234.162.115,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+151.237.57.129/32,151.237.57.129,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+187.103.56.47/32,187.103.56.47,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+212.158.152.157/32,212.158.152.157,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+45.71.45.246/32,45.71.45.246,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+91.92.103.116/32,91.92.103.116,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+167.250.91.129/32,167.250.91.129,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+187.15.92.155/32,187.15.92.155,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+212.158.152.61/32,212.158.152.61,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+46.167.234.222/32,46.167.234.222,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+93.183.128.31/32,93.183.128.31,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+172.82.66.119/32,172.82.66.119,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+187.15.95.47/32,187.15.95.47,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+212.49.22.46/32,212.49.22.46,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+46.175.172.34/32,46.175.172.34,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+146.70.143.155/32,146.70.143.155,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+176.121.7.75/32,176.121.7.75,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+188.120.212.214/32,188.120.212.214,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+212.81.208.106/32,212.81.208.106,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+46.23.55.118/32,46.23.55.118,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+89.40.206.70/32,89.40.206.70,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+176.226.140.53/32,176.226.140.53,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+188.130.130.111/32,188.130.130.111,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+213.184.245.27/32,213.184.245.27,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+46.23.55.171/32,46.23.55.171,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+178.77.217.52/32,178.77.217.52,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+176.62.228.82/32,176.62.228.82,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+188.75.131.212/32,188.75.131.212,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+213.191.117.153/32,213.191.117.153,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+46.33.102.18/32,46.33.102.18,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+181.188.202.22/32,181.188.202.22,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+176.62.229.206/32,176.62.229.206,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+188.75.152.58/32,188.75.152.58,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+213.81.174.19/32,213.81.174.19,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+49.238.57.250/32,49.238.57.250,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+193.228.206.214/32,193.228.206.214,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+177.129.204.54/32,177.129.204.54,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+189.1.185.123/32,189.1.185.123,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+216.183.125.200/32,216.183.125.200,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+59.126.49.238/32,59.126.49.238,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+193.86.97.133/32,193.86.97.133,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+177.52.118.155/32,177.52.118.155,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+190.47.106.10/32,190.47.106.10,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+216.183.125.201/32,216.183.125.201,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+60.249.180.219/32,60.249.180.219,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+220.132.193.35/32,220.132.193.35,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+178.72.246.229/32,178.72.246.229,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+191.187.225.252/32,191.187.225.252,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+220.117.140.186/32,220.117.140.186,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+66.165.246.73/32,66.165.246.73,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+220.133.207.128/32,220.133.207.128,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+80.250.56.25/32,80.250.56.25,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
+80.253.237.154/32,80.253.237.154,ipv4,medium,artex,ARTEX operators,FBI PSA I-120526-PSA,2027-06-03
 43.246.208.207/32,43.246.208.207,ipv4,medium,hermes,"Hermes operator against Thailand's Ministry of Finance (Hades, VShell)",Hunt.io,2027-01-19
 103.97.0.57/32,103.97.0.57,ipv4,medium,hermes,"Hermes operator against Thailand's Ministry of Finance (Hades, VShell)",Hunt.io,2027-01-19
 118.107.222.232/32,118.107.222.232,ipv4,medium,hermes,"Hermes operator against Thailand's Ministry of Finance (Hades, VShell)",Hunt.io,2027-01-19
@@ -162,3 +264,22 @@ match,value,type,confidence,framework,actor,source,review_by
 213.136.79.115/32,213.136.79.115,ipv4,medium,hermes,"Carbonato Docker botnet (Costa Rica, assessed)",ThreatDown,2027-03-21
 213.136.83.197/32,213.136.83.197,ipv4,medium,hermes,"Carbonato Docker botnet (Costa Rica, assessed)",ThreatDown,2027-03-21
 190.211.124.187/32,190.211.124.187,ipv4,medium,hermes,"Carbonato Docker botnet (Costa Rica, assessed)",ThreatDown,2027-03-21
+45.142.140.104/32,45.142.140.104,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+80.78.28.36/32,80.78.28.36,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+80.78.28.37/32,80.78.28.37,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+80.78.28.40/32,80.78.28.40,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+80.78.28.250/32,80.78.28.250,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+193.19.205.125/32,193.19.205.125,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+69.61.200.104/32,69.61.200.104,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+216.105.143.146/32,216.105.143.146,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+45.148.10.14/32,45.148.10.14,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+149.102.251.169/32,149.102.251.169,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+149.102.251.162/32,149.102.251.162,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+146.70.163.214/32,146.70.163.214,ipv4,high,clpz,CLPZ operators,Private incident response,2027-06-07
+89.117.41.70/32,89.117.41.70,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07
+138.199.58.40/32,138.199.58.40,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07
+138.36.34.190/32,138.36.34.190,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07
+197.204.234.171/32,197.204.234.171,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07
+146.70.248.4/32,146.70.248.4,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07
+138.199.58.34/32,138.199.58.34,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07
+149.102.251.167/32,149.102.251.167,ipv4,medium,clpz,CLPZ operators,Private incident response,2027-06-07

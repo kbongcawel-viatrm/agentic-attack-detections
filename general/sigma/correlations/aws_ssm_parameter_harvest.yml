@@ -1,0 +1,25 @@
+title: SSM Parameter Store Harvest With an IAM User Key
+id: 74804ef7-a8b6-54e0-8f63-42309515f8d9
+status: experimental
+description: |
+    Five or more decrypted parameter reads by one IAM user in an hour. Seen in a real intrusion: stolen
+    keys read dozens of decrypted parameters.
+references:
+    - https://attack.mitre.org/techniques/T1555/006/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.credential-access
+    - attack.t1555.006
+correlation:
+    type: event_count
+    rules:
+        - 25d822d3-d15a-5be0-937e-d24e9681fd5c
+    group-by:
+        - userIdentity.arn
+    timespan: 1h
+    condition:
+        gte: 5
+falsepositives:
+    - Deploy scripts that read many parameters with an IAM user key
+level: high

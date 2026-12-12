@@ -1,0 +1,7 @@
+# ARTEX User Agent in AWS CloudTrail
+# Sigma id ea96b8da-687c-502e-b65b-938836e55638, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter userAgent like /(?i)(?:artex-readonly\/|artex-pentest\/|artex-audit\/|artex-verify\/|artex-spawn\/|ARTEX-worker\/|artex-enrich\/|artex-i21861-canary|artex-canary-|artex-agent|artex-judge-|artex-auth-pentest|ARTeX-authorized-pentest|Mozilla\/5\.0 ARTeX|Mozilla\/5\.0 \(ARTEX\)|ArtExVerify\/|ArtEx\/1\.0|scopeweaver|spa-api-recon)/
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

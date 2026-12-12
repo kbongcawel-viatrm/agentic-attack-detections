@@ -1,0 +1,4 @@
+# FRP or NPS Reverse Tunnel Client Started
+# Sigma id a76ebfb4-bdf2-53c9-93db-461dccb234dc, pipeline microsoft_xdr
+DeviceProcessEvents
+| where (FolderPath endswith "/frpc" or FolderPath endswith "\\frpc.exe") or (ProcessCommandLine contains "frpc.toml" or ProcessCommandLine contains "frpc.ini" or ProcessCommandLine contains "frpc.yaml" or ProcessCommandLine contains "frpc.yml" or ProcessCommandLine contains "frpc.json") or (ProcessCommandLine contains "-server=" and ProcessCommandLine contains "-vkey=") or ((FolderPath endswith "/npc" or FolderPath endswith "\\npc.exe") and (ProcessCommandLine contains "-server=" or ProcessCommandLine contains "-config=" or ProcessCommandLine contains " install"))

@@ -1,0 +1,31 @@
+id: e1290232-243f-5bd8-83af-cf3f514e1009
+name: FRP or NPS reverse tunnel client started on a host
+description: |
+  A host started the FRP client (frpc) or the NPS client (npc), a program with an FRP client configuration file on its
+  command line, or a program with the NPS connection arguments -server= and -vkey=, which a renamed binary keeps. Both open
+  a reverse tunnel from inside the network to a server the operator controls. Censys found FRP and NPS tunnels on hosts that
+  also run ARTEX consoles, and Volt Typhoon planted frpc under service-like names. Allow the hosts that use them on purpose.
+  Agentic attack detections by ThreatDefence (general intrusion behavior, tools seen beside ARTEX): https://github.com/ThreatDefence/agentic-attack-detections
+severity: Medium
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes: []
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CommandAndControl
+relevantTechniques:
+  - T1572
+  - T1090.002
+query: |
+  DeviceProcessEvents
+  | where FileName in~ ("frpc", "frpc.exe")
+      or ProcessCommandLine has_any ("frpc.toml", "frpc.ini", "frpc.yaml", "frpc.yml", "frpc.json")
+      or (ProcessCommandLine contains "-server=" and ProcessCommandLine contains "-vkey=")
+      or (FileName in~ ("npc", "npc.exe") and (ProcessCommandLine contains "-server=" or ProcessCommandLine contains "-config=" or ProcessCommandLine has "install"))
+  | summarize Events=count(), FirstSeen=min(TimeGenerated), Commands=make_set(substring(ProcessCommandLine, 0, 300), 10),
+      Parents=make_set(InitiatingProcessFileName, 5) by DeviceName, AccountName, FileName, FolderPath
+version: 1.0.0
+kind: Scheduled

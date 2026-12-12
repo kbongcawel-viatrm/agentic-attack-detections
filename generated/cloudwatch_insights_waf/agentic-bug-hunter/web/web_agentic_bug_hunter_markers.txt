@@ -1,0 +1,7 @@
+# Agentic Bug Hunter Scanner Markers in Web Logs
+# Sigma id 6e8b9896-8608-56e0-96ed-a67d31fe57cb, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (@message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"agentic-bug-hunter\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*Bug-Bounty-Research"|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*waf-response-analyzer\/1\.0(?:[^"\\]|\\.)*)/ or httpRequest.args like /(?i)(?:_waftest=|window\.__cbbx)/ or httpRequest.uri like /(?i)(?:crlftest=1|\/saml-control-)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

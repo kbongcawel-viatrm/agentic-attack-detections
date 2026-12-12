@@ -1,0 +1,7 @@
+# CyberStrikeAI Webshell Manager User Agent or OS Probe in Web Logs
+# Sigma id b7dfb449-f158-50ef-bedf-fda0cfd8cb79, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (@message like /(?i)"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*CyberStrikeAI-WebShell\/(?:[^"\\]|\\.)*/ or httpRequest.args like /(?i)(?:OSPROBE_|OSPROBE%5F)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

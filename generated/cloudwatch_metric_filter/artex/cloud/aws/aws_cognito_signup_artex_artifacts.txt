@@ -1,0 +1,5 @@
+# Cognito Sign-Up With ARTEX Artifacts
+# Sigma id d5e48c3b-e7a2-595f-80f1-5fe5e2602d4f, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+# Case sensitive, as every metric filter is.
+{ ($.eventSource = "cognito-idp.amazonaws.com" && $.eventName = "SignUp") && (($.errorMessage = "*custom:isAdmin*" || $.errorMessage = "*artex-*") || $.requestParameters.userAttributes = "*custom:isAdmin*") }

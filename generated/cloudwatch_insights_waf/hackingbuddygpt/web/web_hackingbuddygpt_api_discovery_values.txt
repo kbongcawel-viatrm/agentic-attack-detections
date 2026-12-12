@@ -1,0 +1,7 @@
+# hackingBuddyGPT Web API Discovery Values in Web Logs
+# Sigma id 623a5eb7-7763-5e41-babe-e11d2449f969, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (httpRequest.uri like /(?i)\/products\/1\/users\/profile/ or httpRequest.args like /(?i)(?:api_key=YourAPIKeyHere|access_token=YourAccessToken)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

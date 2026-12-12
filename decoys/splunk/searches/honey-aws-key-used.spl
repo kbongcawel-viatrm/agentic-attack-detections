@@ -1,0 +1,6 @@
+`decoys_cloudtrail` `decoys_window` userIdentity.accessKeyId=*
+| eval key=lower('userIdentity.accessKeyId'), call=eventSource." ".eventName
+| `decoys_match(aws_access_key)`
+| stats count as calls min(_time) as first_seen max(_time) as last_seen values(call) as events values(errorCode) as errors
+    values(awsRegion) as regions values(userAgent) as user_agents
+    by userIdentity.accessKeyId userIdentity.arn recipientAccountId sourceIPAddress decoy_id chain_id

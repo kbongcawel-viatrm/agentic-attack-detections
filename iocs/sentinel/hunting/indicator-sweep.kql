@@ -5,7 +5,9 @@
 // confidence, without indicators past their review date. Upload feeds/sentinel-watchlist.csv as a Microsoft Sentinel
 // watchlist with the alias AGENTIC_IOCs and the search key "value". A match needs investigation: addresses are
 // reassigned, so check Reported and ReviewBy. A user agent indicator shorter than 8 characters, such as "cyber",
-// matches only when it is the whole user agent. Each framework folder has its own sweep, which also looks for that
+// matches only when it is the whole user agent, and so does one that starts with "Mozilla/": those are browser-shaped,
+// and a browser-shaped value found inside a longer user agent is usually a real browser. Other user agents of 8 or more
+// characters also match as a phrase inside a longer one, such as artex-readonly/1.0 inside a Boto3 user agent. Each framework folder has its own sweep, which also looks for that
 // framework's command-line strings, file names and paths.
 
 let IOC = _GetWatchlist('AGENTIC_IOCs')
@@ -15,7 +17,7 @@ let IOC = _GetWatchlist('AGENTIC_IOCs')
         Actor=tostring(actor), Report=tostring(source), Reported=tostring(reported), ReviewBy=tostring(review_by);
 let IPs = toscalar(IOC | where type == "ipv4" | summarize make_list(value));  // single addresses and CIDR ranges
 let UAs = toscalar(IOC | where type == "user_agent" | summarize make_list(value));
-let LongUAs = toscalar(IOC | where type == "user_agent" and strlen(value) >= 8 | summarize make_list(value));
+let LongUAs = toscalar(IOC | where type == "user_agent" and strlen(value) >= 8 and not(value startswith "Mozilla/") | summarize make_list(value));
 let Domains = toscalar(IOC | where type == "domain" | summarize make_list(value));
 let Hashes = toscalar(IOC | where type in ("md5", "sha256") | summarize make_list(value));
 union isfuzzy=true
@@ -71,7 +73,7 @@ union isfuzzy=true
 | extend JoinKey=1
 | join kind=inner (IOC | extend JoinKey=1) on JoinKey
 | where (Kind == "address" and type == "ipv4" and ipv4_is_in_range(Observed, value))
-    or (Kind == "user agent" and type == "user_agent" and (Observed =~ value or (strlen(value) >= 8 and Observed has value)))
+    or (Kind == "user agent" and type == "user_agent" and (Observed =~ value or (strlen(value) >= 8 and not(value startswith "Mozilla/") and Observed has value)))
     or (Kind == "domain" and type == "domain" and Observed has value)
     or (Kind == "hash" and type in ("md5", "sha256") and Observed =~ value)
 | extend Length=strlen(value)

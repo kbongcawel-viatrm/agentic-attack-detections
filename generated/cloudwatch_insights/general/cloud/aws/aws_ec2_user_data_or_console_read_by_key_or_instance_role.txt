@@ -1,0 +1,7 @@
+# EC2 User Data, Console Output or Password Read With a Key or Instance Role
+# Sigma id 80460392-724a-5cfd-978d-5305bda07fe3, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter (((eventSource like /(?i)^ec2\.amazonaws\.com$/ and eventName like /(?i)^DescribeInstanceAttribute$/ and requestParameters.attribute like /(?i)^userData$/) or (eventSource like /(?i)^ec2\.amazonaws\.com$/ and eventName like /(?i)(?:^GetConsoleOutput$|^GetConsoleScreenshot$|^GetPasswordData$)/)) and (userIdentity.type like /(?i)^IAMUser$/ or userIdentity.principalId like /:i-[0-9a-f]{8,17}$/))
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

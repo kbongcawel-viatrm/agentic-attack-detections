@@ -1,0 +1,24 @@
+title: Key Vault Request Refused for an Application Identity
+id: c0b4ab80-09ce-50bf-a684-99ab483960c4
+status: experimental
+description: |
+    Detects Key Vault requests refused with Forbidden for an app-only token. Base rule for the multi-vault denial
+    correlation.
+references:
+    - https://attack.mitre.org/techniques/T1580/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.discovery
+    - attack.t1580
+logsource:
+    product: azure
+    service: keyvault
+detection:
+    selection:
+        resultSignature: 'Forbidden'
+        identity.claim.idtyp: 'app'
+    condition: selection
+falsepositives:
+    - Applications with a missing access policy or role, which retry against one vault
+level: informational

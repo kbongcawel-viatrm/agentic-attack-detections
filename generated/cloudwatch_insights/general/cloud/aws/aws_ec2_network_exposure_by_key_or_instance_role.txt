@@ -1,0 +1,7 @@
+# Network Exposure or Egress Path Changed With a Key or Instance Role
+# Sigma id b213b8eb-23e9-5710-a946-83e69373a522, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter (((eventSource like /(?i)^ec2\.amazonaws\.com$/ and eventName like /(?i)(?:^CreateInternetGateway$|^AttachInternetGateway$|^CreateRoute$|^ReplaceRoute$|^AllocateAddress$|^AssociateAddress$|^AuthorizeSecurityGroupEgress$|^ModifyNetworkInterfaceAttribute$|^CreateVpcPeeringConnection$|^AcceptVpcPeeringConnection$|^CreateNatGateway$|^CreateCustomerGateway$|^CreateVpnConnection$)/) or (eventSource like /(?i)^ec2\.amazonaws\.com$/ and eventName like /(?i)^ModifySubnetAttribute$/ and requestParameters.mapPublicIpOnLaunch.value = true)) and (userIdentity.type like /(?i)^IAMUser$/ or userIdentity.principalId like /:i-[0-9a-f]{8,17}$/))
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

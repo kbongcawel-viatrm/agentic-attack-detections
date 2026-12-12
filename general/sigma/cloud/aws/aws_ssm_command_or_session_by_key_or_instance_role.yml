@@ -1,0 +1,37 @@
+title: SSM Command or Session Started With a Key or Instance Role
+id: 50ca992f-6273-534f-9703-d5173d912dd5
+status: experimental
+description: |
+    Detects Systems Manager SendCommand, StartSession and ResumeSession calls made with a long-lived IAM
+    user access key or with instance-role credentials, including calls that were denied. Denied calls
+    carry no requestParameters, so a rule that keys on the document name misses them. Patching and agent
+    updates run under the maintenance-window and SSM service-linked roles, and people use Session
+    Manager through SSO or federated roles; none of those are matched. Seen in a real intrusion: stolen
+    IAM user keys ran hundreds of shell commands across a fleet with AWS-RunShellScript, including one
+    that planted an SSH key on many servers.
+references:
+    - https://attack.mitre.org/techniques/T1651/
+    - https://docs.aws.amazon.com/systems-manager/latest/userguide/monitoring-cloudtrail-logs.html
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.execution
+    - attack.t1651
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 'ssm.amazonaws.com'
+        eventName:
+            - 'SendCommand'
+            - 'StartSession'
+            - 'ResumeSession'
+    caller_access_key:
+        userIdentity.type: 'IAMUser'
+    caller_instance_role:
+        userIdentity.principalId|re: ':i-[0-9a-f]{8,17}$'
+    condition: selection and 1 of caller_*
+falsepositives:
+    - Deployment or incident-response tooling that runs commands with an IAM user key. Allowlist it by user name, for the engagement only
+level: high

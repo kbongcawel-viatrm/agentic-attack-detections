@@ -17,7 +17,7 @@ Detection rules, hunting queries and indicators for **Strix**, an open-source Py
 | [`sentinel/hunting/`](sentinel/hunting) | 3 KQL hunts: Strix on a host, watchlist sweep (including the Gambit campaign indicators shared with Cairn), and Strix telemetry and results viewers |
 | [`sentinel/analytics/`](sentinel/analytics) | 1 scheduled analytics rule: Strix on a host or reporting from your network |
 | [`sigma/`](sigma) | 3 Sigma rules for process, DNS and proxy logs |
-| [`suricata/`](suricata) | Rules for Strix telemetry (DNS, TLS and the finding report), the results viewer page and its agent steering API |
+| [`suricata/`](suricata) | Rules for Strix telemetry (DNS, TLS and the finding report), the results viewer, its agent steering API, and source-reviewed model attribution headers and root-agent tool schema |
 | [`zeek/`](zeek) | Intel framework file generated from the CSV |
 | [`yara/`](yara) | Rules for the Strix package, the sandbox entrypoint and run records |
 | Docs | [What Strix leaves behind](source-code-signals.md), [where to start](hunting-order.md) and the [coverage matrix](coverage.md) |

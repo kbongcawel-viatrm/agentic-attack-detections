@@ -2,7 +2,7 @@
 
 Part of [Agentic Attack Detections](../../README.md). Shared indicators and feeds live at the repository root; the rules for behaviors that every agentic framework shows are in [`behaviors/`](../../behaviors).
 
-**CyberStrike** ([CyberStrikeus/CyberStrike](https://github.com/CyberStrikeus/CyberStrike), reviewed at `f5ee67f9`, November 22, 2026). Open-core offensive security harness written in TypeScript: agents run web and network tests with a browser extension (HackBrowser), an injection prober and a callback server. Not related to CyberStrikeAI, which has its own [folder](../cyberstrikeai).
+**CyberStrike** ([CyberStrikeus/CyberStrike](https://github.com/CyberStrikeus/CyberStrike), reviewed at `f5ee67f9`, November 22, 2026). Open-core offensive security harness written in TypeScript: agents run web and network tests with a browser extension (HackBrowser), an injection prober and a callback server. Not related to CyberStrikeAI, which has its own [folder](../cyberstrikeai). [Mergen](../mergen) is a rebrand of it with its own folder; Mergen consoles keep the theme script below.
 
 This folder was added from the exposure snapshot of November 25, 2026, which found CyberStrike consoles on the internet. It covers how to recognise an exposed console and what the tool sends, with a file reference for every signal. It has no hunts or Sigma rules yet. No vendor or CERT report of CyberStrike in a real intrusion was found on November 25, 2026.
 

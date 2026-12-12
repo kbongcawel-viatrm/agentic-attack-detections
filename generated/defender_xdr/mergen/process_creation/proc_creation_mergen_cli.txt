@@ -1,0 +1,4 @@
+# Mergen Offensive Agent CLI Started
+# Sigma id bc4d5c6a-fa62-5502-98e1-f78b7bf86a10, pipeline microsoft_xdr
+DeviceProcessEvents
+| where (ProcessCommandLine contains "/.mergen/bin/mergen" or ProcessCommandLine contains "\\.mergen\\bin\\mergen") or ((FolderPath endswith "/mergen" or FolderPath endswith "\\mergen.exe") and (ProcessCommandLine contains " campaign " or ProcessCommandLine contains " hackbrowser " or ProcessCommandLine contains " verify"))

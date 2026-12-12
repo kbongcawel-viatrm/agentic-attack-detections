@@ -1,0 +1,7 @@
+# OpenHack Collector or Canary Marker in Web Requests
+# Sigma id 6ca9ddde-7760-5bbb-850b-914c664cb0e8, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (httpRequest.uri like /(?i)__openhack_test_/ or httpRequest.args like /(?i)(?:__openhack_test_|oob\.openhack\.com)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

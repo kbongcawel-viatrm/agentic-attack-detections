@@ -1,0 +1,39 @@
+id: hermes-agent-console
+
+info:
+  name: Hermes Agent dashboard, sign-in page or WebUI
+  author: ThreatDefence
+  severity: info
+  description: |
+    A Hermes Agent dashboard (port 9119 by default), its sign-in page, or the Hermes WebUI. Hermes
+    Agent is a general-purpose agent: an exposed dashboard is an exposed agent, not an attack console.
+  reference:
+    - https://github.com/ThreatDefence/agentic-attack-detections/blob/main/frameworks/hermes/source-code-signals.md
+  metadata:
+    framework: hermes
+    source: https://github.com/ThreatDefence/agentic-attack-detections/tree/main/exposure/nuclei
+  tags: agentic,console,exposure,hermes
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+      - "{{BaseURL}}/login"
+    stop-at-first-match: true
+    matchers-condition: or
+    matchers:
+      - type: word
+        name: dashboard-title
+        part: body
+        words:
+          - "<title>Hermes Agent - Dashboard</title>"
+      - type: word
+        name: sign-in-title
+        part: body
+        words:
+          - "— Hermes Agent</title>"
+      - type: regex
+        name: webui-server-header
+        part: header
+        regex:
+          - '(?im)^server:.*HermesWebUI'

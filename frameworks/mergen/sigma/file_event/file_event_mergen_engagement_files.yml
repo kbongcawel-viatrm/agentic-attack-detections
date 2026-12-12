@@ -1,0 +1,34 @@
+title: Mergen Engagement Files Written
+id: 63d97fe6-c112-52c0-8e34-1260112e242b
+status: experimental
+description: |
+    Detects files Mergen writes in the project folder it runs from: the scope firewall audit log
+    .mergen/firewall-audit.jsonl, which records every blocked network call, and the replayable exploit scripts its
+    export_poc tool writes under .mergen/findings/<session>/poc/.
+references:
+    - https://github.com/TiaMEOWS/mergen
+    - https://github.com/ThreatDefence/agentic-attack-detections
+author: ThreatDefence
+date: 2026-12-12
+tags:
+    - attack.execution
+    - attack.t1059
+logsource:
+    category: file_event
+detection:
+    selection_audit:
+        TargetFilename|endswith:
+            - '/.mergen/firewall-audit.jsonl'
+            - '\.mergen\firewall-audit.jsonl'
+    selection_poc:
+        TargetFilename|contains:
+            - '/.mergen/findings/'
+            - '\.mergen\findings\'
+    selection_poc_dir:
+        TargetFilename|contains:
+            - '/poc/'
+            - '\poc\'
+    condition: selection_audit or (selection_poc and selection_poc_dir)
+falsepositives:
+    - Security teams running Mergen on authorized engagements
+level: medium

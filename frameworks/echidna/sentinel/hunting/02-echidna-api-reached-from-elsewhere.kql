@@ -1,0 +1,24 @@
+// Echidna's API reached over the network: shell commands sent to it, and connections from outside your network
+// Agentic attack detections by ThreatDefence (Echidna). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1059.004 (Command and Scripting Interpreter: Unix Shell), T1133 (External Remote Services)
+// Example hunt for Microsoft Sentinel and Defender XDR. Test and baseline before alerting.
+// Echidna's API server listens on every interface on 8888 and has no authentication: the web login only hides the page.
+// POST /terminals/<n>/shell {"command": "..."} runs a command in a tester's shell on the Echidna host. Anyone who can reach
+// 8888 can do the same. This hunt looks for those requests in proxy logs and for inbound connections to the server from
+// public addresses.
+
+let Window = 30d;
+union isfuzzy=true
+    (CommonSecurityLog
+        | where TimeGenerated > ago(Window)
+        | where RequestURL matches regex @"/terminals/\d+/shell(/env)?(\?|$)"
+        | project TimeGenerated, Source="CommonSecurityLog", Src=SourceIP, Target=strcat(DestinationIP, ":", tostring(DestinationPort)),
+            Detail=strcat(RequestMethod, " ", RequestURL)),
+    (DeviceNetworkEvents
+        | where Timestamp > ago(Window)
+        | where ActionType == "InboundConnectionAccepted" and LocalPort in (8888, 8889)
+        | where InitiatingProcessCommandLine has "bin/www" and RemoteIPType == "Public"
+        | project TimeGenerated=Timestamp, Source="DeviceNetworkEvents", Src=RemoteIP, Target=strcat(DeviceName, ":", tostring(LocalPort)),
+            Detail="inbound connection to Echidna's API from a public address")
+| summarize Events=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Samples=make_set(Detail, 10) by Source, Src, Target
+| order by FirstSeen asc

@@ -1,0 +1,3 @@
+# Mergen Engagement Files Written
+# Sigma id 63d97fe6-c112-52c0-8e34-1260112e242b, pipeline ecs
+from * metadata _id, _index, _version | where ends_with(file.path, "/.mergen/firewall-audit.jsonl") or ends_with(file.path, "\\.mergen\\firewall-audit.jsonl") or (file.path like "*/.mergen/findings/*" or file.path like "*\\.mergen\\findings\\*") and (file.path like "*/poc/*" or file.path like "*\\poc\\*")

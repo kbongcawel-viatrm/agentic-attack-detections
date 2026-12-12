@@ -1,0 +1,7 @@
+CLPZ-ESC2/1.0
+CLPZ-IDOR/1.0
+CLPZ-PROF/1.0
+Claude-User (claude-code/99.0.0; +https://github.com/clpzbug/clpzcode)
+clpz-diag/1
+clpz-estado/1.0
+clpz-limpeza/1.0

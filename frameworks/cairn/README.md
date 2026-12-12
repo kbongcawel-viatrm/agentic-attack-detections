@@ -25,7 +25,7 @@ Maintained by [ThreatDefence](https://threatdefence.com). Built from a review of
 | [`sigma/`](sigma) | 3 Sigma rules for process, file and DNS logs; 4 more in [`behaviors/`](../../behaviors/sigma) |
 | [`generated/`](../../generated) | The Sigma rules converted by `tools/convert.py`. [`SUMMARY.md`](../../generated/SUMMARY.md) shows which rule converted to which backend |
 | [`suricata/`](suricata) | Rules for an exposed Cairn server, Cairn prompts in model traffic, campaign domains and the skimmer loader, plus generated address rules. The page reader, Kali ffuf and WSUS rules are in [`behaviors/`](../../behaviors/suricata) |
-| [`zeek/`](zeek) | Intel framework file generated from the CSV |
+| [`zeek/`](zeek) | Zeek script with notices for a Cairn console page, renamed builds included, and the server's OpenAPI description and project list, and the Intel framework file generated from the CSV. Load the script with `@load /path/to/frameworks/cairn/zeek/cairn` |
 | [`yara/`](yara) | Rules for the Cairn source and prompts, worker workspace files, the Pi provider key file, uploader shells and the skimmer loader |
 | Docs | [What Cairn leaves behind](source-code-signals.md), [where to start](hunting-order.md) and the [coverage matrix](coverage.md) |
 | [`tools/`](../../tools) | Feed builder, Sigma converter and validator |
@@ -36,7 +36,7 @@ Maintained by [ThreatDefence](https://threatdefence.com). Built from a review of
 
 **Suricata.** Add `suricata/cairn.rules` and `suricata/cairn-ip.rules` to your rule files. HTTP rules need cleartext or decrypted traffic. DNS and TLS SNI rules work on encrypted traffic.
 
-**Zeek.** Load `zeek/intel/cairn.intel` through the Intel framework.
+**Zeek.** Load `zeek/cairn` for the console notices, and `zeek/intel/cairn.intel` through the Intel framework.
 
 **YARA.** Scan container layers, home folders, `/tmp` and web roots with `yara/cairn.yar`.
 

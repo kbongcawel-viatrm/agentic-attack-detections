@@ -1,3 +1,3 @@
 # CyberStrikeAI Implant LaunchAgent com.apple.systemupdate
 # Sigma id 2ba060cd-8351-51cb-82e8-1adef3c38d02, pipeline ecs
-TargetFilename:*\/Library\/LaunchAgents\/com.apple.systemupdate.plist
+file.path:*\/Library\/LaunchAgents\/com.apple.systemupdate.plist

@@ -1,0 +1,5 @@
+`decoys_o365` `decoys_window` Workload IN ("SharePoint", "OneDrive") Operation!="FileUploaded" UserId!="app@sharepoint"
+| eval key=lower(SourceFileName)
+| `decoys_match(m365_document)`
+| stats count as events min(_time) as first_seen max(_time) as last_seen values(Operation) as operations
+    values(UserAgent) as user_agents by UserId ClientIP SourceFileName SiteUrl decoy_id chain_id

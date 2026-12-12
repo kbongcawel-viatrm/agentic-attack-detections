@@ -1,0 +1,3 @@
+# Session or Sign-in Token Minted From a Key
+# Sigma id e867cfdb-2f7f-5c57-a161-272aef51cf17, pipeline splunk_windows
+(eventSource="sts.amazonaws.com" eventName IN ("GetSessionToken", "GetFederationToken")) OR (eventSource="signin.amazonaws.com" eventName="GetSigninToken") OR (eventSource="signin.amazonaws.com" eventName="ConsoleLogin" userIdentity.type="IAMUser")

@@ -1,0 +1,21 @@
+(`decoys_storage` `decoys_window`) OR (`decoys_activity` `decoys_window`
+    (operationName="*STORAGEACCOUNTS/LISTKEYS*" OR operationName="*STORAGEACCOUNTS/REGENERATEKEY*"
+    OR operationName="*STORAGEACCOUNTS/LISTACCOUNTSAS*" OR operationName="*STORAGEACCOUNTS/LISTSERVICESAS*"
+    OR operationName.value="*STORAGEACCOUNTS/LISTKEYS*" OR operationName.value="*STORAGEACCOUNTS/REGENERATEKEY*"
+    OR operationName.value="*STORAGEACCOUNTS/LISTACCOUNTSAS*" OR operationName.value="*STORAGEACCOUNTS/LISTSERVICESAS*"))
+| eval key=lower(replace(resourceId, "(?i)^(/subscriptions/[^/]+/resourcegroups/[^/]+/providers/microsoft\.storage/storageaccounts/[^/]+).*$", "\1")),
+    blob=if(isnotnull('properties.objectKey'), 1, 0),
+    operation=coalesce('operationName.value', operationName),
+    status=coalesce(statusCode, 'status.value', resultType),
+    auth=if(blob=1, coalesce('identity.type', "unknown"), "Azure RBAC"),
+    ip=replace(coalesce(callerIpAddress, 'httpRequest.clientIpAddress'), ":\d+$", ""),
+    caller=if(blob=1, coalesce('identity.requester.upn', 'identity.requester.appId', 'identity.requester.objectId', "(".'identity.type'.")"),
+        coalesce(caller, 'identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn', 'identity.claims.appid',
+        'identity.claims.http://schemas.microsoft.com/identity/claims/objectidentifier')),
+    item=replace('properties.objectKey', "^/[^/]+/", ""), ua='properties.userAgentHeader'
+| `decoys_match(azure_storage)`
+| `decoys_not_planter`
+| rex field=key "/storageaccounts/(?<account>[^/]+)$"
+| stats count as requests min(_time) as first_seen max(_time) as last_seen values(operation) as operations values(item) as items
+    values(status) as statuses values(auth) as auth_types values(ua) as clients by caller ip account key decoy_id chain_id
+| rename key as resource_id ip as callerIpAddress

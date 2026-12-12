@@ -1,0 +1,3 @@
+# Firewall or Network Security Rule Written by an Application Identity
+# Sigma id 3b2bd981-8e1a-535c-a89f-48a02588a53c, pipeline ecs
+((azure.activitylogs.operation_name:(MICROSOFT.SQL\/SERVERS\/FIREWALLRULES\/WRITE OR MICROSOFT.NETWORK\/NETWORKSECURITYGROUPS\/SECURITYRULES\/WRITE)) AND azure.activitylogs.identity.claims.idtyp:app) AND (NOT azure.activitylogs.result_type:Start)

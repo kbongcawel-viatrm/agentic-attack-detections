@@ -1,0 +1,5 @@
+# One Application Identity Refused on Several Key Vaults
+# Sigma id f0ba97c4-13ea-5877-8e94-bbccd1215fd1, pipeline ecs
+from * metadata _id, _index, _version | where azure.platformlogs.result_signature=="Forbidden" and azure.platformlogs.identity.claim.idtyp=="app"
+| eval timebucket=date_trunc(30minutes, @timestamp) | stats value_count=count_distinct(azure.resource.id) by timebucket, azure.platformlogs.identity.claim.appid
+| where value_count >= 3

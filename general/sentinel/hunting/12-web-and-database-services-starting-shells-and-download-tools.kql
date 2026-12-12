@@ -7,6 +7,7 @@
 // and, for SQL Server, Fortinet (https://www.fortinet.com/blog/threat-research/t-sql-being-abused-to-deliver-malware-on-compromised-ms-sql-servers).
 // A web shell, a command injection flaw and a database that can run operating system commands all look the same in process data: the service starts a shell.
 // The threshold of five different commands in ten minutes picks out the agent's trial and error. Lower it to find a single careful command.
+// Microsoft's hunt of November 25, 2026 for the same behavior uses ten different command lines in five minutes (https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/).
 
 // Example: Defender for Endpoint, shells, discovery commands and download tools started by web or database services
 let ServiceProcesses = dynamic(["w3wp.exe", "httpd.exe", "httpd", "nginx.exe", "nginx", "php-cgi.exe", "php-fpm",

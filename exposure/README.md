@@ -20,6 +20,7 @@ Use it to check whether one of your own addresses is on it, to see where console
 | [`registry-writes.csv`](registry-writes.csv) | Open container registries that list repositories named after ARTEX: where agents pushed test images. Not consoles ([below](#container-registries-that-artex-agents-wrote-to)) |
 | [`registry-queries.csv`](registry-queries.csv) | The Shodan search for those registries |
 | [`artex-proxy-pool.csv`](artex-proxy-pool.csv) | Services that send the ARTEX proxy pool header `X-Artex-Proxy`. Context, not an indicator feed |
+| [`nuclei/`](nuclei) | Templates for the [nuclei](https://github.com/projectdiscovery/nuclei) web scanner, one per console, to check your own address space ([below](#check-your-own-address-space)) |
 
 ## Snapshot of November 25, 2026
 
@@ -124,4 +125,26 @@ The searches run against Shodan only. Nothing connects to a listed address.
 - Renamed builds that changed the favicon, the title and the page text.
 - Hermes dashboards on ports other than 9119, which are left out on purpose: the stock port keeps the list to default installs.
 
-To add a search, add a row to `shodan-queries.csv` and say in the pull request which fingerprint in the framework's `source-code-signals.md` it comes from.
+## Check your own address space
+
+Shodan does not see consoles reached only by host name, on unusual ports, or inside your network. The templates in [`nuclei/`](nuclei) look for the same fingerprints as the searches and the network rules, so you can scan the addresses and host names you own:
+
+```bash
+nuclei -t exposure/nuclei/ -l my-hosts.txt                 # host names or URLs, one per line
+nuclei -t exposure/nuclei/ -u https://app.example.com:8443
+```
+
+| Template | Finds | Severity |
+|---|---|---|
+| [`artex-console`](nuclei/artex-console.yaml) | ARTEX and renamed builds: the title, the English, Chinese, Korean and Japanese title endings, the Chinese page description, Pojun, the auth proxy header, and the Basic auth realm (probable) | medium |
+| [`cairn-console`](nuclei/cairn-console.yaml) | Cairn under any title: the beacon animation, the vendored scripts served by uvicorn, the 衍迹 title, the OpenAPI description, and the Basic auth realm (probable) | medium |
+| [`cyberstrikeai-console`](nuclei/cyberstrikeai-console.yaml) | The title, the login wordmark that stays when the title is changed, and the Basic auth realm (probable) | medium |
+| [`pentagi-console`](nuclei/pentagi-console.yaml) | The sign-in page, the Swagger page, and the Basic auth realm (probable) | medium |
+| [`pentestswarm-console`](nuclei/pentestswarm-console.yaml) | The dashboard title, its colour palette that stays when the title is changed, and the open API health answer | medium |
+| [`hexstrike-server`](nuclei/hexstrike-server.yaml) | A HexStrike tool server answering its health check. It runs any shell command without authentication | high |
+| [`hermes-agent-console`](nuclei/hermes-agent-console.yaml) | The Hermes Agent dashboard, its sign-in page in English and Chinese, and the Hermes WebUI | info |
+| [`agent-zero-console`](nuclei/agent-zero-console.yaml) | The Agent Zero web UI and its login page | info |
+
+Hermes Agent and Agent Zero are general-purpose agents, so their templates are informational. The templates only send `GET` requests to `/` and one or two fixed paths, and `tests/nuclei/run_tests.py` checks each one against pages written from the framework's code, with near misses that must stay silent. Scan only addresses you are allowed to scan.
+
+To add a search, add a row to `shodan-queries.csv` and say in the pull request which fingerprint in the framework's `source-code-signals.md` it comes from. Add the same fingerprint to the framework's template in `nuclei/`, with a case in `tests/nuclei/run_tests.py`.

@@ -1,0 +1,5 @@
+# DNS Query for Skimmer or C2 Hosts of the Hermes, Strix and Cairn Card-Theft Campaign
+# Sigma id e47416c6-ec5f-563e-9c1e-c92ae41e141f, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ ($.query_name = "medbooksource.com." || $.query_name = "traffic-analyzer.net." || $.query_name = "b8t.shop." || $.query_name = "netlfjs.com." || $.query_name = "x1opay.co." || $.query_name = "static-js.com." || $.query_name = "js-static.com." || $.query_name = "jsnetlify.com." || $.query_name = "netlifyjs.com." || $.query_name = "newssjs.com.") || ($.query_name = "*.medbooksource.com." || $.query_name = "*.traffic-analyzer.net." || $.query_name = "*.b8t.shop." || $.query_name = "*.netlfjs.com." || $.query_name = "*.x1opay.co." || $.query_name = "*.static-js.com." || $.query_name = "*.js-static.com." || $.query_name = "*.jsnetlify.com." || $.query_name = "*.netlifyjs.com." || $.query_name = "*.newssjs.com.") }

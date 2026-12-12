@@ -1,0 +1,7 @@
+# CloudTrail, CloudWatch Logs or GuardDuty Tampered With
+# Sigma id de4488e6-3bb2-5a5c-bf09-3800e052135e, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter ((eventSource like /(?i)^cloudtrail\.amazonaws\.com$/ and eventName like /(?i)(?:^StopLogging$|^DeleteTrail$|^UpdateTrail$|^PutEventSelectors$|^DeleteEventDataStore$|^StopEventDataStoreIngestion$)/) or (eventSource like /(?i)^guardduty\.amazonaws\.com$/ and eventName like /(?i)(?:^DeleteDetector$|^UpdateDetector$|^DisassociateFromMasterAccount$|^DisassociateFromAdministratorAccount$|^DisassociateMembers$|^DeleteMembers$|^StopMonitoringMembers$|^ArchiveFindings$|^CreateFilter$|^UpdateFilter$|^CreateIPSet$|^UpdateIPSet$|^DeletePublishingDestination$|^UpdateOrganizationConfiguration$)/) or (eventSource like /(?i)^logs\.amazonaws\.com$/ and eventName like /(?i)(?:^DeleteLogGroup$|^DeleteRetentionPolicy$|^PutRetentionPolicy$|^DeleteSubscriptionFilter$)/) or eventName like /(?i)(?:^DeleteFlowLogs$|^DisableSecurityHub$|^StopConfigurationRecorder$|^DeleteConfigurationRecorder$|^DeleteDeliveryChannel$)/)
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

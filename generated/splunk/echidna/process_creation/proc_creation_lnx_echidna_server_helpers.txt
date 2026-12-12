@@ -1,0 +1,3 @@
+# Echidna Pentest Server Helper Commands
+# Sigma id 69331cb2-88e3-5f0b-bfe9-004d73474348, pipeline splunk_windows
+(CommandLine="*pstree -p *" CommandLine="*(*=\\))*" CommandLine="*do lsof -i -a -p $pid*") OR (CommandLine="*lsof -a -p `(pgrep -P *" CommandLine="*| grep metasploit | wc -l*") OR CommandLine IN ("*/commands/agent_react.py*", "*/commands/agent_validation.py*")

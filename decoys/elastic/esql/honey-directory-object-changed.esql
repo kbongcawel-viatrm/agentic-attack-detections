@@ -1,0 +1,20 @@
+SET unmapped_fields = "nullify";
+FROM logs-azure.auditlogs-*
+| WHERE event.ingested >= NOW() - 15 minutes
+| WHERE NOT (azure.auditlogs.operation_name LIKE "*_Get*" OR azure.auditlogs.operation_name LIKE "*_List*")
+// The integration turns the targetResources list into fields named by position. MV_APPEND of a null is null, hence
+// the COALESCE.
+| EVAL t0 = TO_LOWER(`azure.auditlogs.properties.target_resources.0.id`),
+    t1 = COALESCE(TO_LOWER(`azure.auditlogs.properties.target_resources.1.id`), t0),
+    t2 = COALESCE(TO_LOWER(`azure.auditlogs.properties.target_resources.2.id`), t0),
+    decoy_key = MV_DEDUPE(MV_APPEND(MV_APPEND(t0, t1), t2))
+| MV_EXPAND decoy_key
+| LOOKUP JOIN decoy-assets ON decoy_key
+| WHERE decoy_kind == "entra_object"
+// Changes in the first hour are the planting run itself.
+| WHERE planted_on IS NULL OR @timestamp > planted_on + 1 hour
+| EVAL actor = COALESCE(azure.auditlogs.properties.initiated_by.user.userPrincipalName, azure.auditlogs.properties.initiated_by.app.displayName),
+    actor_ip = azure.auditlogs.properties.initiated_by.user.ipAddress
+| STATS changes = COUNT(*), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp),
+    operations = VALUES(azure.auditlogs.operation_name), results = VALUES(event.outcome)
+    BY actor, actor_ip, target_id = decoy_key, target_name = decoy_name, decoy.id = decoy_id, decoy.chain_id = chain_id

@@ -1,0 +1,39 @@
+title: Echidna Pentest Server Helper Commands
+id: 69331cb2-88e3-5f0b-bfe9-004d73474348
+status: experimental
+description: |
+    Detects the Echidna API server, a Node.js pentest collaboration tool that runs every tester's shell on its own
+    host and has its LLM agent suggest the next command. After each command it checks the terminal's children for an
+    open network session and for Metasploit with fixed shell one-liners, and it starts its AI agent scripts
+    commands/agent_react.py and commands/agent_validation.py with python3.
+references:
+    - https://github.com/Echidna-Pentest/Echidna/blob/711128bdcfa0b77eb9060b84a21d3c8f4973cbfd/server/api_server/routes/shell.js
+    - https://github.com/ThreatDefence/agentic-attack-detections
+author: ThreatDefence
+date: 2026-12-12
+tags:
+    - attack.execution
+    - attack.t1059.004
+    - attack.discovery
+    - attack.t1057
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_session_check:
+        CommandLine|contains|all:
+            - 'pstree -p '
+            - '(?=\))'
+            - 'do lsof -i -a -p $pid'
+    selection_msf_check:
+        CommandLine|contains|all:
+            - 'lsof -a -p `(pgrep -P '
+            - '| grep metasploit | wc -l'
+    selection_agent:
+        CommandLine|contains:
+            - '/commands/agent_react.py'
+            - '/commands/agent_validation.py'
+    condition: 1 of selection_*
+falsepositives:
+    - Testers using Echidna on their own Kali host, which is how it is meant to run
+level: medium

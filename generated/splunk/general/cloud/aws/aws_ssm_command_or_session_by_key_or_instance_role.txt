@@ -1,0 +1,6 @@
+# SSM Command or Session Started With a Key or Instance Role
+# Sigma id 50ca992f-6273-534f-9703-d5173d912dd5, pipeline splunk_windows
+eventSource="ssm.amazonaws.com"
+| rex field=userIdentity.principalId "(?<principalIdMatch>:i-[0-9a-f]{8,17}$)"
+| eval principalIdCondition=if(isnotnull(principalIdMatch), "true", "false")
+| search eventName IN ("SendCommand", "StartSession", "ResumeSession") userIdentity.type="IAMUser" OR principalIdCondition="true"

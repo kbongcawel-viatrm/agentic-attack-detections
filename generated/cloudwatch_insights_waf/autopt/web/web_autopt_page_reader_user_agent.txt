@@ -1,0 +1,7 @@
+# AutoPT Page Reader User Agent in Web Logs
+# Sigma id 30af23fc-7df5-52c1-aa75-b99496c0c170, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter @message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"AutoPT\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"Mozilla\/5\.0 \(Windows NT 10\.0; Win64; x64\) AppleWebKit\/537\.36")/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

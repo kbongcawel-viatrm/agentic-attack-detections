@@ -1,3 +1,3 @@
 # Xalgorix Configuration, Service or Scan Data Written
 # Sigma id 9d651383-5871-5ba1-84da-625f1860e5b6, pipeline ecs
-(TargetFilename:(\/etc\/xalgorix.env OR \/etc\/systemd\/system\/xalgorix.service OR \/tmp\/xalgorix.log OR \/tmp\/xalgorix\-crash.log)) OR TargetFilename:*\/.xalgorix\/data\/* OR TargetFilename:*\/.xalgorix.env
+(file.path:(\/etc\/xalgorix.env OR \/etc\/systemd\/system\/xalgorix.service OR \/tmp\/xalgorix.log OR \/tmp\/xalgorix\-crash.log)) OR file.path:*\/.xalgorix\/data\/* OR file.path:*\/.xalgorix.env

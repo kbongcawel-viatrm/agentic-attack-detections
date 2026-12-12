@@ -18,7 +18,7 @@ jobs:
           echo "deb https://download.opensuse.org/repositories/security:/zeek/xUbuntu_24.04/ /" | sudo tee /etc/apt/sources.list.d/zeek.list
           curl -fsSL https://download.opensuse.org/repositories/security:/zeek/xUbuntu_24.04/Release.key | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/zeek.gpg > /dev/null
           sudo apt-get update
-          sudo apt-get install -y suricata zeek-9.0-core
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y suricata zeek-9.0-core tshark
           echo /opt/zeek/bin >> "$GITHUB_PATH"
       - name: Test IOC confidence, expiry and SID policy
         run: python3 -m unittest discover -s tests/feeds -p 'test_*.py' -v
@@ -28,12 +28,24 @@ jobs:
         run: python tools/validate.py
       - name: Check Sigma rules against test events
         run: python tests/sigma/run_tests.py
+      - name: Test the decoys script and check the decoy rules template is committed
+        run: python decoys/tests/run_tests.py
       - name: Start the Kusto emulator
         run: docker run -d --name kusto -e ACCEPT_EULA=Y -p 8080:8080 mcr.microsoft.com/azuredataexplorer/kustainer-linux:latest
       - name: Run hunts and analytics against sample rows
         run: python tests/kql/run_tests.py --require --wait 180
       - name: Replay test flows through Suricata
         run: python tests/suricata/run_tests.py
+      - name: Check the rules make no noise on benign traffic and logs
+        run: python tools/noise_check.py --check
+      - name: Check every framework signal is used by a rule
+        run: python tools/check_signals.py
+      - name: Test the hunts over eve.json
+        run: python tests/eve/run_tests.py
+      - name: Check the recorded TLS fingerprints against Wireshark and Suricata
+        run: python lab/tls-fingerprints/verify.py
+      - name: Build the TLS fingerprint table and check it is committed
+        run: python tools/build_tls_table.py --check
       - name: Run the Zeek tests
         run: |
           zeek --version
@@ -43,12 +55,26 @@ jobs:
           bash frameworks/hexstrike/tests/run_zeek_tests.sh
           bash frameworks/autocve/tests/run_zeek_tests.sh
           bash frameworks/luan1aoagent/tests/run_zeek_tests.sh
-      - name: Convert Sigma to Splunk, Sentinel and Elastic
+          bash frameworks/cairn/tests/run_zeek_tests.sh
+          bash frameworks/hermes/tests/run_zeek_tests.sh
+      - name: Check the framework Zeek scripts in the Zeek package are up to date
+        run: python tools/build_zeek_package.py --check
+      - name: Run the nuclei console templates against local test pages
+        run: python tests/nuclei/run_tests.py
+      - name: Convert Sigma to Splunk, Sentinel, Elastic and CloudWatch
         run: python tools/convert.py
       - name: Check generated conversions are committed
         run: git diff --exit-code generated/ || (echo "Run tools/convert.py and commit generated/" && exit 1)
+      - name: Check the CloudWatch queries and metric filters against test events
+        run: python tests/cloudwatch/run_tests.py
+      - name: Build the CloudWatch CloudFormation template, lint it and check it is committed
+        run: |
+          python tools/build_cloudwatch.py --check
+          cfn-lint deploy/cloudwatch/agentic-attack-detections.json
       - name: Build the Elastic import and check it is committed
         run: python tools/build_elastic.py --check
+      - name: Build the Security Onion Sigma and YARA folders and check they are committed
+        run: python tools/build_securityonion.py --check
       - name: Build the ATT&CK coverage and layers, and check they are committed
         run: python tools/build_attack.py --check
       - name: Build the Microsoft Sentinel templates, validate them and check they are committed
@@ -71,9 +97,57 @@ jobs:
         run: |
           python tools/build_release.py --out dist
           (cd dist && sha256sum -c SHA256SUMS.txt)
+          # the release uploads dist/*: each file, apart from the .md5 files and the list itself, must be in the list
+          for f in dist/*; do
+            case "$f" in *.md5|dist/SHA256SUMS.txt) continue ;; esac
+            awk '{print $2}' dist/SHA256SUMS.txt | grep -qxF "${f#dist/}" || { echo "${f#dist/} is not in SHA256SUMS.txt"; exit 1; }
+          done
+          # pfSense reads <file>.md5 and expects the hash alone
+          for f in dist/*.rules; do
+            test "$(cat "$f.md5")" = "$(md5sum < "$f" | cut -d' ' -f1)" || { echo "$f.md5 does not hold the MD5 of $f"; exit 1; }
+          done
           for f in agentic-attack-detections agentic-attack-detections-hunting agentic-attack-detections-addresses agentic-attack-detections-all; do
             suricata -T -S "dist/$f.rules" -l /tmp --init-errors-fatal --set unix-command.enabled=no
           done
+          mkdir dist/datasets && tar -xzf dist/agentic-attack-detections-datasets.tar.gz -C dist/datasets
+          suricata -T -S dist/datasets/rules/agentic-datasets.rules -l /tmp --init-errors-fatal --set unix-command.enabled=no
+
+  # The same Suricata tests on Suricata 8, from the image the Suricata developers' packager publishes. The validate job
+  # above uses the Suricata 7 that Ubuntu 24.04 packages.
+  suricata-8:
+    runs-on: ubuntu-24.04
+    env:
+      SURICATA_IMAGE: jasonish/suricata:8.0.8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install tools, and a suricata command that runs Suricata 8 in a container
+        run: |
+          pip install -r tools/requirements.txt
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y tshark
+          docker pull -q "$SURICATA_IMAGE"
+          mkdir -p "$RUNNER_TEMP/bin"
+          install -m 755 tests/suricata/suricata-in-container.sh "$RUNNER_TEMP/bin/suricata"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Show the Suricata version
+        run: suricata -V
+      - name: Replay test flows through Suricata 8
+        run: python tests/suricata/run_tests.py
+      - name: Test the hunts over eve.json on Suricata 8
+        run: python tests/eve/run_tests.py
+      - name: Check the recorded TLS fingerprints against Wireshark and Suricata 8
+        run: python lab/tls-fingerprints/verify.py
+      - name: Build the release files and load each Suricata rules file on Suricata 8
+        run: |
+          python tools/build_release.py --out dist
+          for f in agentic-attack-detections agentic-attack-detections-hunting agentic-attack-detections-addresses agentic-attack-detections-all; do
+            suricata -T -S "$PWD/dist/$f.rules" -l /tmp --init-errors-fatal --set unix-command.enabled=no
+          done
+          mkdir dist/datasets && tar -xzf dist/agentic-attack-detections-datasets.tar.gz -C dist/datasets
+          suricata -T -S "$PWD/dist/datasets/rules/agentic-datasets.rules" -l /tmp --init-errors-fatal --set unix-command.enabled=no
 
   splunk:
     runs-on: ubuntu-24.04
@@ -87,6 +161,7 @@ jobs:
       - name: Package the app and the test data app
         run: |
           python tools/build_splunk.py --check --package /tmp/apps
+          python decoys/build.py --check --package /tmp/apps
           tar -C tests/splunk -czf /tmp/apps/aad-test.tgz TA-aad-test
           chmod -R a+rX /tmp/apps
       - name: Start Splunk with both apps installed
@@ -97,7 +172,7 @@ jobs:
           docker run -d --name splunk -p 8089:8089 -p 8088:8088 -v /tmp/apps:/tmp/apps:ro \
             -e SPLUNK_START_ARGS=--accept-license -e SPLUNK_GENERAL_TERMS=--accept-sgt-current-at-splunk-com \
             -e SPLUNK_PASSWORD -e SPLUNK_HEC_TOKEN \
-            -e SPLUNK_APPS_URL=/tmp/apps/agentic-attack-detections-splunk.tgz,/tmp/apps/aad-test.tgz \
+            -e SPLUNK_APPS_URL=/tmp/apps/agentic-attack-detections-splunk.tgz,/tmp/apps/aad-test.tgz,/tmp/apps/TA-decoys.tgz \
             splunk/splunk:10.6.2
           for i in $(seq 1 90); do
             [ "$(docker inspect -f '{{.State.Health.Status}}' splunk)" = healthy ] && break
@@ -106,6 +181,8 @@ jobs:
           docker inspect -f '{{.State.Health.Status}}' splunk | grep -qx healthy || { docker logs splunk | tail -50; exit 1; }
       - name: Run the searches against test events
         run: python tests/splunk/run_tests.py --url https://localhost:8089 --hec https://localhost:8088
+      - name: Run the decoy searches against raw Azure, AWS and Microsoft 365 records
+        run: python decoys/tests/run_splunk.py --url https://localhost:8089 --hec https://localhost:8088
 
   elastic:
     runs-on: ubuntu-24.04
@@ -122,9 +199,32 @@ jobs:
         run: |
           set -a; . lab/.env; set +a
           python tests/elastic/run_tests.py
+      - name: Run the decoy rules over raw records parsed by the Azure, AWS and Microsoft 365 integrations
+        run: |
+          set -a; . lab/.env; set +a
+          python decoys/tests/run_elastic.py
       - name: Kibana log on failure
         if: failure()
         run: docker logs aad-kibana 2>&1 | tail -80
+
+  # The decoy rules for OpenSearch with ElastAlert 2. A Sentinel decoy rule without an ElastAlert template already fails
+  # the validate job (decoys/tests/run_tests.py builds decoy.py's templates, one per Sentinel rule); this job runs them.
+  elastalert:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Start OpenSearch
+        run: |
+          docker run -d --name opensearch -p 9200:9200 -e discovery.type=single-node -e DISABLE_SECURITY_PLUGIN=true \
+            -e DISABLE_INSTALL_DEMO_CONFIG=true -e OPENSEARCH_JAVA_OPTS="-Xms1g -Xmx1g" opensearchproject/opensearch:2.19.3
+          docker pull -q jertel/elastalert2:2.32.0
+          for i in $(seq 1 60); do curl -sf http://localhost:9200 > /dev/null && break; sleep 5; done
+          curl -sf http://localhost:9200 || { docker logs opensearch | tail -50; exit 1; }
+      - name: Run the ElastAlert decoy rules over raw Azure, AWS and Microsoft 365 records
+        run: python decoys/tests/run_elastalert.py --opensearch http://localhost:9200 --image jertel/elastalert2:2.32.0
 
   waf-iac:
     runs-on: ubuntu-24.04

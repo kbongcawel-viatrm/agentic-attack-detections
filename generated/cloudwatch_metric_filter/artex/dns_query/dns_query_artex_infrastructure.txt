@@ -1,0 +1,5 @@
+# DNS Query for Reported ARTEX Infrastructure
+# Sigma id 7229e832-84df-55f9-b5bc-3d9591d5abbb, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ ($.query_name = "nginxmysql.com." || $.query_name = "sqlserver-sqlite.com." || $.query_name = "www.ddduuuppp.com.") || (($.query_name = "artex.lol." || $.query_name = "artex.tokena2b.top." || $.query_name = "artex.ok7777.eu.cc." || $.query_name = "artex.noog2infra.site.") || ($.query_name = "*.artex.lol." || $.query_name = "*.artex.tokena2b.top." || $.query_name = "*.artex.ok7777.eu.cc." || $.query_name = "*.artex.noog2infra.site.")) }

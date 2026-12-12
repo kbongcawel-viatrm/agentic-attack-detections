@@ -1,0 +1,7 @@
+# Cloud Metadata or Loopback Address in a Request Parameter
+# Sigma id 83ea3921-fe34-58ae-b87a-c4a5773627c2, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (httpRequest.args like /(?i)(?:169\.254\.169\.254|169\.254\.170\.2|metadata\.google\.internal|100\.100\.100\.200|metadata%2Fidentity%2Foauth2|metadata%2fidentity%2foauth2|metadata\/identity\/oauth2)/ or httpRequest.args like /(?i)(?:=http%3A%2F%2F127\.0\.0\.1|=http%3a%2f%2f127\.0\.0\.1|=http%3A%2F%2Flocalhost|=http%3a%2f%2flocalhost|=http:\/\/127\.0\.0\.1|=http:\/\/localhost|=%2F%2F127\.0\.0\.1|=%2f%2f127\.0\.0\.1)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

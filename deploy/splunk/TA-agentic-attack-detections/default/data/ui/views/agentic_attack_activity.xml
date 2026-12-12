@@ -8080,6 +8080,494 @@
         "fontSize": "small"
       }
     },
+    "bg_clpz": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#1A1C20",
+        "strokeColor": "#2A2E35",
+        "rx": 8
+      }
+    },
+    "bar_clpz": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#C0392B",
+        "strokeColor": "#C0392B"
+      }
+    },
+    "dot_clpz": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#C0392B",
+        "strokeColor": "#C0392B",
+        "rx": 2
+      }
+    },
+    "name_clpz": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "**CLPZ**",
+        "fontColor": "#E8EAED",
+        "fontSize": "large"
+      }
+    },
+    "desc_clpz": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "Private automated intrusion and fraud kit, known only from the telemetry of the intrusion where it was seen.",
+        "fontColor": "#9AA0A6",
+        "fontSize": "small"
+      }
+    },
+    "big_clpz": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "t_clpz"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('sources') | lastPoint()",
+        "sparklineValues": "> primary | seriesByName('hits')",
+        "trendDisplay": "off",
+        "sparklineDisplay": "below",
+        "showSparklineAreaGraph": true,
+        "sparklineStrokeColor": "#C0392B",
+        "sparklineAreaColor": "#C0392B",
+        "majorColor": "#E8EAED",
+        "underLabel": "hosts and addresses",
+        "underLabelFontSize": 12,
+        "backgroundColor": "#1A1C20",
+        "majorFontSize": 40
+      }
+    },
+    "rule_clpz": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2A2E35",
+        "strokeColor": "#2A2E35"
+      }
+    },
+    "hits_clpz": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "t_clpz"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('total_hits') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "results",
+        "underLabelFontSize": 12
+      }
+    },
+    "new_clpz": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "a_clpz"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('new') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "new, 7 days",
+        "underLabelFontSize": 12
+      }
+    },
+    "all_clpz": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "a_clpz"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('all_time') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "all time",
+        "underLabelFontSize": 12
+      }
+    },
+    "port_clpz": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "**any**  \nframework",
+        "fontColor": "#9AA0A6",
+        "fontSize": "small"
+      }
+    },
+    "bg_autoredteam": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#1A1C20",
+        "strokeColor": "#2A2E35",
+        "rx": 8
+      }
+    },
+    "bar_autoredteam": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#6B8E23",
+        "strokeColor": "#6B8E23"
+      }
+    },
+    "dot_autoredteam": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#6B8E23",
+        "strokeColor": "#6B8E23",
+        "rx": 2
+      }
+    },
+    "name_autoredteam": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "**AutoRedTeam**",
+        "fontColor": "#E8EAED",
+        "fontSize": "large"
+      }
+    },
+    "desc_autoredteam": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "Red team platform with a deterministic exploit engine and an autonomous agent in a Kali container.",
+        "fontColor": "#9AA0A6",
+        "fontSize": "small"
+      }
+    },
+    "big_autoredteam": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "t_autoredteam"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('sources') | lastPoint()",
+        "sparklineValues": "> primary | seriesByName('hits')",
+        "trendDisplay": "off",
+        "sparklineDisplay": "below",
+        "showSparklineAreaGraph": true,
+        "sparklineStrokeColor": "#6B8E23",
+        "sparklineAreaColor": "#6B8E23",
+        "majorColor": "#E8EAED",
+        "underLabel": "hosts and addresses",
+        "underLabelFontSize": 12,
+        "backgroundColor": "#1A1C20",
+        "majorFontSize": 40
+      }
+    },
+    "rule_autoredteam": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2A2E35",
+        "strokeColor": "#2A2E35"
+      }
+    },
+    "hits_autoredteam": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "t_autoredteam"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('total_hits') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "results",
+        "underLabelFontSize": 12
+      }
+    },
+    "new_autoredteam": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "a_autoredteam"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('new') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "new, 7 days",
+        "underLabelFontSize": 12
+      }
+    },
+    "all_autoredteam": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "a_autoredteam"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('all_time') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "all time",
+        "underLabelFontSize": 12
+      }
+    },
+    "port_autoredteam": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "**any**  \nframework",
+        "fontColor": "#9AA0A6",
+        "fontSize": "small"
+      }
+    },
+    "bg_echidna": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#1A1C20",
+        "strokeColor": "#2A2E35",
+        "rx": 8
+      }
+    },
+    "bar_echidna": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#8E6C8A",
+        "strokeColor": "#8E6C8A"
+      }
+    },
+    "dot_echidna": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#8E6C8A",
+        "strokeColor": "#8E6C8A",
+        "rx": 2
+      }
+    },
+    "name_echidna": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "**Echidna**",
+        "fontColor": "#E8EAED",
+        "fontSize": "large"
+      }
+    },
+    "desc_echidna": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "Pentest collaboration server that holds testers' shells, with an unauthenticated API and LLM suggestions.",
+        "fontColor": "#9AA0A6",
+        "fontSize": "small"
+      }
+    },
+    "big_echidna": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "t_echidna"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('sources') | lastPoint()",
+        "sparklineValues": "> primary | seriesByName('hits')",
+        "trendDisplay": "off",
+        "sparklineDisplay": "below",
+        "showSparklineAreaGraph": true,
+        "sparklineStrokeColor": "#8E6C8A",
+        "sparklineAreaColor": "#8E6C8A",
+        "majorColor": "#E8EAED",
+        "underLabel": "hosts and addresses",
+        "underLabelFontSize": 12,
+        "backgroundColor": "#1A1C20",
+        "majorFontSize": 40
+      }
+    },
+    "rule_echidna": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2A2E35",
+        "strokeColor": "#2A2E35"
+      }
+    },
+    "hits_echidna": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "t_echidna"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('total_hits') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "results",
+        "underLabelFontSize": 12
+      }
+    },
+    "new_echidna": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "a_echidna"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('new') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "new, 7 days",
+        "underLabelFontSize": 12
+      }
+    },
+    "all_echidna": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "a_echidna"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('all_time') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "all time",
+        "underLabelFontSize": 12
+      }
+    },
+    "port_echidna": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "**8888**  \nconsole port",
+        "fontColor": "#9AA0A6",
+        "fontSize": "small"
+      }
+    },
+    "bg_mergen": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#1A1C20",
+        "strokeColor": "#2A2E35",
+        "rx": 8
+      }
+    },
+    "bar_mergen": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#C9742E",
+        "strokeColor": "#C9742E"
+      }
+    },
+    "dot_mergen": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#C9742E",
+        "strokeColor": "#C9742E",
+        "rx": 2
+      }
+    },
+    "name_mergen": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "**Mergen**",
+        "fontColor": "#E8EAED",
+        "fontSize": "large"
+      }
+    },
+    "desc_mergen": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "CyberStrike rebrand on OpenCode with injection probe markers and an autonomous campaign mode.",
+        "fontColor": "#9AA0A6",
+        "fontSize": "small"
+      }
+    },
+    "big_mergen": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "t_mergen"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('sources') | lastPoint()",
+        "sparklineValues": "> primary | seriesByName('hits')",
+        "trendDisplay": "off",
+        "sparklineDisplay": "below",
+        "showSparklineAreaGraph": true,
+        "sparklineStrokeColor": "#C9742E",
+        "sparklineAreaColor": "#C9742E",
+        "majorColor": "#E8EAED",
+        "underLabel": "hosts and addresses",
+        "underLabelFontSize": 12,
+        "backgroundColor": "#1A1C20",
+        "majorFontSize": 40
+      }
+    },
+    "rule_mergen": {
+      "type": "splunk.rectangle",
+      "options": {
+        "fillColor": "#2A2E35",
+        "strokeColor": "#2A2E35"
+      }
+    },
+    "hits_mergen": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "t_mergen"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('total_hits') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "results",
+        "underLabelFontSize": 12
+      }
+    },
+    "new_mergen": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "a_mergen"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('new') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "new, 7 days",
+        "underLabelFontSize": 12
+      }
+    },
+    "all_mergen": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "a_mergen"
+      },
+      "options": {
+        "majorValue": "> primary | seriesByName('all_time') | lastPoint()",
+        "trendDisplay": "off",
+        "sparklineDisplay": "off",
+        "majorColor": "#E8EAED",
+        "majorFontSize": 18,
+        "backgroundColor": "#1A1C20",
+        "underLabel": "all time",
+        "underLabelFontSize": 12
+      }
+    },
+    "port_mergen": {
+      "type": "splunk.markdown",
+      "options": {
+        "markdown": "**4096**  \nconsole port",
+        "fontColor": "#9AA0A6",
+        "fontSize": "small"
+      }
+    },
     "bg_prompt_packs": {
       "type": "splunk.rectangle",
       "options": {
@@ -9410,6 +9898,62 @@
         "query": "| search aad_framework=\"ares\"\n| append [| makeresults | eval all_time=0, new=0]\n| stats max(all_time) AS all_time max(new) AS new"
       }
     },
+    "t_clpz": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "base",
+        "query": "| eval h=if(aad_framework=\"clpz\", 1, 0), e=if(aad_framework=\"clpz\", aad_entity, null())\n| eventstats dc(e) AS sources\n| timechart span=1d sum(h) AS hits max(sources) AS sources\n| fillnull value=0 hits\n| eventstats max(sources) AS sources sum(hits) AS total_hits\n| fillnull value=0 sources total_hits"
+      }
+    },
+    "a_clpz": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "alltime",
+        "query": "| search aad_framework=\"clpz\"\n| append [| makeresults | eval all_time=0, new=0]\n| stats max(all_time) AS all_time max(new) AS new"
+      }
+    },
+    "t_autoredteam": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "base",
+        "query": "| eval h=if(aad_framework=\"autoredteam\", 1, 0), e=if(aad_framework=\"autoredteam\", aad_entity, null())\n| eventstats dc(e) AS sources\n| timechart span=1d sum(h) AS hits max(sources) AS sources\n| fillnull value=0 hits\n| eventstats max(sources) AS sources sum(hits) AS total_hits\n| fillnull value=0 sources total_hits"
+      }
+    },
+    "a_autoredteam": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "alltime",
+        "query": "| search aad_framework=\"autoredteam\"\n| append [| makeresults | eval all_time=0, new=0]\n| stats max(all_time) AS all_time max(new) AS new"
+      }
+    },
+    "t_echidna": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "base",
+        "query": "| eval h=if(aad_framework=\"echidna\", 1, 0), e=if(aad_framework=\"echidna\", aad_entity, null())\n| eventstats dc(e) AS sources\n| timechart span=1d sum(h) AS hits max(sources) AS sources\n| fillnull value=0 hits\n| eventstats max(sources) AS sources sum(hits) AS total_hits\n| fillnull value=0 sources total_hits"
+      }
+    },
+    "a_echidna": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "alltime",
+        "query": "| search aad_framework=\"echidna\"\n| append [| makeresults | eval all_time=0, new=0]\n| stats max(all_time) AS all_time max(new) AS new"
+      }
+    },
+    "t_mergen": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "base",
+        "query": "| eval h=if(aad_framework=\"mergen\", 1, 0), e=if(aad_framework=\"mergen\", aad_entity, null())\n| eventstats dc(e) AS sources\n| timechart span=1d sum(h) AS hits max(sources) AS sources\n| fillnull value=0 hits\n| eventstats max(sources) AS sources sum(hits) AS total_hits\n| fillnull value=0 sources total_hits"
+      }
+    },
+    "a_mergen": {
+      "type": "ds.chain",
+      "options": {
+        "extend": "alltime",
+        "query": "| search aad_framework=\"mergen\"\n| append [| makeresults | eval all_time=0, new=0]\n| stats max(all_time) AS all_time max(new) AS new"
+      }
+    },
     "t_prompt_packs": {
       "type": "ds.chain",
       "options": {
@@ -9468,7 +10012,7 @@
     "type": "absolute",
     "options": {
       "width": 1440,
-      "height": 6230,
+      "height": 6548,
       "backgroundColor": "#0F1117",
       "display": "auto-scale"
     },
@@ -16734,7 +17278,7 @@
         }
       },
       {
-        "item": "bg_prompt_packs",
+        "item": "bg_clpz",
         "type": "block",
         "position": {
           "x": 738,
@@ -16744,7 +17288,7 @@
         }
       },
       {
-        "item": "bar_prompt_packs",
+        "item": "bar_clpz",
         "type": "block",
         "position": {
           "x": 744,
@@ -16754,7 +17298,7 @@
         }
       },
       {
-        "item": "dot_prompt_packs",
+        "item": "dot_clpz",
         "type": "block",
         "position": {
           "x": 758,
@@ -16764,7 +17308,7 @@
         }
       },
       {
-        "item": "name_prompt_packs",
+        "item": "name_clpz",
         "type": "block",
         "position": {
           "x": 776,
@@ -16774,7 +17318,7 @@
         }
       },
       {
-        "item": "desc_prompt_packs",
+        "item": "desc_clpz",
         "type": "block",
         "position": {
           "x": 758,
@@ -16784,7 +17328,7 @@
         }
       },
       {
-        "item": "big_prompt_packs",
+        "item": "big_clpz",
         "type": "block",
         "position": {
           "x": 752,
@@ -16794,7 +17338,7 @@
         }
       },
       {
-        "item": "rule_prompt_packs",
+        "item": "rule_clpz",
         "type": "block",
         "position": {
           "x": 758,
@@ -16804,7 +17348,7 @@
         }
       },
       {
-        "item": "hits_prompt_packs",
+        "item": "hits_clpz",
         "type": "block",
         "position": {
           "x": 752,
@@ -16814,7 +17358,7 @@
         }
       },
       {
-        "item": "new_prompt_packs",
+        "item": "new_clpz",
         "type": "block",
         "position": {
           "x": 834,
@@ -16824,7 +17368,7 @@
         }
       },
       {
-        "item": "all_prompt_packs",
+        "item": "all_clpz",
         "type": "block",
         "position": {
           "x": 920,
@@ -16834,7 +17378,7 @@
         }
       },
       {
-        "item": "port_prompt_packs",
+        "item": "port_clpz",
         "type": "block",
         "position": {
           "x": 1000,
@@ -16844,7 +17388,7 @@
         }
       },
       {
-        "item": "bg_behaviors",
+        "item": "bg_autoredteam",
         "type": "block",
         "position": {
           "x": 1098,
@@ -16854,7 +17398,7 @@
         }
       },
       {
-        "item": "bar_behaviors",
+        "item": "bar_autoredteam",
         "type": "block",
         "position": {
           "x": 1104,
@@ -16864,7 +17408,7 @@
         }
       },
       {
-        "item": "dot_behaviors",
+        "item": "dot_autoredteam",
         "type": "block",
         "position": {
           "x": 1118,
@@ -16874,7 +17418,7 @@
         }
       },
       {
-        "item": "name_behaviors",
+        "item": "name_autoredteam",
         "type": "block",
         "position": {
           "x": 1136,
@@ -16884,7 +17428,7 @@
         }
       },
       {
-        "item": "desc_behaviors",
+        "item": "desc_autoredteam",
         "type": "block",
         "position": {
           "x": 1118,
@@ -16894,7 +17438,7 @@
         }
       },
       {
-        "item": "big_behaviors",
+        "item": "big_autoredteam",
         "type": "block",
         "position": {
           "x": 1112,
@@ -16904,7 +17448,7 @@
         }
       },
       {
-        "item": "rule_behaviors",
+        "item": "rule_autoredteam",
         "type": "block",
         "position": {
           "x": 1118,
@@ -16914,7 +17458,7 @@
         }
       },
       {
-        "item": "hits_behaviors",
+        "item": "hits_autoredteam",
         "type": "block",
         "position": {
           "x": 1112,
@@ -16924,7 +17468,7 @@
         }
       },
       {
-        "item": "new_behaviors",
+        "item": "new_autoredteam",
         "type": "block",
         "position": {
           "x": 1194,
@@ -16934,7 +17478,7 @@
         }
       },
       {
-        "item": "all_behaviors",
+        "item": "all_autoredteam",
         "type": "block",
         "position": {
           "x": 1280,
@@ -16944,7 +17488,7 @@
         }
       },
       {
-        "item": "port_behaviors",
+        "item": "port_autoredteam",
         "type": "block",
         "position": {
           "x": 1360,
@@ -16954,7 +17498,7 @@
         }
       },
       {
-        "item": "bg_general",
+        "item": "bg_echidna",
         "type": "block",
         "position": {
           "x": 18,
@@ -16964,7 +17508,7 @@
         }
       },
       {
-        "item": "bar_general",
+        "item": "bar_echidna",
         "type": "block",
         "position": {
           "x": 24,
@@ -16974,7 +17518,7 @@
         }
       },
       {
-        "item": "dot_general",
+        "item": "dot_echidna",
         "type": "block",
         "position": {
           "x": 38,
@@ -16984,7 +17528,7 @@
         }
       },
       {
-        "item": "name_general",
+        "item": "name_echidna",
         "type": "block",
         "position": {
           "x": 56,
@@ -16994,7 +17538,7 @@
         }
       },
       {
-        "item": "desc_general",
+        "item": "desc_echidna",
         "type": "block",
         "position": {
           "x": 38,
@@ -17004,7 +17548,7 @@
         }
       },
       {
-        "item": "big_general",
+        "item": "big_echidna",
         "type": "block",
         "position": {
           "x": 32,
@@ -17014,7 +17558,7 @@
         }
       },
       {
-        "item": "rule_general",
+        "item": "rule_echidna",
         "type": "block",
         "position": {
           "x": 38,
@@ -17024,7 +17568,7 @@
         }
       },
       {
-        "item": "hits_general",
+        "item": "hits_echidna",
         "type": "block",
         "position": {
           "x": 32,
@@ -17034,7 +17578,7 @@
         }
       },
       {
-        "item": "new_general",
+        "item": "new_echidna",
         "type": "block",
         "position": {
           "x": 114,
@@ -17044,7 +17588,7 @@
         }
       },
       {
-        "item": "all_general",
+        "item": "all_echidna",
         "type": "block",
         "position": {
           "x": 200,
@@ -17054,7 +17598,7 @@
         }
       },
       {
-        "item": "port_general",
+        "item": "port_echidna",
         "type": "block",
         "position": {
           "x": 280,
@@ -17064,11 +17608,451 @@
         }
       },
       {
+        "item": "bg_mergen",
+        "type": "block",
+        "position": {
+          "x": 378,
+          "y": 5424,
+          "w": 342,
+          "h": 300
+        }
+      },
+      {
+        "item": "bar_mergen",
+        "type": "block",
+        "position": {
+          "x": 384,
+          "y": 5424,
+          "w": 330,
+          "h": 3
+        }
+      },
+      {
+        "item": "dot_mergen",
+        "type": "block",
+        "position": {
+          "x": 398,
+          "y": 5448,
+          "w": 10,
+          "h": 10
+        }
+      },
+      {
+        "item": "name_mergen",
+        "type": "block",
+        "position": {
+          "x": 416,
+          "y": 5438,
+          "w": 292,
+          "h": 30
+        }
+      },
+      {
+        "item": "desc_mergen",
+        "type": "block",
+        "position": {
+          "x": 398,
+          "y": 5470,
+          "w": 306,
+          "h": 48
+        }
+      },
+      {
+        "item": "big_mergen",
+        "type": "block",
+        "position": {
+          "x": 392,
+          "y": 5520,
+          "w": 314,
+          "h": 130
+        }
+      },
+      {
+        "item": "rule_mergen",
+        "type": "block",
+        "position": {
+          "x": 398,
+          "y": 5658,
+          "w": 302,
+          "h": 1
+        }
+      },
+      {
+        "item": "hits_mergen",
+        "type": "block",
+        "position": {
+          "x": 392,
+          "y": 5664,
+          "w": 80,
+          "h": 54
+        }
+      },
+      {
+        "item": "new_mergen",
+        "type": "block",
+        "position": {
+          "x": 474,
+          "y": 5664,
+          "w": 84,
+          "h": 54
+        }
+      },
+      {
+        "item": "all_mergen",
+        "type": "block",
+        "position": {
+          "x": 560,
+          "y": 5664,
+          "w": 76,
+          "h": 54
+        }
+      },
+      {
+        "item": "port_mergen",
+        "type": "block",
+        "position": {
+          "x": 640,
+          "y": 5670,
+          "w": 76,
+          "h": 48
+        }
+      },
+      {
+        "item": "bg_prompt_packs",
+        "type": "block",
+        "position": {
+          "x": 738,
+          "y": 5424,
+          "w": 342,
+          "h": 300
+        }
+      },
+      {
+        "item": "bar_prompt_packs",
+        "type": "block",
+        "position": {
+          "x": 744,
+          "y": 5424,
+          "w": 330,
+          "h": 3
+        }
+      },
+      {
+        "item": "dot_prompt_packs",
+        "type": "block",
+        "position": {
+          "x": 758,
+          "y": 5448,
+          "w": 10,
+          "h": 10
+        }
+      },
+      {
+        "item": "name_prompt_packs",
+        "type": "block",
+        "position": {
+          "x": 776,
+          "y": 5438,
+          "w": 292,
+          "h": 30
+        }
+      },
+      {
+        "item": "desc_prompt_packs",
+        "type": "block",
+        "position": {
+          "x": 758,
+          "y": 5470,
+          "w": 306,
+          "h": 48
+        }
+      },
+      {
+        "item": "big_prompt_packs",
+        "type": "block",
+        "position": {
+          "x": 752,
+          "y": 5520,
+          "w": 314,
+          "h": 130
+        }
+      },
+      {
+        "item": "rule_prompt_packs",
+        "type": "block",
+        "position": {
+          "x": 758,
+          "y": 5658,
+          "w": 302,
+          "h": 1
+        }
+      },
+      {
+        "item": "hits_prompt_packs",
+        "type": "block",
+        "position": {
+          "x": 752,
+          "y": 5664,
+          "w": 80,
+          "h": 54
+        }
+      },
+      {
+        "item": "new_prompt_packs",
+        "type": "block",
+        "position": {
+          "x": 834,
+          "y": 5664,
+          "w": 84,
+          "h": 54
+        }
+      },
+      {
+        "item": "all_prompt_packs",
+        "type": "block",
+        "position": {
+          "x": 920,
+          "y": 5664,
+          "w": 76,
+          "h": 54
+        }
+      },
+      {
+        "item": "port_prompt_packs",
+        "type": "block",
+        "position": {
+          "x": 1000,
+          "y": 5670,
+          "w": 76,
+          "h": 48
+        }
+      },
+      {
+        "item": "bg_behaviors",
+        "type": "block",
+        "position": {
+          "x": 1098,
+          "y": 5424,
+          "w": 342,
+          "h": 300
+        }
+      },
+      {
+        "item": "bar_behaviors",
+        "type": "block",
+        "position": {
+          "x": 1104,
+          "y": 5424,
+          "w": 330,
+          "h": 3
+        }
+      },
+      {
+        "item": "dot_behaviors",
+        "type": "block",
+        "position": {
+          "x": 1118,
+          "y": 5448,
+          "w": 10,
+          "h": 10
+        }
+      },
+      {
+        "item": "name_behaviors",
+        "type": "block",
+        "position": {
+          "x": 1136,
+          "y": 5438,
+          "w": 292,
+          "h": 30
+        }
+      },
+      {
+        "item": "desc_behaviors",
+        "type": "block",
+        "position": {
+          "x": 1118,
+          "y": 5470,
+          "w": 306,
+          "h": 48
+        }
+      },
+      {
+        "item": "big_behaviors",
+        "type": "block",
+        "position": {
+          "x": 1112,
+          "y": 5520,
+          "w": 314,
+          "h": 130
+        }
+      },
+      {
+        "item": "rule_behaviors",
+        "type": "block",
+        "position": {
+          "x": 1118,
+          "y": 5658,
+          "w": 302,
+          "h": 1
+        }
+      },
+      {
+        "item": "hits_behaviors",
+        "type": "block",
+        "position": {
+          "x": 1112,
+          "y": 5664,
+          "w": 80,
+          "h": 54
+        }
+      },
+      {
+        "item": "new_behaviors",
+        "type": "block",
+        "position": {
+          "x": 1194,
+          "y": 5664,
+          "w": 84,
+          "h": 54
+        }
+      },
+      {
+        "item": "all_behaviors",
+        "type": "block",
+        "position": {
+          "x": 1280,
+          "y": 5664,
+          "w": 76,
+          "h": 54
+        }
+      },
+      {
+        "item": "port_behaviors",
+        "type": "block",
+        "position": {
+          "x": 1360,
+          "y": 5670,
+          "w": 76,
+          "h": 48
+        }
+      },
+      {
+        "item": "bg_general",
+        "type": "block",
+        "position": {
+          "x": 18,
+          "y": 5742,
+          "w": 342,
+          "h": 300
+        }
+      },
+      {
+        "item": "bar_general",
+        "type": "block",
+        "position": {
+          "x": 24,
+          "y": 5742,
+          "w": 330,
+          "h": 3
+        }
+      },
+      {
+        "item": "dot_general",
+        "type": "block",
+        "position": {
+          "x": 38,
+          "y": 5766,
+          "w": 10,
+          "h": 10
+        }
+      },
+      {
+        "item": "name_general",
+        "type": "block",
+        "position": {
+          "x": 56,
+          "y": 5756,
+          "w": 292,
+          "h": 30
+        }
+      },
+      {
+        "item": "desc_general",
+        "type": "block",
+        "position": {
+          "x": 38,
+          "y": 5788,
+          "w": 306,
+          "h": 48
+        }
+      },
+      {
+        "item": "big_general",
+        "type": "block",
+        "position": {
+          "x": 32,
+          "y": 5838,
+          "w": 314,
+          "h": 130
+        }
+      },
+      {
+        "item": "rule_general",
+        "type": "block",
+        "position": {
+          "x": 38,
+          "y": 5976,
+          "w": 302,
+          "h": 1
+        }
+      },
+      {
+        "item": "hits_general",
+        "type": "block",
+        "position": {
+          "x": 32,
+          "y": 5982,
+          "w": 80,
+          "h": 54
+        }
+      },
+      {
+        "item": "new_general",
+        "type": "block",
+        "position": {
+          "x": 114,
+          "y": 5982,
+          "w": 84,
+          "h": 54
+        }
+      },
+      {
+        "item": "all_general",
+        "type": "block",
+        "position": {
+          "x": 200,
+          "y": 5982,
+          "w": 76,
+          "h": 54
+        }
+      },
+      {
+        "item": "port_general",
+        "type": "block",
+        "position": {
+          "x": 280,
+          "y": 5988,
+          "w": 76,
+          "h": 48
+        }
+      },
+      {
         "item": "latest_title",
         "type": "block",
         "position": {
           "x": 18,
-          "y": 5752,
+          "y": 6070,
           "w": 600,
           "h": 36
         }
@@ -17078,7 +18062,7 @@
         "type": "block",
         "position": {
           "x": 18,
-          "y": 5792,
+          "y": 6110,
           "w": 1404,
           "h": 420
         }

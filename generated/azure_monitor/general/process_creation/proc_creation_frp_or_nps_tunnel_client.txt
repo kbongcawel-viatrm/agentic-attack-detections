@@ -1,0 +1,4 @@
+# FRP or NPS Reverse Tunnel Client Started
+# Sigma id a76ebfb4-bdf2-53c9-93db-461dccb234dc, pipeline azure_monitor
+SecurityEvent
+| where (NewProcessName endswith "/frpc" or NewProcessName endswith "\\frpc.exe") or (CommandLine contains "frpc.toml" or CommandLine contains "frpc.ini" or CommandLine contains "frpc.yaml" or CommandLine contains "frpc.yml" or CommandLine contains "frpc.json") or (CommandLine contains "-server=" and CommandLine contains "-vkey=") or ((NewProcessName endswith "/npc" or NewProcessName endswith "\\npc.exe") and (CommandLine contains "-server=" or CommandLine contains "-config=" or CommandLine contains " install"))

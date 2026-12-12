@@ -1,0 +1,7 @@
+# Cybermes User Agents in Web Server Logs
+# Sigma id ff52480b-902e-56a6-9b55-37319c1e1919, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (@message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)* Cybermes\/2\.1 \(Recon Crawler\)"|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)* Cybermes\/2\.1 \(Security Assessment\)"|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)* Cybermes\/3\.2 \(API Fuzzer\)")/ or @message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"Cybermes-AIGateway-Auditor\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"Cybermes-ExamAuditor\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"Cybermes-Security-Auditor\/(?:[^"\\]|\\.)*)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

@@ -19,7 +19,9 @@ quiet() { if [ "$(count "$2" "${3:-}")" != 0 ]; then echo "UNEXPECTED: $1"; fail
 
 if [ -s "$work/stderr.txt" ]; then echo "UNEXPECTED: zeek wrote to stderr"; cat "$work/stderr.txt"; fail=1; fi
 for n in Model_API_From_Server AI_Agent_Attacking_Site Rotating_Proxy_Probing Backup_File_Served Backup_Path_Sweep \
-         WSUS_Admin_From_Internet WSUS_Port_From_Internet Kerberos_Enumeration SMB_WinRM_Fan_Out Callback_To_Prober Out_Of_Band_Lookup Agent_Console_Realm; do
+         WSUS_Admin_From_Internet WSUS_Port_From_Internet Kerberos_Enumeration SMB_WinRM_Fan_Out Callback_To_Prober Out_Of_Band_Lookup Agent_Console_Realm \
+         AI_Assistant_File_Requested AI_Assistant_File_Served MCP_Server_Open_To_Outside Model_Server_Open_To_Outside \
+         MCP_Attack_Tools_Listed MCP_Attack_Tool_Called; do
     if grep -q "AgenticBehaviors::$n" "$log" 2>/dev/null; then echo "notice: $n"; else echo "MISSING: $n"; fail=1; fi
 done
 # The benign visitor and the www.example.com call must not raise anything.
@@ -54,6 +56,26 @@ quiet "Burp's polling name raised Out_Of_Band_Lookup" Out_Of_Band_Lookup "looked
 # Three interactsh names from one server inside the hour: one notice.
 [ "$(count Out_Of_Band_Lookup)" = 1 ] || { echo "UNEXPECTED: $(count Out_Of_Band_Lookup) Out_Of_Band_Lookup notices, want 1"; fail=1; }
 
+# AI assistant files, MCP servers and model endpoints: two addresses asked for a file and one was given it.
+[ "$(count AI_Assistant_File_Requested)" = 3 ] || { echo "UNEXPECTED: $(count AI_Assistant_File_Requested) AI_Assistant_File_Requested notices, want 3"; fail=1; }
+[ "$(count AI_Assistant_File_Served 203.0.113.79)" = 1 ] || { echo "MISSING: AI_Assistant_File_Served for the VS Code MCP configuration given to 203.0.113.79"; fail=1; }
+[ "$(count AI_Assistant_File_Served 203.0.113.71)" = 1 ] || { echo "MISSING: AI_Assistant_File_Served for the MCP configuration given to 203.0.113.71"; fail=1; }
+quiet "a credential file probe answered 404 raised AI_Assistant_File_Served" AI_Assistant_File_Served "203.0.113.70"
+quiet "an MCP configuration below the web root raised a notice" "" "203.0.113.72"
+[ "$(count MCP_Server_Open_To_Outside 203.0.113.73)" = 1 ] || { echo "MISSING: MCP_Server_Open_To_Outside for 203.0.113.73"; fail=1; }
+quiet "an MCP initialize with a bearer token raised a notice" "" "203.0.113.74"
+[ "$(count Model_Server_Open_To_Outside 203.0.113.75)" = 1 ] || { echo "MISSING: Model_Server_Open_To_Outside for the Ollama list"; fail=1; }
+[ "$(count Model_Server_Open_To_Outside 203.0.113.76)" = 1 ] || { echo "MISSING: Model_Server_Open_To_Outside for the OpenAI-compatible list"; fail=1; }
+quiet "a model list read with a key raised a notice" "" "203.0.113.77"
+quiet "another application's /api/tags route raised a notice" "" "203.0.113.78"
+# Attack tools over MCP: one server lists them and one call names one. The other three servers must stay quiet.
+[ "$(count MCP_Attack_Tools_Listed 198.51.100.90)" = 1 ] || { echo "MISSING: MCP_Attack_Tools_Listed for 198.51.100.90"; fail=1; }
+[ "$(count MCP_Attack_Tool_Called 198.51.100.90)" = 1 ] || { echo "MISSING: MCP_Attack_Tool_Called for 198.51.100.90"; fail=1; }
+quiet "a file server's MCP tools raised a notice" "" "198.51.100.91"
+quiet "an MCP server with a scanner and no exploitation tool, and a call for the scanner, raised a notice" "" "198.51.100.92"
+quiet "a memory server call with entities named after tools raised a notice" "" "198.51.100.94"
+quiet "tool words inside longer words raised a notice" "" "198.51.100.93"
+
 # With server_nets left empty the server checks stay off and Zeek says so once.
 mkdir "$work/unset"
 (cd "$work/unset" && zeek -C -r "$OLDPWD/behaviors-sample.pcap" "$OLDPWD/../agentic-behaviors" -e "$site" >/dev/null 2>stderr.txt)
@@ -63,5 +85,23 @@ for n in Model_API_From_Server Callback_To_Prober Out_Of_Band_Lookup; do
 done
 [ "$(count Rotating_Proxy_Probing)" = 2 ] || { echo "MISSING: checks that need no server_nets, with server_nets empty"; fail=1; }
 [ "$(grep -c 'server_nets is empty' "$work/unset/stderr.txt")" = 1 ] || { echo "MISSING: one warning that server_nets is empty"; fail=1; }
+
+# The package loads every framework script too: each framework's sample capture must raise that framework's notices
+# through the package, and loading only behaviors.zeek must leave them out.
+pkg="$PWD/../agentic-behaviors"
+for dir in "$pkg"/frameworks/*/; do
+    name=$(basename "$dir")
+    module=$(sed -n 's/^module \([A-Za-z0-9_]*\);.*/\1/p' "$dir/main.zeek")
+    pcap="$PWD/../../../frameworks/$name/tests/$name-sample.pcap"
+    if [ ! -f "$pcap" ]; then echo "MISSING: a sample capture for $name"; fail=1; continue; fi
+    mkdir "$work/fw-$name" "$work/only-$name"
+    (cd "$work/fw-$name" && zeek -C -r "$pcap" "$pkg" -e "$site" >/dev/null 2>stderr.txt)
+    if [ -s "$work/fw-$name/stderr.txt" ] && grep -v 'server_nets is empty' "$work/fw-$name/stderr.txt" >/dev/null; then
+        echo "UNEXPECTED: zeek wrote to stderr with the whole package on the $name capture"; cat "$work/fw-$name/stderr.txt"; fail=1
+    fi
+    if grep -q "$module::" "$work/fw-$name/notice.log" 2>/dev/null; then echo "package loads: $name"; else echo "MISSING: $module notices through the package"; fail=1; fi
+    (cd "$work/only-$name" && zeek -C -r "$pcap" "$pkg/behaviors.zeek" -e "$site" >/dev/null 2>&1)
+    if grep -q "$module::" "$work/only-$name/notice.log" 2>/dev/null; then echo "UNEXPECTED: behaviors.zeek loaded $name"; fail=1; fi
+done
 
 [ $fail -eq 0 ] && echo PASS || { echo FAIL; exit 1; }

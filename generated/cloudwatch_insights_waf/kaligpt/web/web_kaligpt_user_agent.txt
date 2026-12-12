@@ -1,0 +1,7 @@
+# KaliGPT Tool User Agent in Web Server Logs
+# Sigma id aae705ac-c538-5883-8a33-4cafc5aa96f4, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter @message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"HackerX WebRequestFramework\/1\.0"|"name":\s*"(?i:user\-agent)",\s*"value":\s*"LocalScraper\/1\.0")/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

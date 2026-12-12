@@ -1,7 +1,7 @@
 {
   "Name": "td-agentic-attack",
   "Scope": "REGIONAL",
-  "Capacity": 350,
+  "Capacity": 450,
   "Description": "Agentic attack detections by ThreatDefence: framework fingerprints and reported addresses",
   "Rules": [
     {
@@ -12,7 +12,7 @@
           "Statements": [
             {
               "RegexMatchStatement": {
-                "RegexString": "artex-readonly/|artex-pentest/|artex-audit/|artex-verify/|artex-spawn/|artex-enrich/|artex-worker/|artex-i21861-canary|artex-authorized-pentest|mozilla/5\\.0 artex|mozilla/5\\.0 \\(artex\\)|scopeweaver",
+                "RegexString": "artex-readonly/|artex-pentest/|artex-audit/|artex-verify/|artex-spawn/|artex-enrich/|artex-worker/|artex-i21861-canary|artex-canary-|artex-authorized-pentest|mozilla/5\\.0 artex|mozilla/5\\.0 \\(artex\\)",
                 "FieldToMatch": {
                   "SingleHeader": {
                     "Name": "user-agent"
@@ -28,7 +28,7 @@
             },
             {
               "RegexMatchStatement": {
-                "RegexString": "spa-api-recon|antifox-enrich/|hexstrike-http-framework/|hexstrike-browseragent/|cyberstrikeai-webshell/",
+                "RegexString": "scopeweaver|spa-api-recon|antifox-enrich/|hexstrike-http-framework/|hexstrike-browseragent/|cyberstrikeai-webshell/",
                 "FieldToMatch": {
                   "SingleHeader": {
                     "Name": "user-agent"
@@ -60,7 +60,7 @@
             },
             {
               "RegexMatchStatement": {
-                "RegexString": "^CyberStrikeAI/|^artex-agent|^artex-judge-",
+                "RegexString": "^CyberStrikeAI/|^artex-agent|^artex-judge-|^artex-auth-pentest",
                 "FieldToMatch": {
                   "SingleHeader": {
                     "Name": "user-agent"
@@ -99,7 +99,7 @@
           "Statements": [
             {
               "RegexMatchStatement": {
-                "RegexString": "zzz-nonexistent-xyz123|zzz_nonexistent_abc\\.txt|notexist-xyz|artex_write_probe|artx_persist_ok|artex_control_marker_zz9q|artex-probe-|code=aaaa&state=notvalidb64!!|hexstrikexsstest123|osprobe_",
+                "RegexString": "zzz-nonexistent|zzz_nonexistent|notexist-xyz|artex_write_probe|artx_persist_ok|artex_control_marker_zz9q|artex-probe-|code=aaaa&state=notvalidb64!!|hexstrikexsstest123|osprobe_",
                 "FieldToMatch": {
                   "UriPath": {}
                 },
@@ -117,7 +117,7 @@
             },
             {
               "RegexMatchStatement": {
-                "RegexString": "zzz-nonexistent-xyz123|zzz_nonexistent_abc\\.txt|notexist-xyz|artex_write_probe|artx_persist_ok|artex_control_marker_zz9q|artex-probe-|code=aaaa&state=notvalidb64!!|hexstrikexsstest123|osprobe_",
+                "RegexString": "zzz-nonexistent|zzz_nonexistent|notexist-xyz|artex_write_probe|artx_persist_ok|artex_control_marker_zz9q|artex-probe-|code=aaaa&state=notvalidb64!!|hexstrikexsstest123|osprobe_",
                 "FieldToMatch": {
                   "QueryString": {}
                 },
@@ -129,6 +129,62 @@
                   {
                     "Priority": 1,
                     "Type": "LOWERCASE"
+                  }
+                ]
+              }
+            },
+            {
+              "RegexMatchStatement": {
+                "RegexString": "^/\\.claude/\\.credentials\\.json|^/\\.config/claude/\\.credentials\\.json|^/\\.claude/settings\\.json|^/\\.claude/settings\\.local\\.json|^/\\.claude/mcp\\.json|^/\\.mcp\\.json|^/\\.cursor/mcp\\.json",
+                "FieldToMatch": {
+                  "UriPath": {}
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "URL_DECODE"
+                  }
+                ]
+              }
+            },
+            {
+              "RegexMatchStatement": {
+                "RegexString": "^/\\.cursor/mcp_config\\.json|^/\\.vscode/mcp\\.json|^/\\.mcp/config\\.json",
+                "FieldToMatch": {
+                  "UriPath": {}
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "URL_DECODE"
+                  }
+                ]
+              }
+            },
+            {
+              "RegexMatchStatement": {
+                "RegexString": "^/\\.claude/\\.credentials\\.json|^/\\.config/claude/\\.credentials\\.json|^/\\.claude/settings\\.json|^/\\.claude/settings\\.local\\.json|^/\\.claude/mcp\\.json|^/\\.mcp\\.json|^/\\.cursor/mcp\\.json",
+                "FieldToMatch": {
+                  "QueryString": {}
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "URL_DECODE"
+                  }
+                ]
+              }
+            },
+            {
+              "RegexMatchStatement": {
+                "RegexString": "^/\\.cursor/mcp_config\\.json|^/\\.vscode/mcp\\.json|^/\\.mcp/config\\.json",
+                "FieldToMatch": {
+                  "QueryString": {}
+                },
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "URL_DECODE"
                   }
                 ]
               }

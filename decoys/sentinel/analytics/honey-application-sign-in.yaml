@@ -1,0 +1,44 @@
+id: 910c2f16-0424-5fff-9207-0b58183e62e6
+name: Sign-in as a honey application
+description: |
+  A service principal sign-in used a honey application planted by decoys/decoy.py. Its client secret exists only in
+  the honey documents, and the application has no permissions, so a success means someone read a document and used
+  what was in it. A failure means someone has the client ID and is guessing. Find what else the source address did.
+  Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes: []
+queryFrequency: 15m
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - InitialAccess
+  - CredentialAccess
+relevantTechniques:
+  - T1078.004
+  - T1552.001
+query: |
+  let Decoys = _GetWatchlist('DECOY_ASSETS')
+      | extend Kind = tostring(column_ifexists("Kind", "")), DecoyId = tostring(column_ifexists("DecoyId", "")),
+          ChainId = tostring(column_ifexists("ChainId", "")), PlantedOn = todatetime(column_ifexists("PlantedOn", ""))
+      | where Kind == "entra_app"
+      | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn;
+  AADServicePrincipalSignInLogs
+  | where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run
+  | extend Key = tolower(AppId)
+  | join kind=inner Decoys on Key
+  | summarize Attempts=count(), Succeeded=countif(ResultType == "0"), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
+      Results=make_set(strcat(ResultType, " ", ResultDescription), 10), Resources=make_set(ResourceDisplayName, 10)
+      by ServicePrincipalName, AppId, IPAddress, DecoyId, ChainId
+entityMappings:
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: IPAddress
+customDetails:
+  DecoyId: DecoyId
+  ChainId: ChainId
+version: 1.1.0
+kind: Scheduled

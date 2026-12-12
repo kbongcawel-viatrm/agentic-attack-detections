@@ -1,0 +1,34 @@
+title: Run Key Named Updater That Starts PowerShell
+id: 79abdc44-b4a8-51cf-afcd-0cc656bdcdcc
+status: experimental
+description: |
+    Detects a Run key value named Updater whose command starts PowerShell. Unit 42 saw AdaptixC2 intrusions persist
+    with a Run key named Updater that ran PowerShell to start loader.ps1 at each logon, which downloads the beacon
+    and runs it in memory. AdaptixC2 runs on hosts that also run ARTEX consoles (Censys) and was used
+    with ARTEX by Storm-3358 (Cloud Security Alliance).
+references:
+    - https://unit42.paloaltonetworks.com/adaptixc2-post-exploitation-framework/
+    - https://labs.cloudsecurityalliance.org/research/csa-research-note-artex-agentic-pentest-frameworks-in-the-wi/
+author: ThreatDefence
+date: 2026-12-03
+tags:
+    - attack.persistence
+    - attack.t1547.001
+    - attack.execution
+    - attack.t1059.001
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_key:
+        TargetObject|endswith:
+            - '\Software\Microsoft\Windows\CurrentVersion\Run\Updater'
+            - '\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run\Updater'
+    selection_ps:
+        Details|contains:
+            - 'powershell'
+            - 'pwsh'
+    condition: all of selection_*
+falsepositives:
+    - Software updaters that register a value named Updater and run a PowerShell script. Check the script it starts
+level: high

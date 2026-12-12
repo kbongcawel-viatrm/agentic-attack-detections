@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Convert every Sigma rule in frameworks/*/sigma/, behaviors/sigma/ and general/sigma/ to Splunk SPL, Microsoft Sentinel / Defender KQL and Elastic ES|QL and Lucene.
+"""Convert every Sigma rule in frameworks/*/sigma/, behaviors/sigma/ and general/sigma/ to Splunk SPL, Microsoft Sentinel / Defender KQL,
+Elastic ES|QL and Lucene, and Amazon CloudWatch Logs Insights queries and metric filters (tools/cloudwatch.py).
 
     pip install -r tools/requirements.txt
     python3 tools/convert.py            # writes generated/<backend>/<framework, behaviors or general>/<rule>.txt and generated/SUMMARY.md
@@ -45,10 +46,13 @@ def ecs():
     from sigma.processing.transformations import FieldMappingTransformation
     process_fields = {"CommandLine": "process.command_line", "Image": "process.executable", "ParentImage": "process.parent.executable",
                       "ParentCommandLine": "process.parent.command_line", "User": "user.name", "CurrentDirectory": "process.working_directory"}
+    # ecs_windows maps Windows file events only. Linux, macOS and product-less ones get the same ECS file fields.
+    file_fields = {"TargetFilename": "file.path", "Image": "process.executable"}
     network_fields = {
         "dns_query": {"QueryName": "dns.question.name"},
-        "proxy": {"c-uri": "url.original", "c-useragent": "user_agent.original", "cs-host": "url.domain"},
-        "webserver": {"cs-uri-stem": "url.path", "cs-uri-query": "url.query", "cs-user-agent": "user_agent.original", "cs-host": "url.domain"},
+        "proxy": {"c-uri": "url.original", "c-useragent": "user_agent.original", "cs-host": "url.domain", "cs-method": "http.request.method"},
+        "webserver": {"cs-uri-stem": "url.path", "cs-uri-query": "url.query", "cs-user-agent": "user_agent.original", "cs-host": "url.domain",
+                      "cs-method": "http.request.method", "cs-referer": "http.request.referrer", "sc-status": "http.response.status_code"},
     }
     network_pipeline = ProcessingPipeline(name="ECS DNS, proxy and web server fields", priority=30, items=[
         ProcessingItem(identifier=f"ecs_{category}_fields", transformation=FieldMappingTransformation(fields),
@@ -61,12 +65,26 @@ def ecs():
                                 "userAgent": "user_agent.original", "sourceIPAddress": "source.address",
                                 # The integration keeps request parameters as one string, so a contains match still works.
                                 "requestParameters.filterPattern": "aws.cloudtrail.request_parameters",
+                                "requestParameters.comment": "aws.cloudtrail.request_parameters",
                                 "requestParameters.userAttributes": "aws.cloudtrail.request_parameters"},
         ("azure", "signinlogs"): {"ResultType": "azure.signinlogs.properties.status.error_code",
                                   "UserPrincipalName": "azure.signinlogs.properties.user_principal_name",
                                   "IPAddress": "source.ip", "userAgent": "user_agent.original"},
         ("azure", "activitylogs"): {"operationName": "azure.activitylogs.operation_name",
-                                    "caller": "azure.activitylogs.identity.claims_initiated_by_user.name"},
+                                    "caller": "azure.activitylogs.identity.claims_initiated_by_user.name",
+                                    "resultType": "azure.activitylogs.result_type", "callerIpAddress": "source.ip",
+                                    "identity.claims.idtyp": "azure.activitylogs.identity.claims.idtyp"},
+        # Key Vault and Storage resource logs arrive through the integration's platformlogs data stream.
+        ("azure", "keyvault"): {"operationName": "azure.platformlogs.operation_name",
+                                "resultSignature": "azure.platformlogs.result_signature", "callerIpAddress": "source.ip",
+                                "resourceId": "azure.resource.id",
+                                "identity.claim.idtyp": "azure.platformlogs.identity.claim.idtyp",
+                                "identity.claim.appid": "azure.platformlogs.identity.claim.appid",
+                                "properties.clientInfo": "azure.platformlogs.properties.clientInfo",
+                                "properties.requestUri": "azure.platformlogs.properties.requestUri"},
+        ("azure", "storage"): {"operationName": "azure.platformlogs.operation_name", "callerIpAddress": "source.ip",
+                               "properties.objectKey": "azure.platformlogs.properties.objectKey",
+                               "properties.userAgentHeader": "azure.platformlogs.properties.userAgentHeader"},
         ("azure", "auditlogs"): {"properties.message": "azure.auditlogs.operation_name"},
     }
     cloud_pipeline = ProcessingPipeline(name="ECS fields of the AWS and Azure integrations", priority=30, items=[
@@ -83,9 +101,11 @@ def ecs():
         ProcessingItem(identifier="ecs_lucene_regex", transformation=LuceneRegexTransformation()),
         ProcessingItem(identifier="ecs_host_case", transformation=CaseFoldTransformation(),
                        field_name_conditions=[IncludeFieldCondition(fields=HOST_FIELDS)])])
-    return ecs_windows() + ProcessingPipeline(name="ECS process fields for non-Windows rules", priority=30, items=[
+    return ecs_windows() + ProcessingPipeline(name="ECS process and file fields for non-Windows rules", priority=30, items=[
         ProcessingItem(identifier="ecs_process_fields", transformation=FieldMappingTransformation(process_fields),
-                       rule_conditions=[LogsourceCondition(category="process_creation")])]) + network_pipeline + cloud_pipeline + values_pipeline
+                       rule_conditions=[LogsourceCondition(category="process_creation")]),
+        ProcessingItem(identifier="ecs_file_fields", transformation=FieldMappingTransformation(file_fields),
+                       rule_conditions=[LogsourceCondition(category="file_event")])]) + network_pipeline + cloud_pipeline + values_pipeline
 
 
 def pipelines():
@@ -97,6 +117,7 @@ def pipelines():
     from sigma.pipelines.sentinelasim import sentinel_asim_pipeline
     from sigma.pipelines.azuremonitor import azure_monitor_pipeline
     from sigma.pipelines.splunk import splunk_windows_pipeline
+    import cloudwatch as cw
 
     return {
         "splunk": (SplunkBackend, [("splunk_windows", splunk_windows_pipeline()), ("raw fields", None)]),
@@ -105,6 +126,10 @@ def pipelines():
         "azure_monitor": (KustoBackend, [("azure_monitor", azure_monitor_pipeline())]),
         "elastic_esql": (ESQLBackend, [("ecs", ecs()), ("raw fields", None)]),
         "elastic_lucene": (LuceneBackend, [("ecs", ecs()), ("raw fields", None)]),
+        # No pySigma backend exists for CloudWatch; the "pipeline" names the log the rule is mapped to.
+        "cloudwatch_insights": (cw.InsightsBackend, [(t, t) for t in cw.BACKENDS["cloudwatch_insights"]]),
+        "cloudwatch_insights_waf": (cw.InsightsWafBackend, [(t, t) for t in cw.BACKENDS["cloudwatch_insights_waf"]]),
+        "cloudwatch_metric_filter": (cw.MetricFilterBackend, [(t, t) for t in cw.METRIC_FILTER_TARGETS]),
     }
 
 

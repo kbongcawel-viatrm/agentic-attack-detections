@@ -1,0 +1,7 @@
+# 0security Cloud Host Lookup
+# Sigma id b2286c95-c336-5cbf-9579-4e315fcc1913, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+filter query_name like /(?i)^cloud\.0\.security\.?$/
+| display @timestamp, @logStream, query_name, query_type, rcode, srcaddr, srcids.instance, vpc_id, @message
+| sort @timestamp desc
+| limit 1000

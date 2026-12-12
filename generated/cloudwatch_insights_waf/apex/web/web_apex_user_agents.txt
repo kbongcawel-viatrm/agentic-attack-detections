@@ -1,0 +1,7 @@
+# Pensar Apex User Agent in Web Server Logs
+# Sigma id f181a426-daa5-50b4-9928-25087e51b8ba, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter @message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"pensar-apex(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*PensarBot\/1\.0(?:[^"\\]|\\.)*)/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

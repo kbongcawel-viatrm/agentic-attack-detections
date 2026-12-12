@@ -1,0 +1,10 @@
+# Rules allowed to fire on the benign corpus, with a ceiling and a reason.
+# The noise figure is expected to be zero for every rule; add an entry here only
+# for a deliberately broad rule whose benign hit is understood and accepted.
+#
+# suricata:
+#   "3812601": { max: 0, reason: "" }
+# sigma:
+#   proc_creation_lnx_example: { max: 0, reason: "" }
+suricata: {}
+sigma: {}

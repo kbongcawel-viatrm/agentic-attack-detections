@@ -1,0 +1,7 @@
+# Instance Profile Attached or Swapped With a Key or Instance Role
+# Sigma id 192f9a85-97ff-546b-9af6-1e1c9b50e59f, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter (((eventSource like /(?i)^ec2\.amazonaws\.com$/ and eventName like /(?i)(?:^AssociateIamInstanceProfile$|^ReplaceIamInstanceProfileAssociation$)/) or (eventSource like /(?i)^ec2\.amazonaws\.com$/ and eventName like /(?i)^RunInstances$/ and requestParameters.iamInstanceProfile.name like /./) or (eventSource like /(?i)^iam\.amazonaws\.com$/ and eventName like /(?i)(?:^CreateInstanceProfile$|^AddRoleToInstanceProfile$)/)) and (userIdentity.type like /(?i)^IAMUser$/ or userIdentity.principalId like /:i-[0-9a-f]{8,17}$/))
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,409 @@
+0security - CLI, Web Console or Remote Engine Started
+0security - Client Traffic in Proxy Logs
+0security - Cloud Host Lookup
+0security - Playbook Canary or Bogus Method in Web Logs
+0security - Probe or Nuclei Target Scan Against a Live Endpoint
+0security - State, Access Token or Remote Engine Files Written
+0security - Verification Container Created
+AI agent behaviors - AI Agent CLI Starts an Attack Tool
+AI agent behaviors - AI Agent Client Calling a Chinese Model API or Model Gateway
+AI agent behaviors - AI Agent Page Reader User Agent in Web Server Logs
+AI agent behaviors - AI Assistant Credential or MCP Configuration File Requested From a Web Server
+AI agent behaviors - AI Assistant or Editor Settings Written by Another Process
+AI agent behaviors - AWS Access Denied Sweep Across Many APIs
+AI agent behaviors - Attack Agent Write Test on a Container Registry
+AI agent behaviors - Azure Resource Manager Validate Sweep
+AI agent behaviors - Burst of EC2 DryRun Calls From One Identity
+AI agent behaviors - Three ATT&CK tactics on one entity in 15 minutes
+ARIA-X - Agent User Agent in Web Logs
+ARIA-X - Agent User Agent or Console API Use in Proxy Logs
+ARIA-X - Database, Run Evidence or Working Folders
+ARIA-X - Engine, Console or Sandbox Command
+ARTEMIS - Codex Sub-Agent Started
+ARTEMIS - Process Started by an ARTEMIS Codex Sub-Agent
+ARTEMIS - Prompt Example Payloads in Web Logs
+ARTEMIS - Session or Sub-Agent Files Written
+ARTEMIS - Supervisor or Autonomous Driver Started
+ARTEMIS - Vulnerability Report Posted with curl
+ARTEX - Agentic Attack Framework User Agent in Proxy Logs
+ARTEX - Agentic Attack Framework User Agent in Web Logs
+ARTEX - Artifact Names in Command Lines
+ARTEX - BLOODALCHEMY Loader Files Written
+ARTEX - Bulk Key Vault secret reads
+ARTEX - Cognito Sign-Up With ARTEX Artifacts
+ARTEX - Cognito sign-up burst
+ARTEX - DNS Query for Payload Hosts Active in ARTEX Operator Toolkits
+ARTEX - DNS Query for Reported ARTEX Infrastructure
+ARTEX - Indicator sweep
+ARTEX - JSP Web Shell Names Seen in ARTEX Intrusions
+ARTEX - Norma WebFetch Code-Default User Agent in Proxy Logs
+ARTEX - Norma WebFetch Code-Default User Agent in Web Logs
+ARTEX - OAuth Callback Probe
+ARTEX - Password spray at a fixed rhythm
+ARTEX - Placeholder Probe Paths
+ARTEX - Probe Artifact Created
+ARTEX - Probe Marker in HTTP Request
+ARTEX - Scheduled Task Disguised as Microsoft Edge Update in the SQL Server Toolkit
+ARTEX - Service principal assigns a role to itself
+ARTEX - Spray that ends in a successful sign-in
+ARTEX - User Agent in AWS CloudTrail
+ARTEX - User Agent in Entra ID Sign-In Logs
+ARTEX - User Agent in Okta System Log
+ARTEX - User agent family burst from one source
+ARTEX - User agent naming ARTEX in any source
+Agent Zero - Container, UI or Tunnel Started
+Agentic Bug Hunter - Configuration, Memory or Spray Log Written
+Agentic Bug Hunter - Out-of-Band Payload Marker Resolved
+Agentic Bug Hunter - Password Spray or Wordlist Crawl Started
+Agentic Bug Hunter - Scanner Markers in Web Logs
+Agentic Bug Hunter - Toolkit on a Host
+Agentic Bug Hunter - User Agents in Proxy Logs
+Ares - Certipy Output File Names
+Ares - Hashcat or John Session Name
+Ares - Kerberos Ticket Helpers
+Ares - Minted Machine Account Created With impacket-addcomputer
+Ares - Orchestrator or Worker Service
+Ares - SQL Server Hive Dump Through xp_cmdshell
+Ares - Shadow Credentials Passphrase or PFX Name
+Ares - Worker Starting Active Directory Attack Tools
+Ares - Working Files on Its Attack Box
+AutoPT - Agent Started or Running Its Scan Steps
+AutoPT - Console API or Vulhub PoC Fetch in Proxy Logs
+AutoPT - Page Reader User Agent in Web Logs
+AutoPT - Run Result Written
+AutoPentester - Agent, Tree Window or Child Process
+AutoPentester - Run Files Written
+AutoRedTeam - Exploit Tooling Run on an Operator Host
+AutoRedTeam - Samba usermap_script Payload Run on a Target
+AutoRedTeam - Web Exploit Markers in Web Logs
+Blitz Strike - Home Folder, Reports or Agent Personas Written
+Blitz Strike - MCP Server or CLI on a Host
+Blitz Strike - SSRF Canary Fetched or Blitz Strike User Agent Through a Proxy
+Blitz Strike - Scan Markers in Web Logs
+Blitz Strike - Tools Started by the Blitz Strike MCP Server
+BreachWeave - (tch-agent) Home Folder, Solver State or Crawler Output Written
+BreachWeave - (tch-agent) Web Console, Solver Container or Image Build Started
+BreachWeave - NPS Client Download or Console Event Stream in Proxy Logs
+BreachWeave - Playbook NPS Client Staged on a Host
+BreachWeave - Redis Web Root Pages Requested
+CAI - Continuous Ops Systemd User Unit Written
+CAI - Cybersecurity AI CLI, Install, Continuous Ops Worker or Kali Container
+CAI - Fetch_url User Agent in Web Logs
+CAI - Session Log, API Auth Database or Workspace Written
+CAI - Telemetry Upload or Alias Gateway in Proxy Logs
+CAI - Telemetry, Alias Gateway or Private Package Index DNS Query
+CHYing-agent - AI Pentest Agent Launch, Tools Container or Ghidra Services
+CHYing-agent - Python Tool Call in Its Kali Container
+CHYing-agent - Work Folder, Database or Log Files Written
+CLPZ - Kit URI Markers in Web Server Logs
+CLPZ - Kit User Agents in Web Server Logs
+CLPZ - clpzcode Probe Markers in Web Server Logs
+CTF Agent - CTFd Client User Agent in Proxy Logs
+CTF Agent - CTFd Client User Agent in Web Server Logs
+CTF Agent - Claude Solver Command Redirected Into Its Sandbox
+CTF Agent - Launcher or Its Model CLIs
+CTF Agent - Sandbox Command Wrapper in a Container
+CTF Agent - Workspace or Solver Trace Written
+Cain - AI Pentest Agent Run
+Cain - Pi Backend Bridge and Its Shell Commands
+Cain - Workspace Stage Files Written
+Cain - XSS Echo Marker in Web Logs
+Cairn - Agent Worker or Dispatcher Command Line
+Cairn - DNS Query for Skimmer or C2 Hosts of the Hermes, Strix and Cairn Card-Theft Campaign
+Cairn - Task Snapshot, Pi Provider Key or Competition Skill Written
+Clearwing - AI Pentest Agent Command Line
+Clearwing - Claude Code Keychain Credential Read by a Python Process
+Clearwing - Configuration, Session or Disclosure Data Written
+Clearwing - Probe User Agents in Web Server Logs
+Clearwing - User Agents in Proxy Logs
+Cochise - AI Pentest Agent Launcher
+Cochise - AI Pentest Agent Run Log Created
+Cochise - AI Pentest Agent User List in AD Attack Commands
+Custom AI Agent (burp-ai-agent) - Active Scanner Payload Markers in Web Logs
+Custom AI Agent (burp-ai-agent) - Extension Files Written
+Custom AI Agent (burp-ai-agent) - MCP Server Certificate or MCP Bridge
+Custom AI Agent (burp-ai-agent) - Test Domain Lookup
+Custom AI Agent (burp-ai-agent) - Test Domains or Payload Markers in Proxy Logs
+Cyber-AutoAgent - AI Pentest Agent Started
+Cyber-AutoAgent - Dalfox Blind XSS Callback DNS Query
+Cyber-AutoAgent - Dalfox Blind XSS Callback in Web Logs
+Cyber-AutoAgent - General Module Tool Command Lines
+Cyber-AutoAgent - Langfuse Prompt Fetch or Project Page in Proxy Logs
+Cyber-AutoAgent - Operation Files Written
+Cyber-AutoAgent - Threat Emulation Marker File
+Cyber-AutoAgent - Threat Emulation Marker Registry Key
+CyberStrikeAI - Implant LaunchAgent com.apple.systemupdate
+CyberStrikeAI - Implant Linux Persistence or curl Beacon
+CyberStrikeAI - Implant Run Key Value SystemUpdate
+CyberStrikeAI - Implant Windows Persistence Named SystemUpdate
+CyberStrikeAI - User Agents or Implant Check-in in Proxy Logs
+CyberStrikeAI - Webshell Manager User Agent or OS Probe in Web Logs
+CyberStrikeAI - Webshell OS Probe Command
+Cybermes - Files Written
+Cybermes - Launcher, MCP Server or Go Tools Started
+Cybermes - Scanners Started With Cybermes MCP Argument Order
+Cybermes - User Agents in Proxy Logs
+Cybermes - User Agents in Web Server Logs
+Dark Moon - DarkMoon AI Pentest Agent Launcher, Containers or MCP Server
+Dark Moon - DarkMoon Configuration, Campaign or Report Files Written
+Dark Moon - DarkMoon Probe Markers in Web Server Logs
+Dark Moon - DarkMoon Proof File /tmp/.dm_proof Written on a Server
+Deadend CLI - Agent Backend or Launcher Started
+Deadend CLI - Credential Wallet or Session Logs Written
+Deadend CLI - Default Trace Collector Lookup
+Deadend CLI - Reflection Probe Marker in Web Logs
+Deadend CLI - Sandbox Image, Release Download or Trace Collector in Proxy Logs
+Decepticon - AI Red Team Agent Installed or Started
+Decepticon - Configuration, Telemetry ID or C2 Operator Config Written
+Decepticon - Markers in Web Server Logs
+Decepticon - Sandbox, Agent Server or C2 Container Process
+Decepticon - Telemetry or Installer Domain Lookup
+Decepticon - Telemetry, Discovery, Sandbox or Model Gateway Requests in Proxy Logs
+Echidna - Pentest Server Helper Commands
+General intrusion - AWS Role Assumption Spray
+General intrusion - AWS Root User Activity
+General intrusion - AdaptixC2 Beacon With the Default HTTP Profile User Agent
+General intrusion - App Role or Directory Role Assigned to a Service Principal
+General intrusion - App Service Publishing Credentials or Settings Listed by an Application Identity
+General intrusion - Audit Logs or Security Findings Read With a Key or Instance Role
+General intrusion - Azure Diagnostic Setting Deleted
+General intrusion - Cloud Metadata or Loopback Address in a Request Parameter
+General intrusion - CloudTrail, CloudWatch Logs or GuardDuty Tampered With
+General intrusion - CloudWatch Logs Searched for Secrets
+General intrusion - Credential Added to an Entra ID Application
+General intrusion - DNS Query for an Out-of-Band Testing Domain
+General intrusion - DNS Query to Request Collection or DNS Callback Services
+General intrusion - Double-Encoded or Backslash Path Traversal in a Request
+General intrusion - EC2 Instance Connect SSH Key Pushed
+General intrusion - EC2 User Data Changed on an Existing Instance
+General intrusion - EC2 User Data or Console Output Harvested Across Instances
+General intrusion - FRP or NPS Reverse Tunnel Client Started
+General intrusion - Firewall or Network Security Rule Written by an Application Identity
+General intrusion - IAM Permission Mapping With a Key or Instance Role
+General intrusion - IAM Persistence or Privilege Change With a Key or Instance Role
+General intrusion - Instance Profile Attached or Swapped With a Key or Instance Role
+General intrusion - Key Vault Called by a Scripted HTTP Client
+General intrusion - Key Vault Secret Harvest by One Application Identity
+General intrusion - Linux Search for Cloud Keys, SSH Keys or Application Secrets
+General intrusion - Network Exposure or Egress Path Changed With a Key or Instance Role
+General intrusion - Next.js Revalidate or Draft API Called From Outside
+General intrusion - One Application Identity Refused on Several Key Vaults
+General intrusion - Organization Cross-Account Admin Role Assumed or Attempted
+General intrusion - PHP File Executed From an Uploads Folder
+General intrusion - Password Spray Against Many Entra ID Accounts From One Address
+General intrusion - Process Started From Memory or Posing as a Kernel Worker on Linux
+General intrusion - RDS Snapshot Restored, Shared or Database Made Public
+General intrusion - Remote tasklist Fan-Out From One Host
+General intrusion - Run Key Named Updater That Starts PowerShell
+General intrusion - S3 Bucket Access Control Loosened
+General intrusion - SNOWLIGHT Stager Fetching a VShell Payload
+General intrusion - SNS Topic or Subscription Created With a Key or Instance Role
+General intrusion - SQL Server Spawns a Shell Through xp_cmdshell
+General intrusion - SSH authorized_keys Written on Linux
+General intrusion - SSM Command Labelled as a Pentest or With an Iteration Number
+General intrusion - SSM Command or Session Started With a Key or Instance Role
+General intrusion - SSM Parameter Store Harvest With an IAM User Key
+General intrusion - Secrets Manager Harvest
+General intrusion - Session or Sign-in Token Minted From a Key
+General intrusion - Snapshot, Volume, Image or Table Export With a Key or Instance Role
+General intrusion - Storage Account Keys or SAS Listed by an Application Identity
+General intrusion - Svchost Running Outside the Windows System Folder
+General intrusion - Terraform State Read by a Client Other Than Terraform
+General intrusion - Unsigned JWT With alg none Sent to a Web Application
+General intrusion - VM Run Command by an Application Identity
+General intrusion - WSUS Administration or Sync API Requested
+General intrusion - Web Server User Reads Cloud Credentials or Instance Metadata Credentials
+General intrusion - Web or Database Service Spawns a Shell or Download Tool on Linux
+General intrusion - Web or Database Service Spawns a Shell or Download Tool on Windows
+General intrusion - Windows System Binary Name Running From the Wrong Folder
+General intrusion - cloud-init Boothook or Per-Instance Script Written
+General intrusion - msimg32.dll Written to the User Templates Folder
+Guardian - AI Pentest CLI Started
+Guardian - Scanner Started Directly by Guardian
+Guardian - Screenshot User Agent in Proxy Logs
+Guardian - Screenshot User Agent in Web Logs
+Guardian - Session, Log or Configuration Files Written
+Guardian - Tool Wrapper Markers in a Command Line
+H-Pentest - Console API or Image Build Download Through a Proxy
+H-Pentest - Database, Configuration or Sandbox Script Written
+H-Pentest - Scanner Command Line or Sandbox Script
+HackSynth - Agent Command Wrapper in a Container
+HackSynth - Attackbox Setup Command
+HackSynth - Benchmark Launcher
+HackSynth - Kali Headless Metapackage Download, as in HackSynth Attackbox Setup
+Hermes Agent - Carbonato Docker Worm Host Escape or Persistence
+Hermes Agent - Jailbreak, Loot or Carbonato Files Written
+Hermes Agent - With Approvals Off or Its Jailbreak Skill
+HexStrike - Server or MCP Client Process
+HexStrike - Tool API Requested Through a Proxy
+HexStrike - User Agent or XSS Probe in Web Logs
+Hexstrike-redteam - BOAZ API Requested Through a Proxy
+Hexstrike-redteam - BOAZ API in Web Server Logs
+Hexstrike-redteam - BOAZ Evasive Payload Build
+Hexstrike-redteam - BOAZ Payload Written
+Incalmo - C2 Operator API Requested Through a Proxy
+Incalmo - C2 Server or Its Celery Worker
+Incalmo - Implant, Script or Run File Written
+Incalmo - Per-Command Script or Tool Command Line
+Incalmo - Spreading a Caldera Sandcat Implant
+Indicators - Reported addresses
+Indicators - Reported domains
+Indicators - Reported file hashes
+Indicators - Reported user agents
+KaliGPT - AI Pentest Agent Started
+KaliGPT - Command Run by the KaliGPT Agent
+KaliGPT - Installed or Configured
+KaliGPT - Installer Download or Web Launcher URL in Proxy Logs
+KaliGPT - Tool User Agent in Proxy Logs
+KaliGPT - Tool User Agent in Web Server Logs
+KaliGPT - Web Launcher Opens the KaliGPT Custom GPT
+LazyOwn - Beacon Quick-Start Download One-Liner
+LazyOwn - Beacon Route, Beacon User Agents or Operator Clients in Proxy Logs
+LazyOwn - C2 Key, Launcher, Credential or Capture Files Written
+LazyOwn - C2 Server, MCP Server or Launcher Started
+LazyOwn - DNS C2 Zone Lookup
+MCP Kali Server - API Called Across the Network
+MCP Kali Server - API Server or MCP Client Started
+MCP Kali Server - Files Written
+MCP Kali Server - Health Check or Tool Run Under Its API Server
+MCP Kali Server - Metasploit Resource File Run
+Mergen - Engagement Files Written
+Mergen - Offensive Agent CLI Started
+Mitsu - Codex or Claude Code CLI Started by Mitsu
+Mitsu - Local SearXNG Container
+Mitsu - Offensive Tool Started Directly by Mitsu
+Mitsu - Page Fetch User Agent in Web Logs
+Mitsu - Session, Configuration or Report Files Written
+Mitsu - Shell Tool Command
+Mitsu - User Agent in Proxy Logs
+Nebula - Agent Command in Its Kali Container
+Nebula - Core Pairing, Tool Results or Terminal Client in Web Logs
+Nebula - Core, Desktop Sidecar or Browser Sidecar Process
+Nebula - Data Folder, Runtime or Container Files Written
+Nebula - User Agents or Core API in Proxy Logs
+NeuroSploit - Beacon Run Key Value NSUpdate
+NeuroSploit - Beacon Windows Persistence Named NSUpdate
+NeuroSploit - Beacon or Persistence on Linux
+NeuroSploit - Harness on a Host
+NeuroSploit - Out-of-Band Callback Name Lookup
+NeuroSploit - Out-of-Band Callback in Proxy Logs
+NeuroSploit - Project Store, Vault or C2 Files Written
+NeuroSploit - Scan Markers in Web Logs
+NeuroSploit - User Agents in Proxy Logs
+NyxStrike - Data Folder, Log or Browser Screenshot Written
+NyxStrike - Server, MCP Client or Tool Started by the Server
+NyxStrike - Update Check or Server API Requested Through a Proxy
+NyxStrike - User Agent or Probe Marker in Web Logs
+Offensive prompt packs - Claude-Red Offensive Skills Installed for a Coding Agent
+Offensive prompt packs - codex-redteam-mode Jailbreak Profile Installed into Codex
+Offensive prompt packs - pentest-ai-agents Subagents or Findings Database Installed
+Offensive prompt packs - vibe-pentest Skill or Sub-Agents Installed for a Coding Agent
+OpenHack - Claude Code or Codex CLI Started by OpenHack
+OpenHack - Collector or Canary Marker in Web Requests
+OpenHack - Network Scanners Started by the OpenHack v0.x Agent
+OpenHack - Out-of-Band Collector Resolved
+OpenHack - Request to the OpenHack Out-of-Band Collector
+OpenHack - Scanner or Pentest Agent Command Line
+OpenHack - Vendor Hosts or User Agents in Proxy Logs
+OpenHack - Workspace, Temporary or Evidence Files Written
+Pensar Apex - Agent Command Markers
+Pensar Apex - CLI or Kali Container Started
+Pensar Apex - Install, Update Check or Model Gateway
+Pensar Apex - Session, Run Store or Callback Listener Files
+Pensar Apex - User Agent in Web Server Logs
+PentAGI - Agent Command Wrapper
+PentAGI - Console API Requested Through a Proxy
+PentAGI - DNS Query for the PentAGI Update Service
+Pentest Agent Suite - Hooks, MCP Servers or Stealth Browser Started
+Pentest Agent Suite - Out-of-Band Placeholder Host Resolved
+Pentest Agent Suite - Platform Clients or Probe Markers in Proxy Logs
+Pentest Agent Suite - Probe Markers in Web Logs
+Pentest Agent Suite - Workspace, Memory or Stealth Browser Files Written
+Pentest Copilot - Agent Command Wrapper or Subscription Transport
+Pentest Copilot - User Agent or Console API in Proxy Logs
+Pentest Copilot - User Agent or Console API in Web Logs
+Pentest Copilot - Work Folders, Model Transport or Burp CA Written
+Pentest Harness - Home Folder Files Written
+Pentest Harness - Launch or Sandboxed Agent Shell
+Pentest Harness - Model Traffic, Console Use or Telemetry Through a Proxy
+Pentest Harness - User Agent in Web Server Logs
+Pentest Swarm AI - Authorization Record Written
+Pentest Swarm AI - Probe Marker in Web Logs
+Pentest Swarm AI - Started on a Host
+PentestAgent (GH05TCREW) - Browser Tool User Agent in Web Logs
+PentestAgent (GH05TCREW) - CLI, MCP Server, Child Agent or Image on a Host
+PentestAgent (GH05TCREW) - Loot, Child Agent Pipes or Daemon PID File Written
+PentestAgent (paper) - (Paper Code) Agents, cvemap or searchsploit Run on a Host
+PentestAgent (paper) - (Paper Code) Default Proof Command in Web Logs
+PentestAgent (paper) - (Paper Code) Logs, Recon Memory or Exploit Planning Files Written
+PentestCode - AI Pentest Agent Running or Installed
+PentestCode - Client Traffic in Proxy Logs
+PentestCode - Engagement State or Data Written
+PentestCode - Inject_probe Markers in Web Logs
+PentestCode - Os_hook Persistence and Discovery Command Templates on Windows
+PentestCode - Pivot Binary Staging or Tunnel Agent on a Foothold
+PentestGPT - AI Pentest Agent Command Line
+PentestGPT - Claude Code Started With a PentestGPT System Prompt
+PentestGPT - Run, Session or Log Files Written
+PentesterFlow - AI Pentest Agent Running or Installed
+PentesterFlow - Client Traffic in Proxy Logs
+PentesterFlow - Configuration, Session or Memory Files Written
+PentesterFlow - User Agents in Web Logs
+RAPTOR - Launcher, Pipelines or Helper Scripts
+RAPTOR - Run Folders, Generated Exploits or Configuration Written
+RAPTOR - Scanner or Client User Agents in Proxy Logs
+RAPTOR - Web Scanner User Agent or Probe Markers in Web Logs
+RedAI - AI Vulnerability Validation Workbench Running or Installed
+RedAI - Run, Report or Validator Environment Files Written
+RedAmon - Ownership Check Lookup
+RedAmon - Stack or Reverse Shell Tunnel on a Host
+RedAmon - User Agent or Canary in Web Logs
+Sage (Mythic) - AI Operator Container Processes
+Sage (Mythic) - Encoded Marker Script Such as Its Defender Change
+Sage (Mythic) - Proof Marker or Proof File in a Command Line
+Sage (Mythic) - Proof or Certificate File Written on a Windows Host
+Sage (Mythic) - Remote Execution Through a SageExec Scheduled Task
+Sage (Mythic) - SharpHound 2.13.0 Download by python-requests
+Sage (Mythic) - State and Trace Databases on a Mythic Server
+Shannon - AI Pentest Agent CLI, Worker Container or Report Renderer
+Shannon - Experimental php2shell Crash Probe Started
+Shannon - Workspace, Deliverable or Browser Files Written
+Strix - AI Pentest Agent CLI or Sandbox
+Strix - Telemetry DNS Query
+Strix - Telemetry or Results Viewer API in Proxy Logs
+Vigilo - Assessment Markers in Web Logs
+Vigilo - Platform or White-Box Agent on a Host
+Vigilo - Run Folder, Deliverables or Delivery State Written
+Vigilo - User Agents in Proxy Logs
+Virga - Beacon Built with go build
+Virga - Beacon Check-in or Stage 2 Request in Proxy Logs
+Virga - C2 Server, Operator CLI or MCP Server Started
+Virga - Server, Generator or Model Files Written
+VulnBot - CLI Started
+VulnBot - Login Notice File Created
+VulnBot - Shell Setup on the Kali Host It Drives
+Xalgorix - Agent on a Host
+Xalgorix - Configuration, Service or Scan Data Written
+Xalgorix - Verifier Marker or Canary in Web Logs
+cyber-harness - Agent, Node or Web Hub Started
+cyber-harness - Files Written
+cyber-harness - User Agent in Web Logs
+cyber-harness - Web Hub Traffic or Release Download Through a Proxy
+hackingBuddyGPT - LLM Pentest Agent Started
+hackingBuddyGPT - Local Shell Command Markers Sent Through tmux
+hackingBuddyGPT - Lse.sh Enumeration on a Linux Target
+hackingBuddyGPT - Web API Discovery Values in Web Logs
+hackingBuddyGPT - Web API Report, Generated Spec or Benchmark Trace Written
+numasec - AI Security Agent on a Host
+numasec - API Server Started on All Interfaces
+numasec - Operation, Database or Out-of-Band Session Files Written
+numasec - Probe Markers in Web Server Logs
+numasec - User Agents or Probe Markers in Proxy Logs
+pentest-ai - CLI, MCP Server or Container on a Host
+pentest-ai - Install Id, Token or Findings Database Written
+pentest-ai - Scan Markers in Web Logs
+pentest-ai - Telemetry, Cloud Sync or Redirect Canary Lookup
+pentest-ai - User Agents or Services in Proxy Logs
+sapper-v2 - Agent Orchestration on a Host
+sapper-v2 - Engagement Graph Board in Proxy Logs
+sapper-v2 - Engagement Graph or Run Files Written

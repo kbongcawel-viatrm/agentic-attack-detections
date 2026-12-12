@@ -1,5 +1,7 @@
 # Coverage
 
+Which behavior each platform covers. S = Sigma rule (converted in `generated/`), N = hand-written native query or rule, I = indicator feed.
+
 | Behavior | Data source | Sigma | Sentinel / Defender | Suricata | Zeek | YARA |
 |---|---|---|---|---|---|---|
 | Published PentAGI addresses and consoles | Network, DNS, proxy, sign-in, web | | N, I | N, I | I | |

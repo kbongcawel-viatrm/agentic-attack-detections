@@ -1,0 +1,3 @@
+# IAM Permission Mapping With a Key or Instance Role
+# Sigma id 6b570673-5ece-5ef3-84d2-509cbb6ce452, pipeline ecs
+(event.provider:iam.amazonaws.com AND (event.action:(SimulatePrincipalPolicy OR GetAccountAuthorizationDetails))) AND (userIdentity.type:IAMUser OR userIdentity.principalId:/.*:i-[0-9a-f]{8,17}/)

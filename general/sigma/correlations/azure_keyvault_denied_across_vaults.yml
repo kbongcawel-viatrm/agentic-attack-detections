@@ -1,0 +1,28 @@
+title: One Application Identity Refused on Several Key Vaults
+id: f0ba97c4-13ea-5877-8e94-bbccd1215fd1
+status: experimental
+description: |
+    One application identity refused on three or more Key Vaults in 30 minutes. A service principal is granted the
+    vaults it needs; one that walks through every vault in the subscription is being used by someone who does not
+    know which it can read. Seen in a real intrusion: an attacker stole a deployment service principal's secret from infrastructure-as-code
+    state and used it from hosts outside the organization's network. It was refused on five vaults within seconds while reading the one it could.
+references:
+    - https://attack.mitre.org/techniques/T1580/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.discovery
+    - attack.t1580
+correlation:
+    type: value_count
+    rules:
+        - c0b4ab80-09ce-50bf-a684-99ab483960c4
+    group-by:
+        - identity.claim.appid
+    timespan: 30m
+    condition:
+        gte: 3
+        field: resourceId
+falsepositives:
+    - Cloud posture and inventory scanners that list every vault. Allow them by application id
+level: medium

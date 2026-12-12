@@ -12,11 +12,13 @@ made from each branch of the rule's condition and a near miss for each. The Sigm
 should match; the search must agree on every event. Searches that aggregate (correlations, the hand-written ARTEX
 searches) must run without an error. The indicator searches must find planted addresses, domains, hashes and user
 agents, skip expired indicators and near misses, and the summary index must receive the results the dashboard reads.
+The chain search (three searches of three ATT&CK tactics on one entity in 15 minutes) runs over planted summary rows.
 
 Exit status is non-zero on any failure.
 """
 import argparse
 import copy
+import csv
 import ipaddress
 import json
 import os
@@ -46,6 +48,7 @@ SOURCETYPE = {"process_creation": "aad:test:process", "file_event": "aad:test:fi
               "dns_query": "aad:test:dns", "proxy": "aad:test:proxy", "webserver": "aad:test:web",
               ("aws", "cloudtrail"): "aws:cloudtrail", ("azure", "signinlogs"): "azure:aad:signin",
               ("azure", "auditlogs"): "azure:aad:audit", ("azure", "activitylogs"): "azure:monitor:activity",
+              ("azure", "keyvault"): "azure:keyvault", ("azure", "storage"): "azure:storage",
               ("okta", "okta"): "OktaIM2:log"}
 failures = []
 
@@ -196,6 +199,47 @@ def stanza_search(conf, name):
     return conf[name]["search"].replace("\n", " ")
 
 
+def chain_cases(sp):
+    """The chain search over planted summary rows: its own search with the line that reads index=summary replaced by
+    rows made here. Each row is entity, search, minutes since the event, minutes since the row was written."""
+    lookup = ROOT / "deploy" / "splunk" / build_splunk.APP / "lookups" / "aad_search_tactics.csv"
+    with open(lookup, newline="", encoding="utf-8") as f:
+        tactics = {r["search_name"]: r["tactics"].split() for r in csv.DictReader(f)
+                   if not re.search(r'[|;"\\]', r["search_name"])}
+    single = {}
+    for name, t in sorted(tactics.items()):
+        if len(t) == 1:
+            single.setdefault(t[0], []).append(name)
+    by_count = sorted(single, key=lambda t: (-len(single[t]), t))
+    a, b, c = (single[t][0] for t in by_count[:3])
+    same = single[by_count[0]][:3]
+    two = next(n for n, t in sorted(tactics.items()) if len(t) == 2)
+    third = next(single[t][0] for t in by_count if t not in tactics[two])
+    cases = {
+        "chain": (True, [(a, 40, 10), (b, 35, 10), (c, 30, 10)]),
+        "over-three-hours": (False, [(a, 200, 10), (b, 120, 10), (c, 30, 10)]),
+        "one-tactic": (False, [(same[0], 40, 10), (same[1], 35, 10), (same[2], 30, 10)]),
+        "two-searches": (False, [(two, 40, 10), (third, 35, 10)]),
+        "reported-before": (False, [(a, 150, 120), (b, 145, 120), (c, 140, 120)]),
+        "row-written-again": (False, [(a, 150, 120), (b, 145, 120), (c, 140, 120), (c, 140, 10)]),
+    }
+    rows = [f"aad-{case}|{name}|{event * 60}|{written * 60}" for case, (_, items) in cases.items() for name, event, written in items]
+    rows += [f"aad-other-{i}|{name}|{1800 + i * 60}|600" for i, name in enumerate((a, b, c))]
+    head = ('| makeresults | eval row=split("' + ";".join(rows) + '", ";") | mvexpand row | eval f=split(row, "|") '
+            '| eval aad_entity=mvindex(f, 0), search_name=mvindex(f, 1), _time=now()-tonumber(mvindex(f, 2)), '
+            '_indextime=now()-tonumber(mvindex(f, 3)) | fields - row f')
+    res, msgs = sp.search((head + "\n" + build_splunk.CHAIN_TAIL).replace("\n", " "), earliest="-4h")
+    if msgs:
+        fail(f"{build_splunk.CHAIN_NAME}: {msgs}")
+    found = {r.get("aad_entity") for r in res}
+    for case, (expected, _) in cases.items():
+        if (f"aad-{case}" in found) != expected:
+            fail(f"{build_splunk.CHAIN_NAME}: case {case} should {'be' if expected else 'not be'} reported, results {res}")
+    if any(e.startswith("aad-other-") for e in found if e):
+        fail(f"{build_splunk.CHAIN_NAME}: three searches on three different entities were reported as one chain")
+    print(f"chain search: {len(cases) + 1} cases checked, tactics {by_count[:3]}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--url", default="https://localhost:8089")
@@ -236,7 +280,9 @@ def main():
     # Indicator searches: planted values and near misses.
     rows = build_splunk.indicator_rows()
     today = time.strftime("%Y-%m-%d")
-    active = lambda r: not r["review_by"] or r["review_by"] >= today  # noqa: E731
+    live = lambda r: not r["review_by"] or r["review_by"] >= today  # noqa: E731
+    # aad_indicator_confidence leaves out low-confidence rows as shipped
+    active = lambda r: live(r) and r["confidence"] != "low"  # noqa: E731
     ip = next(r for r in rows if r["type"] == "ipv4" and "/" not in r["value"] and active(r))
     cidr = next((r for r in rows if r["type"] == "ipv4" and "/" in r["value"] and active(r)), None)
     expired = next((r for r in rows if r["type"] == "ipv4" and r["review_by"] and r["review_by"] < today), None)
@@ -244,6 +290,14 @@ def main():
     sha = next(r for r in rows if r["type"] == "sha256" and active(r))
     md5 = next(r for r in rows if r["type"] == "md5" and active(r))
     ua = next(r for r in rows if r["type"] == "user_agent" and active(r))
+    # a domain listed only at low confidence, under any framework
+    confidence_of = {}
+    for r in rows:
+        if r["type"] == "domain":
+            confidence_of.setdefault(r["value"].lower(), set()).add(r["confidence"] if live(r) else "expired")
+    alerting = {d for d, c in confidence_of.items() if c != {"low"}}
+    low = next((d for d, c in sorted(confidence_of.items()) if c == {"low"} and not any(
+        d == a or d.endswith("." + a) for a in alerting)), None)
     planted = [
         ("Indicators - Reported addresses", "aad:test:traffic", {"src": "10.0.0.5", "dest": ip["value"]}, True),
         ("Indicators - Reported addresses", "aad:test:traffic", {"src": "10.0.0.5", "dest": "198.51.100.200"}, False),
@@ -258,6 +312,8 @@ def main():
     if cidr:
         host = str(next(ipaddress.ip_network(cidr["value"], strict=False).hosts()))
         planted.append(("Indicators - Reported addresses", "aad:test:traffic", {"src": host, "dest": "10.0.0.9"}, True))
+    if low:
+        planted.append(("Indicators - Reported domains", "aad:test:dns", {"src": "10.0.0.11", "query": low}, False))
     if expired:
         planted.append(("Indicators - Reported addresses", "aad:test:traffic", {"src": "10.0.0.10", "dest": expired["value"]}, False))
     ind_plan = []
@@ -353,15 +409,26 @@ def main():
             techniques = json.loads(entry.get("action.correlationsearch.annotations") or "{}").get("mitre_attack", [])
         except ValueError:
             techniques = None
-        if not techniques:
+        missing = [k for k in ("action.correlationsearch.enabled", "action.correlationsearch.label", "action.correlationsearch.detection_type",
+                    "action.notable", "action.risk", "action.notable.param.drilldown_searches")
+                   if str(entry.get(k, "")).strip() in ("", "0", "false")]
+        if missing:
+            fail(f"{name}: Enterprise Security needs {missing}")
+        if name == build_splunk.CHAIN_NAME:
+            if techniques:  # it counts the tactics of the other searches and has no technique of its own
+                fail(f"{name}: carries techniques {techniques}, so it would count itself")
+        elif not techniques:
             fail(f"{name}: no ATT&CK techniques in action.correlationsearch.annotations")
         elif attack.problems(techniques):
             fail(f"{name}: {attack.problems(techniques)}")
         else:
             pinned += 1
-    print(f"att&ck: {pinned} of {len(conf)} saved searches carry techniques from ATT&CK {attack.version()}")
+    print(f"att&ck: {pinned} of {len(conf) - 1} saved searches carry techniques from ATT&CK {attack.version()} (the chain search has none)")
+    chain_cases(sp)
     # The search stays enabled until its actions have run: Splunk drops the alert of a search disabled meanwhile.
-    targets = ["Indicators - Reported user agents", "ARTEX - User agent naming ARTEX in any source"]
+    # The third is an event search built from a Sigma rule: its summary rows lose their fields unless it drops _raw.
+    targets = ["Indicators - Reported user agents", "ARTEX - User agent naming ARTEX in any source",
+               "AI agent behaviors - AI Assistant Credential or MCP Configuration File Requested From a Web Server"]
     paths = [base + urllib.parse.quote(t, safe="") for t in targets]
     try:
         for path in paths:

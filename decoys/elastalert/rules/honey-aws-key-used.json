@@ -1,0 +1,6 @@
+{
+  "sources": ["cloudtrail"],
+  "where": [],
+  "decoys": [{"kind": "aws_access_key", "field": "aws_access_key"}],
+  "query_key": "aws_ip"
+}

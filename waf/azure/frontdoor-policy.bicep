@@ -19,7 +19,7 @@ param challengeAction string = 'Log'
 @description('Action for opt-in rules (WSUS services from the internet)')
 param optInAction string = 'Log'
 
-@description('Priority of the first rule; the 17 rules take the next 16 numbers')
+@description('Priority of the first rule; the 19 rules take the next 18 numbers')
 param basePriority int = 100
 
 @allowed(['Premium_AzureFrontDoor', 'Standard_AzureFrontDoor'])
@@ -58,8 +58,8 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
                 'artex-enrich/'
                 'artex-worker/'
                 'artex-i21861-canary'
+                'artex-canary-'
                 'artex-authorized-pentest'
-                'mozilla/5.0 artex'
               ]
               transforms: [
                 'Lowercase'
@@ -80,6 +80,7 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
               operator: 'Contains'
               negateCondition: false
               matchValue: [
+                'mozilla/5.0 artex'
                 'mozilla/5.0 (artex)'
                 'scopeweaver'
                 'spa-api-recon'
@@ -130,6 +131,7 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
                 'CyberStrikeAI/'
                 'artex-agent'
                 'artex-judge-'
+                'artex-auth-pentest'
               ]
               transforms: []
             }
@@ -147,8 +149,8 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
               operator: 'Contains'
               negateCondition: false
               matchValue: [
-                'zzz-nonexistent-xyz123'
-                'zzz_nonexistent_abc.txt'
+                'zzz-nonexistent'
+                'zzz_nonexistent'
                 'notexist-xyz'
                 'artex_write_probe'
                 'artx_persist_ok'
@@ -173,6 +175,35 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
           enabledState: 'Enabled'
           matchConditions: [
             {
+              matchVariable: 'RequestUri'
+              operator: 'BeginsWith'
+              negateCondition: false
+              matchValue: [
+                '/.claude/.credentials.json'
+                '/.config/claude/.credentials.json'
+                '/.claude/settings.json'
+                '/.claude/settings.local.json'
+                '/.claude/mcp.json'
+                '/.mcp.json'
+                '/.cursor/mcp.json'
+                '/.cursor/mcp_config.json'
+                '/.vscode/mcp.json'
+                '/.mcp/config.json'
+              ]
+              transforms: [
+                'UrlDecode'
+              ]
+            }
+          ]
+          priority: basePriority + 5
+          action: blockAction
+        }
+        {
+          name: 'TdProbeMarkers3'
+          ruleType: 'MatchRule'
+          enabledState: 'Enabled'
+          matchConditions: [
+            {
               matchVariable: 'RequestHeader'
               selector: 'X-ARTX-KEY'
               operator: 'RegEx'
@@ -183,11 +214,11 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
               transforms: []
             }
           ]
-          priority: basePriority + 5
+          priority: basePriority + 6
           action: blockAction
         }
         {
-          name: 'TdProbeMarkers3'
+          name: 'TdProbeMarkers4'
           ruleType: 'MatchRule'
           enabledState: 'Enabled'
           matchConditions: [
@@ -202,7 +233,7 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
               transforms: []
             }
           ]
-          priority: basePriority + 6
+          priority: basePriority + 7
           action: blockAction
         }
         {
@@ -225,7 +256,7 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
               ]
             }
           ]
-          priority: basePriority + 7
+          priority: basePriority + 8
           action: blockAction
         }
         {
@@ -247,7 +278,7 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
               transforms: []
             }
           ]
-          priority: basePriority + 8
+          priority: basePriority + 9
           action: blockAction
         }
         {
@@ -265,7 +296,7 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
               transforms: []
             }
           ]
-          priority: basePriority + 9
+          priority: basePriority + 10
           action: blockAction
         }
         {
@@ -290,7 +321,7 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
               ]
             }
           ]
-          priority: basePriority + 10
+          priority: basePriority + 11
           action: challengeAction
         }
         {
@@ -309,6 +340,7 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
                 '102.220.160.54'
                 '102.220.160.56'
                 '102.220.160.65'
+                '103.158.45.246'
                 '103.229.52.185'
                 '103.244.149.40'
                 '103.248.148.84'
@@ -320,19 +352,38 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
                 '104.192.80.202'
                 '104.194.150.21'
                 '104.234.26.163'
+                '109.120.37.30'
                 '109.123.250.22'
+                '109.237.233.52'
+                '112.120.34.17'
                 '118.107.222.232'
                 '119.45.26.102'
+                '121.143.99.191'
+                '122.117.135.202'
+                '122.45.170.63'
                 '124.155.252.63'
                 '124.223.104.170'
+                '128.0.182.166'
                 '132.243.238.34'
                 '134.175.236.45'
+                '138.199.58.34'
+                '138.199.58.40'
+                '138.36.34.190'
                 '141.147.178.203'
                 '144.172.64.128'
                 '144.172.64.60'
                 '144.172.64.99'
+                '146.70.100.98'
+                '146.70.143.155'
+                '146.70.163.214'
+                '146.70.248.4'
+                '149.102.251.162'
+                '149.102.251.167'
+                '149.102.251.169'
                 '149.104.29.60'
+                '149.255.35.138'
                 '15.235.160.67'
+                '151.237.57.129'
                 '154.12.61.65'
                 '154.201.79.246'
                 '154.26.214.22'
@@ -345,38 +396,93 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
                 '158.220.114.59'
                 '158.220.83.23'
                 '162.217.248.165'
+                '167.250.91.129'
                 '167.88.172.97'
                 '168.138.192.210'
                 '169.128.55.214'
                 '172.245.224.188'
                 '172.245.89.137'
+                '172.82.66.119'
                 '172.86.84.225'
+                '176.121.7.75'
+                '176.226.140.53'
+                '176.62.228.82'
+                '176.62.229.206'
                 '176.65.144.71'
                 '177.104.169.18'
+                '177.129.204.54'
+                '177.52.118.155'
                 '177.74.185.216'
                 '178.16.54.129'
+                '178.72.246.229'
+                '178.77.217.52'
                 '18.216.44.64'
+                '181.188.202.22'
+                '185.152.181.15'
+                '185.160.21.61'
                 '185.186.245.144'
+                '185.19.2.152'
                 '185.19.40.39'
                 '185.196.220.130'
+                '185.25.249.207'
                 '185.38.142.63'
+                '185.52.173.122'
+                '185.67.78.178'
+                '185.74.60.80'
+                '185.90.164.218'
+                '185.90.164.4'
+                '185.93.93.158'
                 '186.240.202.69'
                 '186.240.202.78'
-                '187.15.88.186'
-                '187.15.89.186'
-                '187.15.90.217'
+              ]
+              transforms: []
+            }
+          ]
+          priority: basePriority + 12
+          action: challengeAction
+        }
+        {
+          name: 'TdReportedAddresses2'
+          ruleType: 'MatchRule'
+          enabledState: 'Enabled'
+          matchConditions: [
+            {
+              matchVariable: 'RemoteAddr'
+              operator: 'IPMatch'
+              negateCondition: false
+              matchValue: [
+                '187.103.56.47'
+                '187.15.92.155'
+                '187.15.95.47'
+                '188.120.212.214'
+                '188.130.130.111'
+                '188.75.131.212'
+                '188.75.152.58'
+                '189.1.185.123'
                 '190.211.124.187'
+                '190.47.106.10'
+                '191.187.225.252'
                 '192.121.47.20'
                 '192.163.172.90'
                 '192.163.172.91'
                 '192.236.229.229'
                 '192.241.102.190'
+                '193.19.205.125'
+                '193.228.206.214'
+                '193.86.97.133'
+                '193.86.97.83'
+                '193.86.97.86'
+                '193.86.97.89'
+                '194.1.227.97'
+                '197.204.234.171'
+                '197.248.143.246'
                 '199.19.95.66'
                 '199.19.95.67'
                 '199.19.95.68'
                 '199.247.25.25'
                 '199.247.27.2'
                 '2.56.127.146'
+                '202.126.93.163'
                 '202.181.27.115'
                 '202.61.160.141'
                 '202.61.160.143'
@@ -390,36 +496,43 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
                 '209.126.4.170'
                 '209.209.85.38'
                 '209.38.44.23'
+                '211.21.221.71'
+                '211.73.189.137'
+                '211.73.189.140'
+                '211.75.35.49'
+                '212.158.152.157'
+                '212.158.152.61'
+                '212.49.22.46'
+                '212.81.208.106'
                 '213.136.79.115'
                 '213.136.83.197'
+                '213.184.245.27'
+                '213.191.117.153'
                 '213.21.239.62'
+                '213.81.174.19'
+                '216.105.143.146'
+                '216.183.125.200'
+                '216.183.125.201'
                 '217.76.54.42'
+                '220.117.140.186'
+                '220.132.193.35'
+                '220.133.207.128'
+                '220.134.98.202'
+                '220.174.100.46'
+                '220.83.251.183'
                 '23.158.220.98'
                 '23.226.135.117'
+                '23.227.197.229'
+                '23.227.198.206'
                 '23.248.249.90'
                 '23.95.170.215'
+                '31.31.226.238'
                 '31.56.206.187'
                 '31.56.209.81'
                 '31.59.92.155'
                 '31.77.229.35'
+                '34.156.218.56'
                 '36.50.135.20'
-              ]
-              transforms: []
-            }
-          ]
-          priority: basePriority + 11
-          action: challengeAction
-        }
-        {
-          name: 'TdReportedAddresses2'
-          ruleType: 'MatchRule'
-          enabledState: 'Enabled'
-          matchConditions: [
-            {
-              matchVariable: 'RemoteAddr'
-              operator: 'IPMatch'
-              negateCondition: false
-              matchValue: [
                 '38.244.50.120'
                 '38.54.56.121'
                 '38.76.169.207'
@@ -428,36 +541,89 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
                 '43.240.29.28'
                 '43.240.29.33'
                 '43.246.208.207'
+                '45.142.140.104'
                 '45.142.193.132'
                 '45.145.228.25'
+                '45.148.10.14'
                 '45.153.126.223'
+                '45.161.237.184'
+                '45.172.90.130'
                 '45.199.130.20'
                 '45.204.71.197'
+                '45.5.45.97'
+              ]
+              transforms: []
+            }
+          ]
+          priority: basePriority + 13
+          action: challengeAction
+        }
+        {
+          name: 'TdReportedAddresses3'
+          ruleType: 'MatchRule'
+          enabledState: 'Enabled'
+          matchConditions: [
+            {
+              matchVariable: 'RemoteAddr'
+              operator: 'IPMatch'
+              negateCondition: false
+              matchValue: [
+                '45.71.45.246'
                 '45.79.183.61'
+                '46.167.234.222'
+                '46.175.172.34'
+                '46.23.55.118'
+                '46.23.55.171'
+                '46.33.102.18'
                 '46.8.227.73'
                 '47.79.4.33'
+                '49.238.57.250'
                 '50.236.159.26'
                 '51.158.154.152'
+                '59.126.49.238'
+                '60.249.180.219'
                 '64.44.24.195'
                 '64.83.41.91'
                 '64.83.42.68'
                 '64.90.7.157'
+                '66.165.246.73'
+                '69.61.200.104'
                 '77.42.39.177'
                 '8.208.101.210'
                 '8.217.226.218'
+                '80.250.56.25'
+                '80.253.237.154'
+                '80.78.226.43'
+                '80.78.28.250'
+                '80.78.28.36'
+                '80.78.28.37'
+                '80.78.28.40'
+                '81.177.186.247'
                 '82.158.88.233'
                 '82.25.190.221'
                 '83.229.121.12'
+                '84.245.108.83'
                 '84.247.152.233'
                 '85.11.167.52'
                 '85.11.168.45'
                 '85.189.58.207'
+                '87.229.96.242'
+                '87.255.201.8'
                 '88.229.22.232'
                 '89.117.145.158'
+                '89.117.41.70'
+                '89.203.148.103'
+                '89.28.166.14'
+                '89.40.206.70'
                 '89.46.234.50'
+                '91.103.248.111'
+                '91.205.93.210'
+                '91.234.162.115'
+                '91.92.103.116'
                 '91.92.240.238'
                 '91.99.195.164'
                 '92.255.57.0/24'
+                '93.183.128.31'
                 '94.183.184.254'
                 '94.183.184.98'
                 '95.133.168.226'
@@ -466,7 +632,7 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
               transforms: []
             }
           ]
-          priority: basePriority + 12
+          priority: basePriority + 14
           action: challengeAction
         }
         {
@@ -485,7 +651,7 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
               transforms: []
             }
           ]
-          priority: basePriority + 13
+          priority: basePriority + 15
           action: 'Log'
         }
         {
@@ -507,7 +673,7 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
               transforms: []
             }
           ]
-          priority: basePriority + 14
+          priority: basePriority + 16
           action: 'Log'
         }
         {
@@ -527,7 +693,7 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
               ]
             }
           ]
-          priority: basePriority + 15
+          priority: basePriority + 17
           action: 'Log'
         }
         {
@@ -550,7 +716,7 @@ resource policy 'Microsoft.Network/FrontDoorWebApplicationFirewallPolicies@2024-
               ]
             }
           ]
-          priority: basePriority + 16
+          priority: basePriority + 18
           action: optInAction
         }
       ]

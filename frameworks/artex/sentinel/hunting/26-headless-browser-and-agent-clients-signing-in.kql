@@ -11,10 +11,14 @@
 // Credentials the agents find or create are kept per task and reused across workers (agent/tools_creds.go), so one
 // account can appear from several of these clients in the same hour.
 // "HeadlessChrome" disappears if the operator sets a browser user agent. The relay pause does not depend on it.
+// In the AIR-DS-2026-001 dataset (https://huggingface.co/datasets/r3nzsec/air-ds-2026-001-artex-mizan-chain) ARTEX signed
+// in through the Azure CLI client with curl/7.88.1 and Python-urllib/3.12 from its own server: 119 of the 151 attempts used
+// Python's standard library client, which this hunt did not list until then.
 
 let Window = 14d;
 let AgentClient = (ua:string) { ua has "HeadlessChrome" or ua == "norma/0.4" or ua has "spa-api-recon"
-    or ua startswith "Go-http-client/" or ua startswith "python-requests/" or ua startswith "curl/" };
+    or ua startswith "Go-http-client/" or ua startswith "python-requests/" or ua startswith "curl/"
+    or ua startswith "Python-urllib/" or ua startswith "python-httpx/" or ua has "aiohttp/" };
 let SignIns = union isfuzzy=true SigninLogs, AADNonInteractiveUserSignInLogs
     | where TimeGenerated > ago(Window)
     | project TimeGenerated, UserPrincipalName, IPAddress, UserAgent, ResultType=tostring(ResultType), AppDisplayName;

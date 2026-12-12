@@ -1,0 +1,3 @@
+# Snapshot, Volume, Image or Table Export With a Key or Instance Role
+# Sigma id 46354f2c-6ed9-536d-ba3f-44d01a914690, pipeline ecs
+(event.action:(CreateSnapshot OR CreateSnapshots OR CopySnapshot OR CreateVolume OR CreateImage OR CopyImage OR ExportImage OR CreateStoreImageTask OR ExportTableToPointInTime OR CreateBackup OR RestoreTableFromBackup OR RestoreTableToPointInTime)) AND (userIdentity.type:IAMUser OR userIdentity.principalId:/.*:i-[0-9a-f]{8,17}/)

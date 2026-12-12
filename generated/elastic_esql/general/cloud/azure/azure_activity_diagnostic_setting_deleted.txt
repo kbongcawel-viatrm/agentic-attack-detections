@@ -1,0 +1,3 @@
+# Azure Diagnostic Setting Deleted
+# Sigma id 694b577f-9a40-5fb9-8eb6-42c6f4c7c9e0, pipeline ecs
+from * metadata _id, _index, _version | where azure.activitylogs.operation_name=="MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE" and not azure.activitylogs.result_type=="Start"

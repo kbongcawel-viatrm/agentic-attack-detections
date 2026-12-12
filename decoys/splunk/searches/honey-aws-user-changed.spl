@@ -1,0 +1,7 @@
+`decoys_cloudtrail` `decoys_window` eventSource="iam.amazonaws.com" NOT eventName IN ("Get*", "List*")
+| eval key=lower('requestParameters.userName')
+| where isnotnull(key)
+| `decoys_match(aws_iam_user)`
+| `decoys_after_planting`
+| table _time eventName errorCode key userIdentity.arn sourceIPAddress userAgent recipientAccountId decoy_id chain_id
+| rename key as target_user

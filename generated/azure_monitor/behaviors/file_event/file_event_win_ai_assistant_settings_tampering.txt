@@ -1,0 +1,4 @@
+# AI Assistant or Editor Settings Written by Another Process
+# Sigma id 28216ec1-58d7-491a-b808-d037e59a81d1, pipeline azure_monitor
+SecurityEvent
+| where (ObjectName endswith "\\.claude\\settings.json" or ObjectName endswith "\\.claude\\settings.local.json" or ObjectName endswith "\\.mcp.json" or ObjectName endswith "\\.cursor\\mcp.json" or ObjectName endswith "\\.vscode\\mcp.json" or ObjectName endswith "\\.vscode\\settings.json" or ObjectName endswith "\\.vscode\\tasks.json") and (not((NewProcessName endswith "\\claude.exe" or NewProcessName endswith "\\code.exe" or NewProcessName endswith "\\code - insiders.exe" or NewProcessName endswith "\\cursor.exe" or NewProcessName endswith "\\windsurf.exe")))

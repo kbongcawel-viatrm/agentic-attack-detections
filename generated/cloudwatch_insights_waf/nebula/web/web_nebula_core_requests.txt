@@ -1,0 +1,7 @@
+# Nebula Core Pairing, Tool Results or Terminal Client in Web Logs
+# Sigma id 9f7c116c-47dd-5a62-a547-b311f187c249, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter ((httpRequest.uri like /(?i)^\/api\/v1\/auth\/pairings\/redeem$/ or @message like /(?i)"name":\s*"(?i:user\-agent)",\s*"value":\s*"nebula-chat"/) or (httpRequest.uri like /(?i)^\/api\/v1\/automation-processes\// and httpRequest.uri like /(?i)\/results$/))
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

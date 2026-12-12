@@ -1,0 +1,7 @@
+# AWS API Call Denied
+# Sigma id b0405c56-6546-5465-8f63-bda6bf3ece54, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter errorCode like /(?i)(?:^AccessDenied$|^AccessDeniedException$|^UnauthorizedOperation$|^Client\.UnauthorizedOperation$)/
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,3 @@
+# AutoRedTeam Exploit Tooling Run on an Operator Host
+# Sigma id c0d5c605-249d-5498-a68c-49e9da827375, pipeline splunk_windows
+CommandLine IN ("*autoredteam-assessment-tools*", "*/opt/art/exploits/*", "*/opt/art/wordlists/*", "*/tmp/dvwa_art_cookies.txt*", "*/tmp/pma_art_cookies.txt*", "*/tmp/art_readback*")

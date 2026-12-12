@@ -1,0 +1,4 @@
+# Mergen Offensive Agent CLI Started
+# Sigma id bc4d5c6a-fa62-5502-98e1-f78b7bf86a10, pipeline sentinel_asim
+imProcessCreate
+| where (TargetProcessCommandLine contains "/.mergen/bin/mergen" or TargetProcessCommandLine contains "\\.mergen\\bin\\mergen") or ((TargetProcessName endswith "/mergen" or TargetProcessName endswith "\\mergen.exe") and (TargetProcessCommandLine contains " campaign " or TargetProcessCommandLine contains " hackbrowser " or TargetProcessCommandLine contains " verify"))

@@ -1,0 +1,27 @@
+SET unmapped_fields = "nullify";
+FROM logs-azure.platformlogs-*
+| WHERE event.ingested >= NOW() - 15 minutes
+| WHERE azure.platformlogs.category == "SQLSecurityAuditEvents"
+// properties is a flattened field, which ES|QL reads only as a whole, as JSON text.
+| EVAL props = TO_STRING(azure.platformlogs.properties)
+| GROK props "\"action_id\":\"%{DATA:action}\""
+| EVAL action = TRIM(action)
+// database authentication failed or succeeded
+| WHERE action IN ("DBAF", "DBAS")
+| GROK props "\"server_principal_name\":\"%{DATA:login}\""
+| GROK props "\"client_ip\":\"%{DATA:client_ip}\""
+| GROK props "\"database_name\":\"%{DATA:database}\""
+| GROK props "\"application_name\":\"%{DATA:application}\""
+| GROK props "<error_code>%{NUMBER:error}</error_code>"
+| EVAL server_id = REPLACE(TO_LOWER(azure.resource.id),
+    "^(/subscriptions/[^/]+/resourcegroups/[^/]+/providers/microsoft\\.sql/servers/[^/]+).*$", "$1"),
+    decoy_key = MV_APPEND(server_id, TO_LOWER(login))
+| MV_EXPAND decoy_key
+| LOOKUP JOIN decoy-assets ON decoy_key
+| WHERE (decoy_kind == "azure_sql" AND decoy_key == server_id) OR (decoy_kind == "sql_login" AND decoy_key == TO_LOWER(login))
+| EVAL server = REPLACE(server_id, "^.*/servers/", ""), result = CASE(action == "DBAS", "succeeded", "failed"),
+    attempt = CONCAT(TO_STRING(@timestamp), client_ip, login, COALESCE(database, ""))
+| STATS attempts = COUNT_DISTINCT(attempt), first_seen = MIN(@timestamp), last_seen = MAX(@timestamp), results = VALUES(result),
+    logins = VALUES(login), databases = VALUES(database), applications = VALUES(application), errors = VALUES(error)
+    BY client_ip, server, server_id, decoy.id = decoy_id, decoy.chain_id = chain_id
+| EVAL account = MV_FIRST(logins)

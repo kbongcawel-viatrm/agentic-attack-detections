@@ -1,0 +1,43 @@
+title: Key Vault Called by a Scripted HTTP Client
+id: 15f02ded-81d0-55c1-8522-2bad586a61d1
+status: experimental
+description: |
+    Detects Key Vault requests whose client is a bare HTTP library or command-line tool (curl, Python requests or
+    urllib, Go net/http, Postman, Wget) from a public address. Azure SDKs, the CLI, PowerShell and the portal name
+    themselves in clientInfo; a stolen token or secret replayed by hand usually does not. Seen in a real intrusion: an attacker stole a deployment service principal's secret from infrastructure-as-code
+    state and used it from hosts outside the organization's network. Every Key Vault call
+    it made used curl, python-requests or Python-urllib, and staff and pipelines never did. Unauthenticated probes
+    match too.
+references:
+    - https://attack.mitre.org/techniques/T1555/006/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.credential-access
+    - attack.t1555.006
+logsource:
+    product: azure
+    service: keyvault
+detection:
+    selection:
+        properties.clientInfo|startswith:
+            - 'curl/'
+            - 'python-requests/'
+            - 'Python-urllib/'
+            - 'Go-http-client/'
+            - 'PostmanRuntime/'
+            - 'Wget/'
+    filter_private:
+        callerIpAddress|cidr:
+            - '10.0.0.0/8'
+            - '172.16.0.0/12'
+            - '192.168.0.0/16'
+            - '100.64.0.0/10'
+            - '127.0.0.0/8'
+            - '169.254.0.0/16'
+            - '::1/128'
+            - 'fc00::/7'
+    condition: selection and not filter_private
+falsepositives:
+    - Incident responders and cloud posture scanners calling Key Vault with curl. Allow them by application id and address together
+level: high

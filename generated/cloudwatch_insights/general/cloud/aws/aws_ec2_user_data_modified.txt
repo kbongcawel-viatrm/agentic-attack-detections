@@ -1,0 +1,7 @@
+# EC2 User Data Changed on an Existing Instance
+# Sigma id 4dba4b58-1996-5f57-9a06-0dabc623f210, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter ((eventSource like /(?i)^ec2\.amazonaws\.com$/ and eventName like /(?i)^ModifyInstanceAttribute$/) and (requestParameters.attribute like /(?i)^userData$/ or not (not ispresent(requestParameters.userData))))
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

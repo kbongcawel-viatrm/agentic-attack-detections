@@ -1,0 +1,3 @@
+# ARTEX Norma WebFetch Code-Default User Agent in Web Logs
+# Sigma id 351508db-04ef-4ce9-bbc4-0034eac43ddb, pipeline splunk_windows
+"cs-user-agent"="norma/0.4"

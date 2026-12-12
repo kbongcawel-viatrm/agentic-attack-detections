@@ -1,0 +1,46 @@
+// Probes for AI assistant files, MCP servers and model endpoints on your web servers
+// Agentic attack detections by ThreatDefence (AI agent behavior). Source: https://isc.sans.edu/diary/33150
+// ATT&CK: T1595.003 (Active Scanning: Wordlist Scanning), T1595.002 (Active Scanning: Vulnerability Scanning), T1552.001 (Unsecured Credentials: Credentials In Files)
+// Example hunt for Microsoft Sentinel. Test and baseline before alerting.
+// Scanners now ask web servers for what AI tooling leaves behind. SANS ISC (July 13, 2026) found three kinds of
+// request in two weeks of one small host's logs, and RedAmon and Decepticon send the same probes from their AI
+// surface modules:
+//  - the files AI coding assistants keep in a home or project folder: Claude Code's OAuth tokens
+//    (/.claude/.credentials.json) and the MCP client configuration of Claude Code, Cursor and VS Code;
+//  - an MCP server: a JSON-RPC initialize POSTed to /mcp, or the older event stream at /sse;
+//  - a model server: the model list of an OpenAI-compatible API (/v1/models) or of Ollama (/api/tags).
+// One request for an assistant file is enough to show: nothing else asks for those paths. MCP and model paths are in
+// daily use on servers that publish them, so they count only when one address asks one site for three or more
+// different paths from the lists. AssistantFilesServed is the column to act on: a 200 answer for one of those files
+// means it was read (check the size, since some sites answer 200 to everything), so rotate what it holds.
+// Point it at the web log tables you collect. IIS, App Service and Application Gateway are shown.
+let Window = 14d;
+let AssistantFiles = dynamic(["/.claude/.credentials.json", "/.config/claude/.credentials.json", "/.claude/settings.json", "/.claude/settings.local.json",
+    "/.claude/mcp.json", "/.mcp.json", "/.cursor/mcp.json", "/.cursor/mcp_config.json", "/.vscode/mcp.json", "/.mcp/config.json"]);
+let McpPosts = dynamic(["/mcp", "/api/mcp", "/messages", "/message"]);
+let McpStreams = dynamic(["/sse", "/mcp/sse"]);
+let ModelLists = dynamic(["/v1/models", "/api/tags"]);
+union isfuzzy=true
+    (W3CIISLog | where TimeGenerated > ago(Window)
+        | project TimeGenerated, Src=cIP, Target=Computer, Method=csMethod, Path=tolower(csUriStem), Status=toint(scStatus),
+            Bytes=tolong(scBytes), UA=replace_string(csUserAgent, "+", " ")),
+    (AppServiceHTTPLogs | where TimeGenerated > ago(Window)
+        | project TimeGenerated, Src=CIp, Target=CsHost, Method=CsMethod, Path=tolower(CsUriStem), Status=toint(ScStatus),
+            Bytes=tolong(ScBytes), UA=UserAgent),
+    (AGWAccessLogs | where TimeGenerated > ago(Window)
+        | project TimeGenerated, Src=ClientIp, Target=Host, Method=HttpMethod, Path=tolower(RequestUri), Status=toint(HttpStatus),
+            Bytes=tolong(SentBytes), UA=UserAgent)
+| extend Kind = case(
+    Path in (AssistantFiles), "assistant file",
+    Method =~ "POST" and Path in (McpPosts), "mcp server",
+    Path in (McpStreams), "mcp server",
+    Method =~ "GET" and Path in (ModelLists), "model list",
+    "")
+| where isnotempty(Kind)
+| summarize Requests=count(), Kinds=make_set(Kind), Paths=make_set(Path, 30), DifferentPaths=dcount(Path),
+    AssistantFilesServed=make_set_if(strcat(Path, " (", Bytes, " bytes)"), Kind == "assistant file" and Status == 200, 10),
+    Answered=make_set_if(Path, Status == 200, 30), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
+    UserAgents=make_set(UA, 5)
+    by Src, Target
+| where set_has_element(Kinds, "assistant file") or DifferentPaths >= 3
+| order by array_length(AssistantFilesServed) desc, DifferentPaths desc

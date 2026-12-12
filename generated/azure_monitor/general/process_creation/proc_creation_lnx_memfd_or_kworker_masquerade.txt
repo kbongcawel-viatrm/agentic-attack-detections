@@ -1,0 +1,4 @@
+# Process Started From Memory or Posing as a Kernel Worker on Linux
+# Sigma id e59d0566-d157-5f49-bc88-22cc74a11dfc, pipeline azure_monitor
+SecurityEvent
+| where (NewProcessName startswith "/memfd:" or CommandLine startswith "[kworker/") and (not(NewProcessName contains "runc_cloned"))

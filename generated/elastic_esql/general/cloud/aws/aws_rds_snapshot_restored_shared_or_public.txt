@@ -1,0 +1,3 @@
+# RDS Snapshot Restored, Shared or Database Made Public
+# Sigma id e0bcb1b2-4a81-5cd1-a099-a425e863433f, pipeline ecs
+from * metadata _id, _index, _version | where event.provider=="rds.amazonaws.com" and (event.action in ("RestoreDBInstanceFromDBSnapshot", "RestoreDBClusterFromSnapshot", "RestoreDBInstanceToPointInTime", "RestoreDBClusterToPointInTime", "RestoreDBInstanceFromS3", "CopyDBSnapshot", "CopyDBClusterSnapshot", "ModifyDBSnapshotAttribute", "ModifyDBClusterSnapshotAttribute", "StartExportTask")) or event.provider=="rds.amazonaws.com" and (starts_with(event.action, "CreateDBInstance") or starts_with(event.action, "ModifyDBInstance") or starts_with(event.action, "RestoreDB")) and requestParameters.publiclyAccessible==true

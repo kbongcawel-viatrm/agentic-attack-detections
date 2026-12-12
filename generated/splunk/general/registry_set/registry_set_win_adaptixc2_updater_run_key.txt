@@ -1,0 +1,3 @@
+# Run Key Named Updater That Starts PowerShell
+# Sigma id 79abdc44-b4a8-51cf-afcd-0cc656bdcdcc, pipeline splunk_windows
+TargetObject IN ("*\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater", "*\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater") Details IN ("*powershell*", "*pwsh*")

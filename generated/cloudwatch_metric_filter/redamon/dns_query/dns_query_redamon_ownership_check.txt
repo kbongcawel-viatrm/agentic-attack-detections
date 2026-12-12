@@ -1,0 +1,5 @@
+# RedAmon Ownership Check Lookup
+# Sigma id 6eacd941-72ba-5db7-b745-816079cf5127, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ $.query_name = "_redamon-verify.*" }

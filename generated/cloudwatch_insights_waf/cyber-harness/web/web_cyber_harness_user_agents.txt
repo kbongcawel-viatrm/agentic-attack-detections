@@ -1,0 +1,7 @@
+# cyber-harness User Agent in Web Logs
+# Sigma id bb0b1ef7-f434-5b67-b740-1f08fd13b4ca, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (@message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"cyber"|"name":\s*"(?i:user\-agent)",\s*"value":\s*"aiscan")/ or @message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*github\.com\/chainreactors\/cyber-harness\)(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*github\.com\/chainreactors\/aiscan\)(?:[^"\\]|\\.)*)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

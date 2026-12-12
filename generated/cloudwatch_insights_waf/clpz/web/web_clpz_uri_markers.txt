@@ -1,0 +1,7 @@
+# CLPZ Kit URI Markers in Web Server Logs
+# Sigma id a2846ee1-3d62-5d12-a476-624ef4e4428e, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (httpRequest.args like /(?i)clpzhost=/ or httpRequest.uri like /(?i)\/clpz-/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

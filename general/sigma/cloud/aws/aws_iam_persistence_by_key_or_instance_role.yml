@@ -1,0 +1,55 @@
+title: IAM Persistence or Privilege Change With a Key or Instance Role
+id: aff3f0ea-8d4f-572b-ac60-3b3b64909137
+status: experimental
+description: |
+    Detects IAM changes that create or widen access (users, access keys, login profiles, roles, trust
+    policies, policy attachments and versions, instance profiles, SSH keys, identity providers) made
+    with a long-lived IAM user key or with instance-role credentials. People change IAM through SSO and
+    pipelines through their own roles. Seen in a real intrusion: a stolen key tried to create a role,
+    attach policies and build an instance profile.
+references:
+    - https://attack.mitre.org/techniques/T1098/001/
+    - https://attack.mitre.org/techniques/T1136/003/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.persistence
+    - attack.t1098.001
+    - attack.t1136.003
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 'iam.amazonaws.com'
+        eventName:
+            - 'CreateAccessKey'
+            - 'CreateUser'
+            - 'CreateLoginProfile'
+            - 'UpdateLoginProfile'
+            - 'AttachUserPolicy'
+            - 'PutUserPolicy'
+            - 'AttachRolePolicy'
+            - 'PutRolePolicy'
+            - 'AttachGroupPolicy'
+            - 'PutGroupPolicy'
+            - 'CreateRole'
+            - 'UpdateAssumeRolePolicy'
+            - 'AddUserToGroup'
+            - 'CreatePolicyVersion'
+            - 'SetDefaultPolicyVersion'
+            - 'UpdateAccessKey'
+            - 'CreateServiceSpecificCredential'
+            - 'UploadSSHPublicKey'
+            - 'DeactivateMFADevice'
+            - 'CreateOpenIDConnectProvider'
+            - 'CreateSAMLProvider'
+            - 'UpdateSAMLProvider'
+    caller_access_key:
+        userIdentity.type: 'IAMUser'
+    caller_instance_role:
+        userIdentity.principalId|re: ':i-[0-9a-f]{8,17}$'
+    condition: selection and 1 of caller_*
+falsepositives:
+    - CI users that manage IAM with a long-lived key. Allowlist by user name, never by address
+level: high

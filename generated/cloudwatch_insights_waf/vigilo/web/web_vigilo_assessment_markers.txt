@@ -1,0 +1,7 @@
+# Vigilo Assessment Markers in Web Logs
+# Sigma id 6a4e502c-ff5f-5909-bff7-251c78718093, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (@message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"Vigilo-Greybox\/(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"Vigilo-Preflight\/(?:[^"\\]|\\.)*)/ or httpRequest.args like /(?i)(?:vigilo-probe-|vigilo-callback-|vigilo-control-)/ or httpRequest.uri like /(?i)(?:vigilo-callback-|vigilo-control-)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

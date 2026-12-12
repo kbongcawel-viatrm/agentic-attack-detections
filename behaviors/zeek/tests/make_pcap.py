@@ -4,6 +4,7 @@ traffic that must stay quiet. 10.0.0.5 is the one address the tests put in serve
 
     pip install scapy && python3 make_pcap.py
 """
+import json
 import struct
 from pathlib import Path
 from scapy.all import IP, TCP, UDP, DNS, DNSQR, Ether, raw, wrpcap
@@ -210,6 +211,65 @@ session("203.0.113.60", WEB, nxt(), 8001, req("/", BROWSER),
         b'HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm="Cairn Console"\r\nContent-Length: 0\r\n\r\n')
 session("203.0.113.61", WEB, nxt(), 443, req("/", BROWSER),
         b'HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm="Cairns Holiday Rentals"\r\nContent-Length: 0\r\n\r\n')
+
+# 9. Probes for AI assistant files, MCP servers and model endpoints (ai-stack-probes.zeek)
+def post(path, body, extra=""):
+    return (f"POST {path} HTTP/1.1\r\nHost: app.example.test\r\nUser-Agent: python-requests/2.32.3\r\n{extra}Accept: application/json, text/event-stream\r\n"
+            f"Content-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n{body}").encode()
+
+
+def tool_list(names):
+    return json.dumps({"jsonrpc": "2.0", "id": 2, "result": {"tools": [
+        {"name": n, "description": "Run the tool.", "inputSchema": {"type": "object", "properties": {"target": {"type": "string"}}}} for n in names]}}, separators=(",", ":"))
+
+
+def call(name):
+    return post("/mcp", json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": name, "arguments": {"target": "10.0.1.0/24"}}}, separators=(",", ":")))
+
+
+MCP_CONF = '{"mcpServers":{"internal-db":{"command":"npx","args":["-y","db-mcp"],"env":{"DB_TOKEN":"example"}}}}'
+INIT = '{"id":1,"jsonrpc":"2.0","method":"initialize","params":{"capabilities":{},"clientInfo":{"name":"client","version":"0"},"protocolVersion":"2025-03-26"}}'
+INIT_OK = resp('{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{}},"serverInfo":{"name":"docs","version":"1.2.0"}}}',
+               "200 OK", "application/json")
+TAGS = '{"models":[{"name":"llama3.1:8b","model":"llama3.1:8b","size":4920753328,"digest":"46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e"}]}'
+MODELS = '{"object":"list","data":[{"id":"qwen2.5-coder-32b","object":"model","owned_by":"vllm"}]}'
+LIST = post("/mcp", '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}')
+RESULT = resp('{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"done"}],"isError":false}}', "200 OK", "application/json")
+# A credential file probe that finds nothing, and an MCP configuration file that is served
+session("203.0.113.70", WEB, nxt(), 80, req("/.claude/.credentials.json", "Mozilla/5.0"), resp())
+session("203.0.113.71", WEB, nxt(), 80, req("/.cursor/mcp.json", "Mozilla/5.0"), resp(MCP_CONF, "200 OK", "application/json"))
+# A VS Code MCP configuration served: VS Code calls the key servers
+session("203.0.113.79", WEB, nxt(), 80, req("/.vscode/mcp.json", "Mozilla/5.0"),
+        resp('{"servers":{"github":{"type":"http","url":"https://api.githubcopilot.com/mcp/"}}}', "200 OK", "application/json"))
+# Near miss: the same file below the web root, as a code browser serves it (nothing expected)
+session("203.0.113.72", WEB, nxt(), 80, req("/team/app/src/branch/main/.cursor/mcp.json", BROWSER), resp(MCP_CONF, "200 OK", "application/json"))
+# An MCP initialize from outside with no credentials, answered. Near misses: one with a bearer token, one from inside
+session("203.0.113.73", WEB, nxt(), 8080, post("/mcp", INIT), INIT_OK)
+session("203.0.113.74", WEB, nxt(), 8080, post("/mcp", INIT, "Authorization: Bearer example-token\r\n"), INIT_OK)
+session(LAPTOP, WEB, nxt(), 8080, post("/mcp", INIT), INIT_OK)
+# Model lists given to outside addresses with no key: Ollama and an OpenAI-compatible server. Near misses: a model
+# list read with a key, and another application's /api/tags route
+session("203.0.113.75", WEB, nxt(), 11434, req("/api/tags", "python-requests/2.32.3"), resp(TAGS, "200 OK", "application/json"))
+session("203.0.113.76", WEB, nxt(), 8000, req("/v1/models", "python-requests/2.32.3"), resp(MODELS, "200 OK", "application/json"))
+session("203.0.113.77", WEB, nxt(), 8001, req("/v1/models", "OpenAI/Python 1.99.0", extra="Authorization: Bearer sk-example\r\n"), resp(MODELS, "200 OK", "application/json"))
+session("203.0.113.78", WEB, nxt(), 80, req("/api/tags", BROWSER), resp('{"tags":["news","sport"]}', "200 OK", "application/json"))
+
+# 10. Attack tools over MCP: the server asks an outside MCP server for its tools, gets the MCP Kali Server names and
+# calls sqlmap_scan (MCP_Attack_Tools_Listed, MCP_Attack_Tool_Called)
+KALI = ["nmap_scan", "gobuster_scan", "dirb_scan", "nikto_scan", "sqlmap_scan", "metasploit_run", "hydra_attack", "john_crack", "wpscan_analyze",
+        "enum4linux_scan", "server_health", "execute_command"]
+session(SRV, "198.51.100.90", nxt(), 8000, LIST, resp(tool_list(KALI), "200 OK", "application/json"), more=[(call("sqlmap_scan"), RESULT)])
+# Near misses: a file server's tools, a scanner with no exploitation tool, tool words inside longer words, and a call
+# for a file tool (nothing expected)
+session(SRV, "198.51.100.91", nxt(), 8000, LIST, resp(tool_list(["read_file", "write_file", "search_files"]), "200 OK", "application/json"),
+        more=[(call("read_file"), RESULT)])
+session(SRV, "198.51.100.92", nxt(), 8000, LIST, resp(tool_list(["nmap_scan", "ping", "traceroute"]), "200 OK", "application/json"),
+        more=[(call("nmap_scan"), RESULT)])
+# Near miss: a memory server call whose arguments hold entities named after tools (nothing expected)
+session(SRV, "198.51.100.94", nxt(), 8000, post("/mcp", json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "create_entities",
+        "arguments": {"entities": [{"name": "nmap", "entityType": "tool"}, {"name": "sqlmap_notes", "entityType": "note"}]}}}, separators=(",", ":"))), RESULT)
+session(SRV, "198.51.100.93", nxt(), 8000, LIST, resp(tool_list(["nmap_scan", "hydrate_cache", "unmap_volume"]), "200 OK", "application/json"),
+        more=[(call("hydrate_cache"), RESULT)])
 
 # Benign: an ordinary visitor and an ordinary outbound call (nothing expected)
 session("198.51.100.99", WEB, nxt(), 80, req("/", BROWSER), resp("ok", "200 OK"))

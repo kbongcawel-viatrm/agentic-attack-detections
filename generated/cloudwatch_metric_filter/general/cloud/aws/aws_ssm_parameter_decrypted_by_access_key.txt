@@ -1,0 +1,5 @@
+# SSM Parameter Read With Decryption Using an IAM User Key
+# Sigma id 25d822d3-d15a-5be0-937e-d24e9681fd5c, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+# Case sensitive, as every metric filter is.
+{ $.eventSource = "ssm.amazonaws.com" && ($.eventName = "GetParameter" || $.eventName = "GetParameters" || $.eventName = "GetParametersByPath") && $.requestParameters.withDecryption IS TRUE && $.userIdentity.type = "IAMUser" }

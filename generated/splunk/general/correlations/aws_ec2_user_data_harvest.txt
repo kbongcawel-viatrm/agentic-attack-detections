@@ -1,0 +1,11 @@
+# EC2 User Data or Console Output Harvested Across Instances
+# Sigma id 44ac1e2b-aad2-5654-851a-a0b457b6ba09, pipeline splunk_windows
+
+| rex field=userIdentity.principalId "(?<principalIdMatch>:i-[0-9a-f]{8,17}$)"
+| eval principalIdCondition=if(isnotnull(principalIdMatch), "true", "false")
+| search (eventSource="ec2.amazonaws.com" eventName="DescribeInstanceAttribute" requestParameters.attribute="userData") OR (eventSource="ec2.amazonaws.com" eventName IN ("GetConsoleOutput", "GetConsoleScreenshot", "GetPasswordData")) userIdentity.type="IAMUser" OR principalIdCondition="true"
+
+| bin _time span=10m
+| stats dc(requestParameters.instanceId) as value_count by _time userIdentity.arn
+
+| search value_count >= 3

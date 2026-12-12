@@ -13,11 +13,15 @@ Writes:
     feeds/stix2.1-bundle.json         STIX 2.1 bundle: indicators, one tool per framework and the actors
     frameworks/<framework>/zeek/intel/<framework>.intel      Zeek Intel framework file
     frameworks/<framework>/suricata/<framework>-ip.rules     Suricata rules for the reported addresses
+    feeds/suricata/td-ipv4.lst, td-domains.lst, td-hosts.lst  the addresses and domains as Suricata datasets
+    feeds/suricata/agentic-datasets.rules                     the eight rules that read those datasets
     frameworks/artex/splunk/lookups/artex_iocs.csv           Splunk lookup used by the ARTEX Splunk app
 
 Standard library only, so it runs anywhere Python 3.9+ does.
 """
+import base64
 import csv
+import ipaddress
 import re
 import datetime as dt
 import hashlib
@@ -37,6 +41,16 @@ NOW = "2026-11-21T00:00:00.000Z"
 # Wall-clock time must not make feed regeneration non-reproducible.
 ACTIVE_AS_OF = "2026-11-23"
 CONFIDENCE_RANK = {"low": 0, "medium": 1, "high": 2}
+# Host names that belong to a framework's own vendor or service (update checks, telemetry, licence and package servers,
+# model gateways, installers), not to anyone's attack infrastructure. A lookup of one means someone runs the tool, often a
+# security team with a licence, so the Suricata datasets keep them in a list of their own, matched by Low policy rules.
+SERVICE_HOSTS = {
+    "update.pentagi.com", "strix.gateway.scarf.sh", "code.newcli.com",
+    "logs.aliasrobotics.com", "api.aliasrobotics.com", "packages.aliasrobotics.com",
+    "decepticon-telemetry-gateway.purpleailab.workers.dev", "telemetry.pentestai.xyz", "app.pentestai.xyz",
+    "harness-telemetry.deepseeksvc.com", "cloud.0.security", "gateway.pensar.dev",
+    "api.openhack.com", "install.openhack.com", "crunch.straylabs.ai",
+}
 NS = uuid.UUID("5b2d4b5e-6c3a-4f0e-9a1e-7d8c2f3a4b10")  # fixed namespace so STIX ids stay stable between builds
 
 FRAMEWORKS = {
@@ -362,6 +376,26 @@ FRAMEWORKS = {
         "aliases": ["SnailSploit/Claude-Red", "0xSteph/pentest-ai-agents", "chAng-L19/codex-redteam-mode", "ok-helloworld/vibe-pentest"],
         "description": "Four projects that ship no agent code but turn a coding agent (Claude Code, Codex and others) into an attack tool with skill files, subagent definitions or a jailbreak system prompt; detectable by their installed files only.",
         "own_actor": "Prompt pack users"},
+    "exploit-agent": {"name": "exploit_agent", "sid": 3813476, "created": "2026_12_04",
+        "aliases": [],
+        "description": "Multi-agent vulnerability research and weaponization tool that Google's GTIG found on an exposed staging server (November 16, 2026): it compares web application code before and after a patch, drafts an exploit and runs it without a person. No public code; known from two comment strings in its environment file.",
+        "own_actor": "exploit_agent operators"},
+    "clpz": {"name": "CLPZ", "sid": 3813480, "created": "2026_12_09",
+        "aliases": [],
+        "description": "Private automated intrusion and fraud kit that names itself CLPZ in its user agents, gateway routes and file markers, seen in a seven-week intrusion against a Brazilian government agency in late 2026; no public code, console or report, and every signal comes from the intrusion telemetry of the responding team.",
+        "own_actor": "CLPZ operators"},
+    "autoredteam": {"name": "AutoRedTeam", "sid": 3817336, "created": "2026_12_12",
+        "aliases": ["Mustafa-Caliskan/AutoRedTeam", "autoredteam-assessment-tools"],
+        "description": "Open-source Python red team platform (Mustafa-Caliskan/AutoRedTeam, August 2026, MIT) that pairs a deterministic exploit engine for Metasploitable2-class services and web apps with an LLM advisor and an autonomous agent that picks and runs tools in a Kali container; its consoles bind 127.0.0.1 only; no public report of use in an intrusion.",
+        "own_actor": "AutoRedTeam operators"},
+    "echidna": {"name": "Echidna", "sid": 3817356, "created": "2026_12_12",
+        "aliases": ["Echidna-Pentest/Echidna", "echidnaapi", "echidna-web"],
+        "description": "Open-source Node.js penetration test collaboration tool (Echidna-Pentest/Echidna, July 2023, Apache-2.0) that holds testers' bash shells on its host, parses tool output into a shared target tree and has an LLM agent suggest or run the next command; its API on 8888 has no authentication; no public report of use in an intrusion.",
+        "own_actor": "Echidna operators"},
+    "mergen": {"name": "Mergen", "sid": 3817376, "created": "2026_12_12",
+        "aliases": ["TiaMEOWS/mergen"],
+        "description": "Open-source AGPL-3.0 rebrand of the CyberStrike offensive harness (TiaMEOWS/mergen, September 2026), built on OpenCode, with a terminal UI, a web console on 127.0.0.1:4096 and an autonomous campaign mode that tests a target with no person in the loop; no public report of use in an intrusion.",
+        "own_actor": "Mergen operators"},
 }
 ZEEK_TYPES = {"ipv4": "Intel::ADDR", "ipv6": "Intel::ADDR", "md5": "Intel::FILE_HASH", "domain": "Intel::DOMAIN", "user_agent": "Intel::SOFTWARE", "sha256": "Intel::FILE_HASH", "url": "Intel::URL"}
 
@@ -461,6 +495,89 @@ def suricata_ip(rows, fw):
         sid += 2
     write(ROOT / "frameworks" / fw / "suricata" / f"{fw}-ip.rules", "\n".join(out) + "\n")
 
+DATASET_REF = "reference:url,github.com/ThreatDefence/agentic-attack-detections/blob/main/iocs/indicators.csv"
+DATASET_HEADER = """# Generated by tools/build_feeds.py from iocs/indicators.csv. Do not edit by hand.
+# Agentic attack detections by ThreatDefence: reported addresses and domains, matched through Suricata datasets
+# https://github.com/ThreatDefence/agentic-attack-detections
+#
+# Keep td-ipv4.lst, td-domains.lst, td-hosts.lst and td-services.lst in the same directory as this file: each rule loads
+# its list from there. Suricata 7.0 or later (the address rules need the ipv4 dataset type). Alert only.
+#
+# These rules cover the same addresses as agentic-attack-detections-addresses.rules, in two rules, not one pair per
+# report. Load one of the two, not both. An alert here does not say which framework or report the value belongs to:
+# look the value up in iocs/indicators.csv. The lists hold the high and medium confidence rows, and drop addresses
+# past their review date, as the other feeds do. td-services.lst holds the host names of the frameworks' own update,
+# telemetry, licence and model gateway services: a lookup there means the tool is in use, which is a policy question,
+# so those two rules are Low and policy-violation.
+"""
+
+
+def dataset_values(rows):
+    """(addresses, registrable domains, host names, service host names) for the Suricata datasets: medium and high
+    confidence, not expired. Service host names are the SERVICE_HOSTS that are on the list."""
+    keep = [r for r in rows if r["confidence"] != "low" and active_ip(r)]
+    addresses = set()
+    for r in keep:
+        if r["type"] == "ipv4":
+            net = ipaddress.ip_network(r["value"], strict=False)
+            if net.prefixlen < 24:
+                raise SystemExit(f"{r['value']}: a dataset holds single addresses, and this range is too large to list one by one")
+            addresses.update(str(a) for a in net)
+    names = {r["value"].lower().rstrip(".") for r in keep if r["type"] == "domain"}
+    bad = sorted(n for n in names if not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", n))
+    if bad:
+        raise SystemExit(f"not a plain domain name, so it cannot go in a dataset: {bad}")
+    # A name of two labels (example.com) stands for itself and everything under it. A longer name is matched as written.
+    services = sorted(names & SERVICE_HOSTS)
+    if any(n.count(".") == 1 for n in services):
+        raise SystemExit(f"a service host name must have more than two labels: {services}")
+    return (sorted(addresses, key=ipaddress.ip_address), sorted(n for n in names if n.count(".") == 1),
+            sorted(n for n in names if n.count(".") > 1 and n not in SERVICE_HOSTS), services)
+
+
+def suricata_datasets(rows, folder=None):
+    folder = folder or ROOT / "feeds" / "suricata"
+    addresses, domains, hosts, services = dataset_values(rows)
+    b64 = lambda names: "".join(base64.b64encode(n.encode()).decode() + "\n" for n in names)  # noqa: E731
+    write(folder / "td-ipv4.lst", "".join(a + "\n" for a in addresses))
+    write(folder / "td-domains.lst", b64(domains))      # Suricata reads a string dataset as one base64 value per line
+    write(folder / "td-hosts.lst", b64(hosts))
+    write(folder / "td-services.lst", b64(services))
+    out_meta = "metadata:created_at 2026_12_01, confidence Medium, " + IP_OUTBOUND + ";"
+    in_meta = "metadata:created_at 2026_12_01, confidence Medium, " + IP_INBOUND + ";"
+    hourly_pair = "threshold:type limit, track by_both, count 1, seconds 3600;"
+    hourly_src = "threshold:type limit, track by_src, count 1, seconds 3600;"
+    hourly = "threshold:type limit, track by_src, count 1, seconds 3600;"
+    under = 'to_lowercase; pcrexform:"^.+\\.([^.]+\\.[^.]+)$"; dataset:isset,td-agentic-domains,type string,load td-domains.lst;'
+    exact = "to_lowercase; dataset:isset,td-agentic-hosts,type string,load td-hosts.lst;"
+    rules = [
+        "# Addresses. flow:to_server keeps each rule to the side that opened the connection. Outbound: one alert per pair of",
+        "# addresses per hour. Inbound: one alert per reported address per hour, so a sweep of your network is one alert, not one",
+        "# per inside address.",
+        f'alert ip $HOME_NET any -> any any (msg:"TD Reported agentic framework address, from the dataset (outbound)"; flow:to_server; ip.dst; dataset:isset,td-agentic-ipv4,type ipv4,load td-ipv4.lst; {hourly_pair} {DATASET_REF}; classtype:trojan-activity; sid:3801070; rev:1; {out_meta})',
+        f'alert ip any any -> $HOME_NET any (msg:"TD Reported agentic framework address, from the dataset (inbound)"; flow:to_server; ip.src; dataset:isset,td-agentic-ipv4,type ipv4,load td-ipv4.lst; {hourly_src} {DATASET_REF}; classtype:trojan-activity; sid:3801071; rev:1; {in_meta})',
+        "",
+        "# Domains. td-domains.lst holds names of two labels: the first rule of each pair matches the name and any name under it,",
+        "# by cutting the looked-up name down to its last two labels first. td-hosts.lst holds longer names, matched as written.",
+        "# One alert per source per hour for each rule.",
+    ]
+    sid = 3801072
+    for proto, buffer, what in (("dns", "dns.query;", "lookup"), ("tls", "flow:established,to_server; tls.sni;", "in TLS SNI"), ("http", "flow:established,to_server; http.host;", "in HTTP Host")):
+        for match, kind in ((under, "domain or a name under it"), (exact, "host name")):
+            rules.append(f'alert {proto} $HOME_NET any -> any any (msg:"TD Reported agentic framework {kind} {what}, from the dataset"; {buffer} {match} {hourly} {DATASET_REF}; classtype:trojan-activity; sid:{sid}; rev:1; {out_meta})')
+            sid += 1
+    rules += [
+        "",
+        "# Framework vendor and service host names (td-services.lst), matched as written: the tool is in use. Low, policy-violation.",
+    ]
+    low_meta = "metadata:created_at 2026_12_01, confidence Low, mitre_tactic_id TA0042, mitre_tactic_name Resource_Development, mitre_technique_id T1588.002, mitre_technique_name Tool;"
+    service = "to_lowercase; dataset:isset,td-agentic-services,type string,load td-services.lst;"
+    for sid, (proto, buffer, what) in zip((3801078, 3801079), (("dns", "dns.query;", "lookup"), ("tls", "flow:established,to_server; tls.sni;", "in TLS SNI"))):
+        rules.append(f'alert {proto} $HOME_NET any -> any any (msg:"TD Agentic framework vendor or service host name {what}, from the dataset"; {buffer} {service} {hourly} {DATASET_REF}; classtype:policy-violation; sid:{sid}; rev:1; {low_meta})')
+    write(folder / "agentic-datasets.rules", DATASET_HEADER + "\n" + "\n".join(rules) + "\n")
+    return len(addresses), len(domains), len(hosts), len(services)
+
+
 def sid_for(kind, value):
     return f"{kind}--{uuid.uuid5(NS, kind + ':' + value)}"
 
@@ -517,7 +634,12 @@ def stix(rows):
                "labels": fw_of(r) + [r["confidence"]],
                "external_references": [{"source_name": r["source"], "url": r["source_url"]}]}
         if r.get("review_by"):
-            ind["valid_until"] = f"{r['review_by']}T00:00:00Z"
+            # STIX 2.1 requires valid_until later than valid_from. An address can expire before it was reported (VPN
+            # exits used on two days and published days later): its validity then starts the day before the review date.
+            until = dt.date.fromisoformat(r["review_by"])
+            start = min(dt.date.fromisoformat(r["reported"]), until - dt.timedelta(days=1))
+            ind["valid_from"] = f"{start.isoformat()}T00:00:00Z"
+            ind["valid_until"] = f"{until.isoformat()}T00:00:00Z"
         objects.append(ind)
         targets = [actors[r["actor"]]] if r["actor"] in actors else [tools[f] for f in fw_of(r)]
         for target in targets:
@@ -550,6 +672,7 @@ def main():
             raise SystemExit(f"unknown or missing framework for {key}: {r.get('framework')!r}")
     cols = ["value", "type", "confidence", "context", "actor", "source", "source_url", "reported", "review_by", "framework"]
     plain_lists(rows, ROOT / "feeds")
+    in_datasets = suricata_datasets(rows)
     table_csv(rows, ROOT / "feeds" / "sentinel-watchlist.csv", cols)
     for fw in FRAMEWORKS:
         sub = only(rows, fw)
@@ -559,6 +682,7 @@ def main():
     table_csv(only(rows, "artex"), ROOT / "frameworks" / "artex" / "splunk" / "lookups" / "artex_iocs.csv", cols[:-1])
     n = stix(rows)
     print(f"{len(rows)} indicators, {n} STIX indicators, feeds written")
+    print("suricata datasets: {} addresses, {} domains, {} host names, {} service host names".format(*in_datasets))
 
 
 if __name__ == "__main__":

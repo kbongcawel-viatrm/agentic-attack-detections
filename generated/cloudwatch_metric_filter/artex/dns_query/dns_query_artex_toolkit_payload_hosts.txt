@@ -1,0 +1,5 @@
+# DNS Query for Payload Hosts Active in ARTEX Operator Toolkits
+# Sigma id bfe42b74-3709-50d9-ab8c-33f20bd53185, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ ($.query_name = "vietnam852.com." || $.query_name = "zhzy999.net." || $.query_name = "jiancai008.com.") || ($.query_name = "*.vietnam852.com." || $.query_name = "*.zhzy999.net." || $.query_name = "*.jiancai008.com.") }

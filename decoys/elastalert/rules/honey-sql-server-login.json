@@ -1,0 +1,7 @@
+{
+  "_why": "DBAF and DBAS: database authentication failed or succeeded. The decoy server's own audit, and the bait login on any audited server.",
+  "sources": ["resource"],
+  "where": [{"is": ["category", "SQLSecurityAuditEvents"]}, {"starts": ["sql_action", "DBAF", "DBAS"]}],
+  "decoys": [{"kind": "azure_sql", "field": "resource_id", "below": true}, {"kind": "sql_login", "field": "sql_login"}],
+  "query_key": "sql_client_ip"
+}

@@ -1,0 +1,38 @@
+id: pentagi-console
+
+info:
+  name: PentAGI console
+  author: ThreatDefence
+  severity: medium
+  description: |
+    A PentAGI console sign-in page or its Swagger page. The console is HTTPS with a self-generated
+    certificate issued by PentAGI CA.
+  reference:
+    - https://github.com/ThreatDefence/agentic-attack-detections/blob/main/frameworks/pentagi/source-code-signals.md
+  metadata:
+    framework: pentagi
+    source: https://github.com/ThreatDefence/agentic-attack-detections/tree/main/exposure/nuclei
+  tags: agentic,console,exposure,pentagi
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+      - "{{BaseURL}}/api/v1/swagger/index.html"
+    stop-at-first-match: true
+    matchers-condition: or
+    matchers:
+      - type: word
+        name: title
+        part: body
+        words:
+          - "<title>PentAGI</title>"
+      - type: word
+        name: swagger
+        part: body
+        words:
+          - "PentAGI Swagger API"
+      - type: dsl
+        name: basic-auth-realm-probable
+        dsl:
+          - 'status_code == 401 && regex("(?i)realm=\"pentagi[\" ]", header)'

@@ -1,0 +1,26 @@
+title: SSH authorized_keys Written on Linux
+id: 95b118d7-360d-5ce1-9394-bbaa0c14044a
+status: experimental
+description: |
+    Detects writes to authorized_keys. Adding a key is the quietest way to keep root on a Linux server.
+    Seen in a real intrusion: one SSM command added the same key to many servers in a minute.
+references:
+    - https://attack.mitre.org/techniques/T1098/004/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.persistence
+    - attack.t1098.004
+logsource:
+    product: linux
+    category: file_event
+detection:
+    selection:
+        TargetFilename|endswith:
+            - '/.ssh/authorized_keys'
+            - '/.ssh/authorized_keys2'
+    condition: selection
+falsepositives:
+    - Configuration management that manages keys
+    - Users adding their own key
+level: medium

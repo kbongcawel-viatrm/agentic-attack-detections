@@ -1,0 +1,23 @@
+// Mergen in web and proxy logs: its probe markers against your sites, and its own user agents leaving your network
+// Agentic attack detections by ThreatDefence (Mergen). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1190 (Exploit Public-Facing Application), T1595.002 (Active Scanning: Vulnerability Scanning)
+// Example hunt for Microsoft Sentinel. Test and baseline before alerting.
+// From packages/mergen/src/tool/inject-probe.ts at 365d7fdc, sent as query or form values:
+//  - SSTI: 7919*6841 in nine template syntaxes (shared with PentestCode) and {{ 7919191|add:6841 }} (Mergen only).
+//  - XSS: <tag/data-p=m<10 hex>> for script, img, svg, body, style, details, a, marquee, input, iframe and image.
+// Its user agents: exactly mergen (webfetch retry after a Cloudflare challenge), mergen/<...> (models.dev and model calls).
+
+let Probe = @"(?i)(7919191(\||%7c)add|data-p(=|%3d)m[0-9a-f]{10}(>|%3e)|7919(\*|%2a)6841)";
+union isfuzzy=true
+    (W3CIISLog
+        | extend Url=strcat(csUriStem, "?", csUriQuery)
+        | where Url has_any ("7919", "data-p") and Url matches regex Probe
+        | project TimeGenerated, Source="W3CIISLog", Src=cIP, Target=csHost, Detail=strcat(csMethod, " ", Url), UA=csUserAgent),
+    (CommonSecurityLog
+        | where (RequestURL has_any ("7919", "data-p") and RequestURL matches regex Probe)
+            or RequestClientApplication == "mergen" or RequestClientApplication startswith "mergen/"
+        | project TimeGenerated, Source="CommonSecurityLog", Src=SourceIP, Target=DestinationHostName, Detail=RequestURL, UA=RequestClientApplication)
+| where TimeGenerated > ago(90d)
+| summarize Events=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Samples=make_set(Detail, 10),
+    UAs=make_set(UA, 5) by Source, Src, Target
+| order by FirstSeen asc

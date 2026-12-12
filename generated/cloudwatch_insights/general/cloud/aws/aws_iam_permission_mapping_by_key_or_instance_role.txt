@@ -1,0 +1,7 @@
+# IAM Permission Mapping With a Key or Instance Role
+# Sigma id 6b570673-5ece-5ef3-84d2-509cbb6ce452, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter ((eventSource like /(?i)^iam\.amazonaws\.com$/ and eventName like /(?i)(?:^SimulatePrincipalPolicy$|^GetAccountAuthorizationDetails$)/) and (userIdentity.type like /(?i)^IAMUser$/ or userIdentity.principalId like /:i-[0-9a-f]{8,17}$/))
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

@@ -1,0 +1,25 @@
+// CLPZ kit URI and route markers in web and proxy logs
+// Agentic attack detections by ThreatDefence (CLPZ). Source: https://github.com/ThreatDefence/agentic-attack-detections
+// ATT&CK: T1190 (Exploit Public-Facing Application), T1078 (Valid Accounts)
+// Example hunt for Microsoft Sentinel. Test and baseline before alerting.
+// From the telemetry of one intrusion against a Brazilian government agency (late 2026):
+//  - The kit's automation adds clpzhost=<target> as a query parameter when driving logins through the gateway.
+//  - /clpz-probe and /clpz-probe-x are the paths it requests when calibrating a route it planted.
+//  - Any other /clpz- path is a planted route being used (clpz-r1046-ws, clpz-http, clpz-mtls, clpz-waf-probe).
+// From the public clpzcode source at commit 5721e23, the fixed markers of its built-in probes: cachebust=clpztest1
+// and clpzcloak= (cache poisoning), clpzPP9x (prototype pollution), clpzPlainChallenge123456789 (PKCE downgrade),
+// and clpzXX7k, the example reflection marker in its prompt.
+// A hit on /clpz- paths you cannot explain means someone planted routes on your gateway: check its admin logs
+// for external config changes and dump the running config.
+
+let Window = 30d;
+union isfuzzy=true
+    (W3CIISLog | where TimeGenerated > ago(Window)
+        | where csUriQuery has "clpzhost=" or csUriStem has "/clpz-" or csUriQuery has_any ("clpztest1", "clpzcloak", "clpzPP9x", "clpzPlainChallenge123456789", "clpzXX7k")
+        | summarize Requests=count(), Samples=make_set(strcat(csUriStem, "?", csUriQuery), 10), Timestamp=min(TimeGenerated) by Src=cIP, Target=csHost
+        | project Timestamp, Source="W3CIISLog", Src, Target, Signal="CLPZ URI marker", Detail=strcat(Requests, " requests, ", tostring(Samples))),
+    (CommonSecurityLog | where TimeGenerated > ago(Window)
+        | where RequestURL has "clpzhost=" or RequestURL has "/clpz-" or RequestURL has_any ("clpztest1", "clpzcloak", "clpzPP9x", "clpzPlainChallenge123456789", "clpzXX7k")
+        | summarize Requests=count(), Samples=make_set(RequestURL, 10), Timestamp=min(TimeGenerated) by Src=SourceIP, Target=DestinationHostName
+        | project Timestamp, Source="CommonSecurityLog", Src, Target, Signal="CLPZ URI marker", Detail=strcat(Requests, " requests, ", tostring(Samples)))
+| order by Timestamp desc

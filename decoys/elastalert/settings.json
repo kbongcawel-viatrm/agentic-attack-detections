@@ -1,0 +1,43 @@
+{
+  "_about": "Where the ElastAlert decoy rules look in OpenSearch: index patterns, field names and rule options. These defaults read the records as the sources write them, one record per document with the field names unchanged: Entra ID, Azure resource and activity logs as diagnostic settings write them to an event hub, CloudTrail as in its S3 files and Microsoft 365 audit records as the Management Activity API returns them. If your pipeline renames fields or uses other indexes, copy this file, change it and pass it to `decoy.py export --elastalert DIR --elastalert-settings FILE`. Keys you leave out keep these values. It changes when you add or move a log source, never when a decoy is added.",
+  "timestamp_field": "@timestamp",
+  "keyword_suffix": ".keyword",
+  "indexes": {
+    "signin": "azure-*",
+    "audit": "azure-*",
+    "resource": "azure-*",
+    "activity": "azure-*",
+    "cloudtrail": "cloudtrail-*",
+    "o365": "o365-*"
+  },
+  "fields": {
+    "category": ["category"],
+    "operation": ["operationName"],
+    "resource_id": ["resourceId"],
+    "azure_ip": ["callerIpAddress"],
+    "signin_upn": ["properties.userPrincipalName"],
+    "signin_app_id": ["properties.appId"],
+    "audit_target_id": ["properties.targetResources.id"],
+    "audit_actor_ip": ["properties.initiatedBy.user.ipAddress"],
+    "keyvault_item": ["properties.id"],
+    "caller": ["identity.claim.upn", "identity.claim.appid", "identity.requester.upn", "identity.requester.appId",
+               "identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn", "identity.claims.appid"],
+    "sql_action": ["properties.action_id"],
+    "sql_login": ["properties.server_principal_name"],
+    "sql_client_ip": ["properties.client_ip"],
+    "aws_access_key": ["userIdentity.accessKeyId"],
+    "aws_service": ["eventSource"],
+    "aws_action": ["eventName"],
+    "aws_target_user": ["requestParameters.userName"],
+    "aws_ip": ["sourceIPAddress"],
+    "o365_workload": ["Workload"],
+    "o365_operation": ["Operation"],
+    "o365_user": ["UserId"],
+    "o365_file": ["SourceFileName"],
+    "o365_ip": ["ClientIP"]
+  },
+  "rule": {
+    "realert": {"minutes": 15},
+    "alert": ["debug"]
+  }
+}

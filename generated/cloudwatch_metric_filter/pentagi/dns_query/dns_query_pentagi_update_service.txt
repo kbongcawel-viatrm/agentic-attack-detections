@@ -1,0 +1,5 @@
+# DNS Query for the PentAGI Update Service
+# Sigma id 54c4cc35-919a-53c8-85b0-0dba9584867c, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ $.query_name = "update.pentagi.com." || $.query_name = "support.pentagi.com." }

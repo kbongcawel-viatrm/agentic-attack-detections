@@ -1,0 +1,3 @@
+# cloud-init Boothook or Per-Instance Script Written
+# Sigma id 5c63fdc0-5e4c-527e-93a4-b4d4b0331083, pipeline ecs
+from * metadata _id, _index, _version | where file.path like "*/var/lib/cloud/instances/*" and file.path rlike ".*/(boothooks|scripts)/.*"

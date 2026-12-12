@@ -1,0 +1,7 @@
+# DNS Query to Request Collection or DNS Callback Services
+# Sigma id 68a5326b-3c56-5371-bfd7-2cd1bda49314, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+filter (query_name like /(?i)^webhook\.site\.?$/ or query_name like /(?i)(?:\.webhook\.site\.?$|\.dnslog\.cn\.?$|\.interact\.sh\.?$|\.oast\.fun\.?$|\.requestcatcher\.com\.?$|\.pipedream\.net\.?$)/)
+| display @timestamp, @logStream, query_name, query_type, rcode, srcaddr, srcids.instance, vpc_id, @message
+| sort @timestamp desc
+| limit 1000

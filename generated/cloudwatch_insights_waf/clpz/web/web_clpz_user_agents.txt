@@ -1,0 +1,7 @@
+# CLPZ Kit User Agents in Web Server Logs
+# Sigma id 102e5bea-e1f6-5239-a5b5-6fb2c6a2c680, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter @message like /(?i)(?:"name":\s*"(?i:user\-agent)",\s*"value":\s*"CLPZ-(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"clpz-(?:[^"\\]|\\.)*|"name":\s*"(?i:user\-agent)",\s*"value":\s*"(?:[^"\\]|\\.)*github\.com\/clpzbug\/clpzcode(?:[^"\\]|\\.)*)/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

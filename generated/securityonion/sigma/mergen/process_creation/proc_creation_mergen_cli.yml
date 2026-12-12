@@ -1,0 +1,37 @@
+title: Mergen Offensive Agent CLI Started
+id: bc4d5c6a-fa62-5502-98e1-f78b7bf86a10
+status: experimental
+description: |
+    Detects Mergen, an open-source OpenCode fork built for offensive security: its campaign command runs a full
+    engagement with no person in the loop, hackbrowser crawls a target with its own browser, and verify replays
+    exported exploit PoCs. Also the binary in its default install folder ~/.mergen/bin.
+references:
+    - https://github.com/TiaMEOWS/mergen
+    - https://github.com/ThreatDefence/agentic-attack-detections
+author: ThreatDefence
+date: 2026-12-12
+tags:
+    - attack.execution
+    - attack.t1059
+    - attack.reconnaissance
+    - attack.t1595.002
+logsource:
+    category: process_creation
+detection:
+    selection_path:
+        CommandLine|contains:
+            - '/.mergen/bin/mergen'
+            - '\.mergen\bin\mergen'
+    selection_image:
+        Image|endswith:
+            - '/mergen'
+            - '\mergen.exe'
+    selection_command:
+        CommandLine|contains:
+            - ' campaign '
+            - ' hackbrowser '
+            - ' verify'
+    condition: selection_path or (selection_image and selection_command)
+falsepositives:
+    - Security teams running Mergen on authorized engagements
+level: medium

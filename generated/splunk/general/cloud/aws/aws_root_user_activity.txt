@@ -1,0 +1,3 @@
+# AWS Root User Activity
+# Sigma id 21595799-6da7-513d-ae3b-497b758c0f5b, pipeline splunk_windows
+userIdentity.type="Root" NOT userIdentity.invokedBy=* NOT eventType="AwsServiceEvent"

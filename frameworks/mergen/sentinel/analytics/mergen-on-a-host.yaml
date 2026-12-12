@@ -1,0 +1,26 @@
+id: 1e1bdef2-7dc5-5366-a2f6-a5f9265fc46d
+name: Mergen offensive agent run on a host
+description: |
+  A host ran Mergen, an OpenCode fork for offensive security: its campaign mode (a full engagement with no person in
+  the loop), its hackbrowser crawler or its PoC replay, or the binary from its install folder ~/.mergen/bin. Check who
+  ran it and against which targets; its scope file is .mergen/scope.json in the project folder.
+  Agentic attack detections by ThreatDefence: https://github.com/ThreatDefence/agentic-attack-detections
+severity: Medium
+requiredDataConnectors:
+  - connectorId: MicrosoftThreatProtection
+    dataTypes: []
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Execution
+relevantTechniques:
+  - T1059
+query: |
+  DeviceProcessEvents
+  | where ProcessCommandLine has_any ("/.mergen/bin/mergen", @"\.mergen\bin\mergen")
+      or (FileName in~ ("mergen", "mergen.exe") and ProcessCommandLine has_any (" campaign ", " hackbrowser ", " verify"))
+  | summarize Events=count(), FirstSeen=min(TimeGenerated), Commands=make_set(substring(ProcessCommandLine, 0, 300), 5) by DeviceName, AccountName
+version: 1.0.0
+kind: Scheduled

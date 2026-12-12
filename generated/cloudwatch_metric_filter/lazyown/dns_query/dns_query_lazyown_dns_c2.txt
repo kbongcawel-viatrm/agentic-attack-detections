@@ -1,0 +1,5 @@
+# LazyOwn DNS C2 Zone Lookup
+# Sigma id ef65dc47-e81c-5f67-b893-63517d44f1af, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+# Case sensitive, as every metric filter is.
+{ $.query_name = "c2.lazyown.org." || $.query_name = "*.c2.lazyown.org." }

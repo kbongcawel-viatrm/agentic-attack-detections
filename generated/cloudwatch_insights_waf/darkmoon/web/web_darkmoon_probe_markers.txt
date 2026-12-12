@@ -1,0 +1,7 @@
+# DarkMoon Probe Markers in Web Server Logs
+# Sigma id 54477369-6333-5558-bb79-74cb818ca5fc, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (@message like /(?i)"name":\s*"(?i:user\-agent)",\s*"value":\s*"dm-edge"/ or httpRequest.args like /(?i)dmcb=DM1/ or httpRequest.uri like /(?i)\/manifests\/darkmoon-proof-/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

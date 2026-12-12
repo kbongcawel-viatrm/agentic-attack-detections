@@ -1,0 +1,43 @@
+title: Snapshot, Volume, Image or Table Export With a Key or Instance Role
+id: 46354f2c-6ed9-536d-ba3f-44d01a914690
+status: experimental
+description: |
+    Detects EC2 snapshots, volumes from snapshots, image copies and exports, and DynamoDB exports,
+    backups and restores, made with a long-lived IAM user key or with instance-role credentials. These
+    copy data where the attacker can mount or download it. AWS Backup and Data Lifecycle Manager use
+    service roles and are not matched. Seen in a real intrusion: a stolen instance role dry-ran volume
+    creation from snapshots, and a stolen key tried to export a DynamoDB table.
+references:
+    - https://attack.mitre.org/techniques/T1537/
+    - https://attack.mitre.org/techniques/T1578/001/
+author: ThreatDefence
+date: 2026-12-11
+tags:
+    - attack.exfiltration
+    - attack.t1537
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventName:
+            - 'CreateSnapshot'
+            - 'CreateSnapshots'
+            - 'CopySnapshot'
+            - 'CreateVolume'
+            - 'CreateImage'
+            - 'CopyImage'
+            - 'ExportImage'
+            - 'CreateStoreImageTask'
+            - 'ExportTableToPointInTime'
+            - 'CreateBackup'
+            - 'RestoreTableFromBackup'
+            - 'RestoreTableToPointInTime'
+    caller_access_key:
+        userIdentity.type: 'IAMUser'
+    caller_instance_role:
+        userIdentity.principalId|re: ':i-[0-9a-f]{8,17}$'
+    condition: selection and 1 of caller_*
+falsepositives:
+    - Backup scripts that run with an IAM user key. Allowlist by user name
+level: medium

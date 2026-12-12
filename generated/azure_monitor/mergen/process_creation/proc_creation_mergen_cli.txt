@@ -1,0 +1,4 @@
+# Mergen Offensive Agent CLI Started
+# Sigma id bc4d5c6a-fa62-5502-98e1-f78b7bf86a10, pipeline azure_monitor
+SecurityEvent
+| where (CommandLine contains "/.mergen/bin/mergen" or CommandLine contains "\\.mergen\\bin\\mergen") or ((NewProcessName endswith "/mergen" or NewProcessName endswith "\\mergen.exe") and (CommandLine contains " campaign " or CommandLine contains " hackbrowser " or CommandLine contains " verify"))

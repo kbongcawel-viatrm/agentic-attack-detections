@@ -1,0 +1,7 @@
+# 0security Playbook Canary or Bogus Method in Web Logs
+# Sigma id 51599b19-cba6-5663-94bb-e1dd5d0bb695, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter (httpRequest.httpMethod like /(?i)^ZERO$/ or httpRequest.args like /(?i)(?:osec123xss|ZERO-INJ-OK)/)
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

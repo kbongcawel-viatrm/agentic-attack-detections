@@ -1,0 +1,7 @@
+# Mitsu Page Fetch User Agent in Web Logs
+# Sigma id 551b42bc-e87a-5189-ad7e-6dc4e9d6be2d, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter @message like /(?i)"name":\s*"(?i:user\-agent)",\s*"value":\s*"Mitsu\/0\.1 \(terminal assistant; public search\)"/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

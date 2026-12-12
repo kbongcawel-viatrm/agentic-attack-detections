@@ -1,0 +1,7 @@
+# AWS AssumeRole Denied
+# Sigma id dbb225bc-1ef6-5bd1-a1bf-60e311cdee78, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter (eventSource like /(?i)^sts\.amazonaws\.com$/ and eventName like /(?i)^AssumeRole$/ and errorCode like /(?i)^AccessDenied$/)
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000

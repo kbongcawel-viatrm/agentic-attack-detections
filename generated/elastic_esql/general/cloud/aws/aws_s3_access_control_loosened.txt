@@ -1,0 +1,3 @@
+# S3 Bucket Access Control Loosened
+# Sigma id 6159bc79-5a17-523e-8970-90d8c4c6c883, pipeline ecs
+from * metadata _id, _index, _version | where event.provider=="s3.amazonaws.com" and (event.action in ("PutBucketAcl", "PutBucketPolicy", "DeleteBucketPolicy", "PutBucketPublicAccessBlock", "DeleteBucketPublicAccessBlock", "PutAccountPublicAccessBlock", "DeleteAccountPublicAccessBlock", "PutBucketOwnershipControls", "PutBucketWebsite")) and (userIdentity.type=="IAMUser" or userIdentity.principalId rlike ".*:i-[0-9a-f]{8,17}" or `requestParameters.x-amz-acl` in ("public-read", "public-read-write", "authenticated-read") or event.action in ("DeleteBucketPublicAccessBlock", "DeleteAccountPublicAccessBlock"))

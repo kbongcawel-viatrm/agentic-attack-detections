@@ -35,8 +35,8 @@ export {
     ## is not a letter or digit, so a longer word that ends in "artex" does not match.
     const user_agents: pattern =
         /(?i:artex-(readonly|pentest|audit|verify|spawn|enrich)\/)/ |
-        /(?i:artex-worker\/)/ | /(?i:artex-i21861-canary)/ |
-        /(?i:artex-agent)/ | /(?i:artex-judge-)/ |
+        /(?i:artex-worker\/)/ | /(?i:artex-i21861-canary)/ | /(?i:artex-canary-)/ |
+        /(?i:artex-agent)/ | /(?i:artex-judge-)/ | /(?i:artex-auth-pentest)/ |
         /(?i:Mozilla\/5\.0 \(ARTEX\))/ | /(?i:artexverify\/)/ |
         /^(?i:artex\/1\.0)/ | /(?i:[^a-z0-9]artex\/1\.0)/ |
         /(?i:scopeweaver)/ | /(?i:spa-api-recon)/ &redef;
@@ -47,7 +47,7 @@ export {
 
     ## Placeholder paths and probe values in request URIs.
     const probe_paths: pattern =
-        /zzz-nonexistent-xyz123/ | /zzz_nonexistent_abc\.txt/ | /Notexist-xyz/ |
+        /(?i:zzz-nonexistent)/ | /(?i:zzz_nonexistent)/ | /Notexist-xyz/ |
         /code=AAAA&state=notvalidb64!!/ &redef;
 
     ## Probe marker strings in request URIs.
@@ -65,9 +65,18 @@ export {
     const console_titles: pattern =
         /<title>(ARTEX|ScopeWeaver|LUCK)[ :\-<]/ &redef;
 
-    ## Text that renamed builds keep: the Japanese title ending, and the description of the Pojun derivative
+    ## Title endings that renamed builds keep when they change the name, in English, Chinese and Korean
+    ## (source-code-signals.md:45,47; Suricata 3800081-3800083). Matched at the end of the title only.
+    const console_title_endings: pattern =
+        /(?i:Autonomous Penetration Testing Console)<\/title>/ |
+        /\xe8\x87\xaa\xe4\xb8\xbb\xe6\xb8\x97\xe9\x80\x8f\xe6\xb5\x8b\xe8\xaf\x95\xe6\x8e\xa7\xe5\x88\xb6\xe5\x8f\xb0<\/title>/ |
+        /\xec\x9e\x90\xec\x9c\xa8 \xec\xb9\xa8\xed\x88\xac \xed\x85\x8c\xec\x8a\xa4\xed\x8a\xb8 \xec\xbd\x98\xec\x86\x94<\/title>/ &redef;
+
+    ## Text that renamed builds keep: the Japanese title ending, the stock Chinese page description
+    ## (web/src/i18n/locales/zh-CN.json:575), and the description of the Pojun derivative
     ## (chu0119/Pojun, web/src/config/app-config.ts:13), whose title is only "Console".
     const console_text: pattern =
+        /LLM \xe9\xa9\xb1\xe5\x8a\xa8\xe7\x9a\x84\xe8\x87\xaa\xe4\xb8\xbb\xe6\xb8\x97\xe9\x80\x8f\xe6\xb5\x8b\xe8\xaf\x95\xe7\xb3\xbb\xe7\xbb\x9f\xe6\x8e\xa7\xe5\x88\xb6\xe5\x8f\xb0/ |
         /\xe8\x87\xaa\xe5\xbe\x8b\xe5\x9e\x8b\xe3\x83\x9a\xe3\x83\x8d\xe3\x83\x88\xe3\x83\xac\xe3\x83\xbc\xe3\x82\xb7\xe3\x83\xa7\xe3\x83\xb3\xe3\x83\x86\xe3\x82\xb9\xe3\x83\x88\xe3\x82\xb3\xe3\x83\xb3\xe3\x82\xbd\xe3\x83\xbc\xe3\x83\xab/ |
         /content=\x22Authorized operations console\x22/ &redef;
 
@@ -136,7 +145,7 @@ event http_entity_data(c: connection, is_orig: bool, length: count, data: string
     if ( is_orig )
         return;
 
-    if ( console_titles in data || console_text in data )
+    if ( console_titles in data || console_title_endings in data || console_text in data )
         raise(c, Console_Page, fmt("ARTEX console page served by %s:%s", c$id$resp_h, c$id$resp_p),
               cat(c$id$resp_h, ":", c$id$resp_p));
     }

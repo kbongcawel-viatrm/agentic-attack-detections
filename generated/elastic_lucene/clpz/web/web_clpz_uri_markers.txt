@@ -1,0 +1,3 @@
+# CLPZ Kit URI Markers in Web Server Logs
+# Sigma id a2846ee1-3d62-5d12-a476-624ef4e4428e, pipeline ecs
+url.query:*clpzhost\=* OR url.path:*\/clpz\-*

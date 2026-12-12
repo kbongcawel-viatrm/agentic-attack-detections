@@ -1,0 +1,7 @@
+# ARTEX OAuth Callback Probe
+# Sigma id 8b1108e8-89db-53a6-a4e6-0486b5d4fd7d, pipeline aws_waf
+# Log: AWS WAF logs (an aws-waf-logs-* log group)
+filter httpRequest.args like /(?i)code=AAAA&state=notvalidb64!!/
+| display @timestamp, @logStream, httpRequest.clientIp, action, httpRequest.httpMethod, httpRequest.uri, httpRequest.args, terminatingRuleId, @message
+| sort @timestamp desc
+| limit 1000

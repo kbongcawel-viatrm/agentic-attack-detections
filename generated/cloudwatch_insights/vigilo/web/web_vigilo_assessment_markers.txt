@@ -1,0 +1,8 @@
+# Vigilo Assessment Markers in Web Logs
+# Sigma id 6a4e502c-ff5f-5909-bff7-251c78718093, pipeline access_log
+# Log: web server access logs (Apache or nginx combined format, shipped by the CloudWatch agent)
+parse @message /^(?<c_ip>\S+) \S+ (?<cs_username>\S+) \[(?<request_time>[^\]]+)\] "(?<cs_method>[A-Z]+) (?<cs_uri_stem>[^?" ]*)(?:\?(?<cs_uri_query>[^" ]*))? [^"]*" (?<sc_status>\d{3}) \S+(?: "(?<cs_referer>[^"]*)" "(?<cs_user_agent>[^"]*)")?/
+| filter (cs_user_agent like /(?i)(?:^Vigilo-Greybox\/|^Vigilo-Preflight\/)/ or cs_uri_query like /(?i)(?:vigilo-probe-|vigilo-callback-|vigilo-control-)/ or cs_uri_stem like /(?i)(?:vigilo-callback-|vigilo-control-)/)
+| display @timestamp, @logStream, c_ip, cs_method, cs_uri_stem, cs_uri_query, sc_status, cs_user_agent, @message
+| sort @timestamp desc
+| limit 1000

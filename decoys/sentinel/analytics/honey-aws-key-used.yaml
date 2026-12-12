@@ -1,0 +1,51 @@
+id: 77af3fdd-83af-5e8d-93ea-57c44a40b88e
+name: Use of a honey AWS access key
+description: |
+  A call to AWS was made with a honey access key planted by decoys/decoy.py. The key exists only in the honey documents
+  and decoy files, and its user has a policy that denies everything, so every call fails except sts
+  get-caller-identity, which key scanners use to test what they found. Any call means someone took the key from where
+  it was left. The DecoyId names the key; if each decoy file got its own key, it also names the file that leaked.
+  Agentic attack detections by ThreatDefence (decoys): https://github.com/ThreatDefence/agentic-attack-detections/tree/main/decoys
+severity: High
+requiredDataConnectors:
+  - connectorId: AWS
+    dataTypes: []
+queryFrequency: 15m
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+  - InitialAccess
+relevantTechniques:
+  - T1552.001
+  - T1078.004
+query: |
+  let Decoys = _GetWatchlist('DECOY_ASSETS')
+      | extend Kind = tostring(column_ifexists("Kind", "")), DecoyId = tostring(column_ifexists("DecoyId", "")),
+          ChainId = tostring(column_ifexists("ChainId", "")), PlantedOn = todatetime(column_ifexists("PlantedOn", ""))
+      | where Kind == "aws_access_key"
+      | project Key = tolower(tostring(SearchKey)), DecoyId, ChainId, PlantedOn;
+  AWSCloudTrail
+  | where ingestion_time() > ago(15m)  // the longer window catches late rows; this keeps each row to one run
+  | where isnotempty(UserIdentityAccessKeyId)
+  | extend Key = tolower(UserIdentityAccessKeyId)
+  | join kind=inner Decoys on Key
+  | summarize Calls=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
+      Events=make_set(strcat(EventSource, " ", EventName), 10), Errors=make_set(ErrorCode, 5), Regions=make_set(AWSRegion, 5),
+      UserAgents=make_set(UserAgent, 5)
+      by UserIdentityAccessKeyId, UserIdentityArn, RecipientAccountId, SourceIpAddress, DecoyId, ChainId
+entityMappings:
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: SourceIpAddress
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: UserIdentityArn
+customDetails:
+  DecoyId: DecoyId
+  ChainId: ChainId
+version: 1.0.0
+kind: Scheduled

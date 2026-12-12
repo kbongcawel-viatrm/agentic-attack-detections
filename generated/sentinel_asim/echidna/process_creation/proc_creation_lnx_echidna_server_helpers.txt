@@ -1,0 +1,4 @@
+# Echidna Pentest Server Helper Commands
+# Sigma id 69331cb2-88e3-5f0b-bfe9-004d73474348, pipeline sentinel_asim
+imProcessCreate
+| where (TargetProcessCommandLine contains "pstree -p " and (TargetProcessCommandLine contains "(" and TargetProcessCommandLine contains "=\\))") and TargetProcessCommandLine contains "do lsof -i -a -p $pid") or (TargetProcessCommandLine contains "lsof -a -p `(pgrep -P " and TargetProcessCommandLine contains "| grep metasploit | wc -l") or (TargetProcessCommandLine contains "/commands/agent_react.py" or TargetProcessCommandLine contains "/commands/agent_validation.py")

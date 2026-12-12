@@ -14,6 +14,8 @@ both in Docker. The test:
    and checks Elasticsearch agrees with the Sigma rule on every event.
 3. Imports every rule into Kibana Security in one NDJSON import, enables them, waits for their first run and checks
    each run succeeded and that the rules with a matching test event raised an alert.
+4. Enables the rule that reads the alerts of the other rules (three ATT&CK tactics on one host or user in 15 minutes)
+   and checks its run succeeded and raised an alert for the test host.
 
 The NDJSON comes from tools/build_elastic.py when it exists, otherwise it is built here the same way (pass --ndjson to
 import a file of your own). Rules stay enabled afterwards with --keep-enabled, so the lab keeps showing alerts.
@@ -358,7 +360,10 @@ def main():
     bulk(es, extra_docs)
     print(f"{len(extra_docs)} events for {len(extra_expect)} correlation and indicator rules")
 
-    # 3. Enable them, wait for every first run, and check the run and the alerts.
+    # 3. Enable them, wait for every first run, and check the run and the alerts. A rule that reads the alerts of the
+    # other rules is enabled after them (step 4), and carries no technique of its own.
+    over_alerts = {r["rule_id"]: r["name"] for r in imported if ".alerts-security.alerts-" in r.get("query", "")}
+    rule_ids = [rid for rid in rule_ids if rid not in over_alerts]
     ids = []
     for rid in rule_ids:
         try:
@@ -388,6 +393,8 @@ def main():
                       {s["id"] for th in threat or [] for t in th.get("technique", []) for s in t.get("subtechnique", [])})
     mapped = 0
     for r in imported:
+        if r["rule_id"] in over_alerts:
+            continue
         try:
             stored = kb.call("GET", "/api/detection_engine/rules?rule_id=" + urllib.parse.quote(r["rule_id"]))
         except RuntimeError:
@@ -399,7 +406,7 @@ def main():
             fail(f"{r['name']}: Kibana has techniques {got}, the import has {want} {attack.problems(got)}")
         else:
             mapped += 1
-    print(f"att&ck: {mapped} of {len(imported)} rules keep their techniques in Kibana")
+    print(f"att&ck: {mapped} of {len(imported) - len(over_alerts)} rules keep their techniques in Kibana")
     for rid in rule_ids:
         if rid not in status:
             fail(f"rule {rid}: no run within {args.wait}s")
@@ -417,6 +424,37 @@ def main():
         if rid not in fired:
             fail(f"{title}: no alert, though its test events match in Elasticsearch")
     print(f"alerts: {sum(fired.values())} alerts from {len(fired)} rules")
+
+    # 4. The rule over alerts: the test events all name one host, so the alerts above are a chain for it. Enabled now,
+    # its first run must succeed and raise an alert for that host.
+    for rid, name in over_alerts.items():
+        try:
+            oid = kb.call("GET", "/api/detection_engine/rules?rule_id=" + urllib.parse.quote(rid))["id"]
+        except RuntimeError:
+            fail(f"{name}: not in Kibana after the import")
+            continue
+        ids.append(oid)
+        since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 5))
+        kb.call("POST", "/api/detection_engine/rules/_bulk_action", {"action": "enable", "ids": [oid]})
+        last, deadline = {}, time.time() + args.wait
+        while time.time() < deadline:
+            r = kb.call("GET", "/api/detection_engine/rules?rule_id=" + urllib.parse.quote(rid))
+            last = (r.get("execution_summary") or {}).get("last_execution") or {}
+            if last.get("date", "") >= since:
+                break
+            time.sleep(5)
+        if last.get("date", "") < since:
+            fail(f"{name}: no run within {args.wait}s")
+        elif last.get("status") != "succeeded":
+            fail(f"{name}: run {last.get('status')}: {last.get('message', '')[:300]}")
+        es.call("POST", "/.alerts-security.alerts-default/_refresh")
+        hits = es.call("POST", "/.alerts-security.alerts-default/_search", {
+            "size": 5, "query": {"bool": {"filter": [{"term": {"kibana.alert.rule.rule_id": rid}}, {"range": {"@timestamp": {"gte": since}}}]}}})
+        rows = [h["_source"] for h in hits.get("hits", {}).get("hits", [])]
+        if not any("aad-test-host" in json.dumps(row) for row in rows):
+            fail(f"{name}: no alert for aad-test-host, though alerts of {len(fired)} rules name it")
+        else:
+            print(f"rule over alerts: {name!r} raised {len(rows)} alert for the test host")
     if not args.keep_enabled:
         kb.call("POST", "/api/detection_engine/rules/_bulk_action", {"action": "disable", "ids": ids})
     return finish()

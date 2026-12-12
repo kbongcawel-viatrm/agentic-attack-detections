@@ -7,7 +7,11 @@ ARIA-X/0.3.0 (authorized security research)
 ARTEX-worker/1.0
 ArtEx/1.0
 AutoPT/1.0
+CLPZ-ESC2/1.0
+CLPZ-IDOR/1.0
+CLPZ-PROF/1.0
 Claude-User (claude-code/2.1.98; +https://support.anthropic.com/)
+Claude-User (claude-code/99.0.0; +https://github.com/clpzbug/clpzcode)
 CyberStrikeAI-Docker-build
 CyberStrikeAI/1.0
 CyberStrikeAI/1.7.11
@@ -37,7 +41,6 @@ Mozilla/5.0 (Windows NT 10.0; Win64; x64) Cybermes/2.1 (Recon Crawler)
 Mozilla/5.0 (Windows NT 10.0; Win64; x64) Cybermes/2.1 (Security Assessment)
 Mozilla/5.0 (Windows NT 10.0; Win64; x64) Cybermes/3.2 (API Fuzzer)
 Mozilla/5.0 (Windows NT 10.0; Win64; x64) Cybermes/3.2 (Subdomain Recon)
-Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36
 Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36
 Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Clearwing/1.0
 Mozilla/5.0 (X11; Linux x86_64) Intigriti-MCP/1.0
@@ -93,6 +96,8 @@ antifox-enrich/1.0
 antifox-selfupdate
 artex-agent
 artex-audit/1.0
+artex-auth-pentest
+artex-canary-
 artex-enrich/1.0
 artex-i21861-canary
 artex-judge-r121
@@ -107,6 +112,9 @@ blitzstrike/2
 clearwing (aiohttp openai fallback)
 clearwing-asm/0.5
 clearwing-asm/0.5 (+https://github.com/Lazarus-AI/clearwing)
+clpz-diag/1
+clpz-estado/1.0
+clpz-limpeza/1.0
 codex_cli_rs/0.0.0 (Unknown 0; unknown) unknown
 codex_cli_rs/0.0.0 (clearwing)
 commonhuman-core/openapi-discover
@@ -119,6 +127,8 @@ decepticon-telemetry/1.0
 deepseek-harness/0.0.1
 dm-edge
 lazyown-depconfuse/1.0
+mergen
+mergen/
 nebula-chat
 neurosploit-logship/4.4
 norma/0.4

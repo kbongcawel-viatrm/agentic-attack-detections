@@ -1,0 +1,7 @@
+# Strix Telemetry DNS Query
+# Sigma id 1e26975c-a563-5eae-95b7-4d1f848b9afc, pipeline route53_resolver
+# Log: Route 53 Resolver query logs
+filter query_name like /(?i)(?:^strix\.gateway\.scarf\.sh\.?$|\.strix\.gateway\.scarf\.sh\.?$)/
+| display @timestamp, @logStream, query_name, query_type, rcode, srcaddr, srcids.instance, vpc_id, @message
+| sort @timestamp desc
+| limit 1000

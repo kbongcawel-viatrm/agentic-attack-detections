@@ -1,0 +1,7 @@
+# S3 Bucket Access Control Loosened
+# Sigma id 6159bc79-5a17-523e-8970-90d8c4c6c883, pipeline cloudtrail
+# Log: CloudTrail (the log group the trail delivers to)
+filter ((eventSource like /(?i)^s3\.amazonaws\.com$/ and eventName like /(?i)(?:^PutBucketAcl$|^PutBucketPolicy$|^DeleteBucketPolicy$|^PutBucketPublicAccessBlock$|^DeleteBucketPublicAccessBlock$|^PutAccountPublicAccessBlock$|^DeleteAccountPublicAccessBlock$|^PutBucketOwnershipControls$|^PutBucketWebsite$)/) and ((userIdentity.type like /(?i)^IAMUser$/ or userIdentity.principalId like /:i-[0-9a-f]{8,17}$/) or (`requestParameters.x-amz-acl` like /(?i)(?:^public-read$|^public-read-write$|^authenticated-read$)/ or eventName like /(?i)(?:^DeleteBucketPublicAccessBlock$|^DeleteAccountPublicAccessBlock$)/)))
+| display @timestamp, @logStream, eventTime, eventSource, eventName, awsRegion, sourceIPAddress, userAgent, userIdentity.arn, errorCode, @message
+| sort @timestamp desc
+| limit 1000
